@@ -14,6 +14,7 @@ Test Data Hub is a website with test data for testing. Anyone can find, download
 | GEN-2 | Logged-in users can search, download and upload. Guests can search and download, but not upload (see AUTH-5..AUTH-7). |
 | GEN-3 | Supported file formats (9 in total): **Image** — JPG, PNG, GIF; **Video** — MP4, WebM, MOV; **Audio** — MP3, WAV, OGG. |
 | GEN-4 | Only free tools and services are used (GitHub, Supabase free tier, Vercel free tier). |
+| GEN-5 | While the site is in development, it is hidden from search engines (robots.txt forbids indexing, every page has a "noindex" tag). |
 
 ## 3. Visual style
 
