@@ -41,6 +41,8 @@ test("TC-AUTH-004: Guest sees Search but no Upload tab", async ({ page }) => {
   await expect(page.getByRole("link", { name: "Search" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Upload" })).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Log in" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Sign up" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Account" })).toHaveCount(0);
 });
 
 test("TC-AUTH-005: Guest cannot open the Upload page by its address", async ({ page }) => {
@@ -69,4 +71,13 @@ test("TC-AUTH-010: Eye button shows and hides the password", async ({ page }) =>
   await expect(password).toHaveValue("secret123");
   await page.getByRole("button", { name: "Hide password" }).click();
   await expect(password).toHaveAttribute("type", "password");
+});
+
+test("TC-AUTH-011: Guest can open Sign up from the top bar", async ({ page }) => {
+  await page.goto("/login");
+  await page.getByRole("button", { name: "Continue as guest" }).click();
+  await expect(page).toHaveURL("/");
+  await page.getByRole("link", { name: "Sign up" }).click();
+  await expect(page).toHaveURL("/login?mode=signup");
+  await expect(page.getByRole("heading", { name: "Sign up" })).toBeVisible();
 });

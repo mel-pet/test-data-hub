@@ -14,11 +14,12 @@ test("TC-NAV-001: Search page opens by default", async ({ page }) => {
   await expect(page.getByRole("link", { name: "Search" })).toHaveAttribute("aria-current", "page");
 });
 
-test("TC-NAV-002: Top bar shows logo, Search tab and account icon", async ({ page }) => {
+test("TC-NAV-002: Top bar shows logo, Search tab, Log in and Sign up", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByTestId("logo")).toBeVisible();
   await expect(page.getByRole("link", { name: "Search" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Log in" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Sign up" })).toBeVisible();
 });
 
 test("TC-NAV-005: Logo opens the Search page", async ({ page }) => {

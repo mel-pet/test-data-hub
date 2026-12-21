@@ -12,8 +12,10 @@ const CONFIRM_ERROR = "The confirmation link is invalid or expired. Please try a
 
 export default function LoginForm() {
   const router = useRouter();
-  const initialError = useSearchParams().get("error") === "confirm" ? CONFIRM_ERROR : "";
-  const [mode, setMode] = useState<Mode>("login");
+  const params = useSearchParams();
+  const initialError = params.get("error") === "confirm" ? CONFIRM_ERROR : "";
+  // The mode lives in the address (/login or /login?mode=signup), so links can open Sign up directly.
+  const mode: Mode = params.get("mode") === "signup" ? "signup" : "login";
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState(initialError);
@@ -24,12 +26,13 @@ export default function LoginForm() {
   const isLogin = mode === "login";
 
   function switchMode() {
-    setMode(isLogin ? "signup" : "login");
+    router.replace(isLogin ? "/login?mode=signup" : "/login");
     setError("");
     setInfo("");
   }
 
   function goToSite() {
+    setPassword("");
     // A real login replaces guest mode.
     document.cookie = `${GUEST_COOKIE}=; path=/; max-age=0`;
     router.replace("/");

@@ -44,7 +44,7 @@ Automated in: [tests/e2e/auth.spec.ts](../tests/e2e/auth.spec.ts).
 | # | Step | Expected result |
 |---|------|-----------------|
 | 1 | Open `/login`, click "Continue as guest" | Search page `/` opens |
-| 2 | Look at the top bar | Only the Search tab is shown; no Upload tab; the account icon is labelled "Log in" |
+| 2 | Look at the top bar | Only the Search tab is shown; no Upload tab; "Log in" and "Sign up" buttons are on the right instead of the account icon |
 
 ## TC-AUTH-005: Guest cannot open Upload by its address
 
@@ -65,7 +65,7 @@ Automated in: [tests/e2e/auth.spec.ts](../tests/e2e/auth.spec.ts).
 
 | # | Step | Expected result |
 |---|------|-----------------|
-| 1 | Continue as guest, click the account icon | Login screen `/login` opens |
+| 1 | Continue as guest, click "Log in" in the top bar | Login screen `/login` opens with the Log in form |
 
 ## TC-AUTH-007: Sign up with a new email
 
@@ -112,3 +112,15 @@ Automated in: [tests/e2e/auth.spec.ts](../tests/e2e/auth.spec.ts).
 | 1 | Open `/login`, type a password | The password is hidden with dots |
 | 2 | Click the eye button in the Password field | The password is shown as text |
 | 3 | Click the eye button again | The password is hidden again |
+
+## TC-AUTH-011: Guest can open Sign up from the top bar
+
+- **Requirement:** AUTH-6
+- **Priority:** High
+- **Automated:** Yes
+- **Found as a bug:** in the first preview a guest had no visible way to sign up.
+
+| # | Step | Expected result |
+|---|------|-----------------|
+| 1 | Continue as guest | Search page is shown; "Sign up" button is in the top bar |
+| 2 | Click "Sign up" | Login screen opens with the Sign up form (URL `/login?mode=signup`) |

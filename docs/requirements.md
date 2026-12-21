@@ -40,7 +40,7 @@ Test Data Hub is a website with test data for testing. Anyone can find, download
 | AUTH-3 | **Log in** with email and password. A wrong email or password shows a clear error. |
 | AUTH-4 | **Sign up** link switches the same form to creating an account (email and password, at least 6 characters). After sign up the user confirms the email by the link in the letter. |
 | AUTH-5 | **Continue as guest** button at the bottom opens the site without an account. |
-| AUTH-6 | A guest sees only the Search tab; the Upload tab is hidden and the account icon leads to Log in. |
+| AUTH-6 | A guest sees only the Search tab; the Upload tab is hidden. Instead of the account icon, the top bar shows **Log in** and **Sign up** buttons. |
 | AUTH-7 | A guest who opens the Upload or Account page by its address is sent to the login screen. |
 | AUTH-8 | A logged-in user can log out on the Account page. |
 | AUTH-9 | The Password field has an eye button that shows or hides the typed password. |
@@ -51,7 +51,7 @@ Test Data Hub is a website with test data for testing. Anyone can find, download
 |----|-------------|
 | NAV-1 | Logo on the left; clicking it opens the Search page. |
 | NAV-2 | Two tabs: **Search** and **Upload**. The active tab is highlighted. |
-| NAV-3 | Account icon on the right; it opens the Account page (or the login screen, for a guest). |
+| NAV-3 | Account icon on the right; it opens the Account page. Guests see Log in and Sign up buttons there instead (AUTH-6). |
 
 ## 6. Search page
 
