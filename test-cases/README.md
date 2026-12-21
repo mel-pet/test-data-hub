@@ -1,0 +1,11 @@
+# Test cases
+
+Manual test cases, one markdown file per feature. Each case links to a requirement in
+[docs/requirements.md](../docs/requirements.md) and, if automated, to its Playwright test in
+[tests/e2e](../tests/e2e).
+
+Case ID format: `TC-<AREA>-<NNN>`, e.g. `TC-NAV-001`.
+
+| File | Area |
+|------|------|
+| [navigation.md](navigation.md) | Top bar and navigation |

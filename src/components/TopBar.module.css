@@ -1,0 +1,47 @@
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  padding: 12px 24px;
+  background: #fff;
+  border-bottom: 1px solid var(--lavender-200);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+  color: var(--purple-900);
+}
+
+.tabs {
+  display: flex;
+  gap: 8px;
+  flex: 1;
+}
+
+.tab,
+.active {
+  padding: 8px 16px;
+  border-radius: 999px;
+  color: var(--muted);
+}
+
+.tab:hover {
+  background: var(--lavender-100);
+}
+
+.active {
+  background: var(--lavender-200);
+  color: var(--purple-700);
+  font-weight: 600;
+}
+
+.account {
+  display: flex;
+  padding: 8px;
+  border-radius: 50%;
+  color: var(--purple-700);
+  background: var(--lavender-100);
+}
