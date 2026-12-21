@@ -9,6 +9,10 @@ jobs:
   e2e:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      # Public values (same as .env.example); the site needs them to build and run.
+      NEXT_PUBLIC_SUPABASE_URL: https://xvfilrwcegqkgrmnqkai.supabase.co
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_p2vzJlNgiDegJR7nsjZIjg_j3lxB9cV
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

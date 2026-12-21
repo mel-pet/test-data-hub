@@ -5,13 +5,19 @@ import { usePathname } from "next/navigation";
 import Logo from "./Logo";
 import styles from "./TopBar.module.css";
 
-const tabs = [
-  { href: "/", label: "Search" },
-  { href: "/upload", label: "Upload" },
+const allTabs = [
+  { href: "/", label: "Search", guest: true },
+  { href: "/upload", label: "Upload", guest: false },
 ];
 
-export default function TopBar() {
+// Guests see only Search; the account icon takes them to Log in (AUTH-6, NAV-3).
+export default function TopBar({ isGuest }: { isGuest: boolean }) {
   const pathname = usePathname();
+
+  // The login screen shows only the logo and the form (AUTH-1).
+  if (pathname === "/login") return null;
+
+  const tabs = allTabs.filter((tab) => !isGuest || tab.guest);
 
   return (
     <header className={styles.bar}>
@@ -33,7 +39,11 @@ export default function TopBar() {
         ))}
       </nav>
 
-      <Link href="/account" className={styles.account} aria-label="Account">
+      <Link
+        href={isGuest ? "/login" : "/account"}
+        className={styles.account}
+        aria-label={isGuest ? "Log in" : "Account"}
+      >
         <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
           <circle cx="12" cy="8" r="4" fill="currentColor" />
           <path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" fill="currentColor" />

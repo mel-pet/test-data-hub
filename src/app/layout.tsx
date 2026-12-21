@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist } from "next/font/google";
-import TopBar from "@/components/TopBar";
+import { Suspense } from "react";
+import TopBarLoader from "@/components/TopBarLoader";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -17,7 +18,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={geistSans.variable}>
       <body>
-        <TopBar />
+        <Suspense fallback={null}>
+          <TopBarLoader />
+        </Suspense>
         {children}
       </body>
     </html>

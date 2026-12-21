@@ -1,0 +1,102 @@
+# Login screen and guest mode
+
+Requirements: AUTH-1..AUTH-8 in [docs/requirements.md](../docs/requirements.md).
+Automated in: [tests/e2e/auth.spec.ts](../tests/e2e/auth.spec.ts).
+
+## TC-AUTH-001: Opening the site shows only the login screen
+
+- **Requirement:** AUTH-1, AUTH-2
+- **Priority:** High
+- **Automated:** Yes
+
+| # | Step | Expected result |
+|---|------|-----------------|
+| 1 | Open the site `/` while not logged in | You are sent to `/login` |
+| 2 | Look at the page | Large logo, "Log in" heading, Email and Password fields, "Log in" button, "Sign up" link, "Continue as guest" button. No top bar. Background is pale lavender and light blue |
+
+## TC-AUTH-002: Sign up link switches the form
+
+- **Requirement:** AUTH-4
+- **Priority:** High
+- **Automated:** Yes
+
+| # | Step | Expected result |
+|---|------|-----------------|
+| 1 | Open `/login`, click "Sign up" | Heading changes to "Sign up"; Email and Password fields stay |
+| 2 | Click "Log in" | Heading changes back to "Log in" |
+
+## TC-AUTH-003: Empty fields are not submitted
+
+- **Requirement:** AUTH-3
+- **Priority:** Medium
+- **Automated:** Yes
+
+| # | Step | Expected result |
+|---|------|-----------------|
+| 1 | Open `/login`, leave the fields empty, click "Log in" | The browser asks to fill in Email; you stay on `/login` |
+
+## TC-AUTH-004: Guest sees Search but no Upload tab
+
+- **Requirement:** AUTH-5, AUTH-6
+- **Priority:** High
+- **Automated:** Yes
+
+| # | Step | Expected result |
+|---|------|-----------------|
+| 1 | Open `/login`, click "Continue as guest" | Search page `/` opens |
+| 2 | Look at the top bar | Only the Search tab is shown; no Upload tab; the account icon is labelled "Log in" |
+
+## TC-AUTH-005: Guest cannot open Upload by its address
+
+- **Requirement:** AUTH-7
+- **Priority:** High
+- **Automated:** Yes
+
+| # | Step | Expected result |
+|---|------|-----------------|
+| 1 | Continue as guest | Search page is shown |
+| 2 | Type `/upload` in the address bar | You are sent to `/login` |
+
+## TC-AUTH-006: Guest can go back to the login screen
+
+- **Requirement:** AUTH-6
+- **Priority:** Medium
+- **Automated:** Yes
+
+| # | Step | Expected result |
+|---|------|-----------------|
+| 1 | Continue as guest, click the account icon | Login screen `/login` opens |
+
+## TC-AUTH-007: Sign up with a new email
+
+- **Requirement:** AUTH-4
+- **Priority:** High
+- **Automated:** No (needs a real mailbox)
+
+| # | Step | Expected result |
+|---|------|-----------------|
+| 1 | Open `/login`, click "Sign up" | Sign up form is shown |
+| 2 | Enter a new email and a password of 6+ characters, click "Sign up" | Message "Check your email…" appears |
+| 3 | Open the letter and click the link | Search page opens; Upload tab is visible |
+
+## TC-AUTH-008: Log in with a wrong password
+
+- **Requirement:** AUTH-3
+- **Priority:** High
+- **Automated:** No (needs a test user)
+
+| # | Step | Expected result |
+|---|------|-----------------|
+| 1 | Open `/login`, enter an existing email and a wrong password, click "Log in" | Error "Invalid login credentials"; you stay on `/login` |
+
+## TC-AUTH-009: Log in and log out
+
+- **Requirement:** AUTH-3, AUTH-8
+- **Priority:** High
+- **Automated:** No (needs a test user)
+
+| # | Step | Expected result |
+|---|------|-----------------|
+| 1 | Log in with a correct email and password | Search page opens; Search and Upload tabs and the Account icon are visible |
+| 2 | Open `/login` again | You are sent back to Search |
+| 3 | Click the Account icon, then "Log out" | Login screen opens |
