@@ -4,7 +4,7 @@
 
 ## 1. Purpose
 
-Test Data Hub is a website where QA engineers can find, download and upload test files: images, videos and audio of different formats and sizes.
+Test Data Hub is a website where anyone who needs test files (QA engineers, developers, designers and others) can find, download and upload them: images, videos and audio of different formats and sizes.
 
 ## 2. General
 
