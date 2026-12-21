@@ -1,7 +1,8 @@
 # Navigation (top bar)
 
 Requirements: NAV-1, NAV-2, NAV-3 in [docs/requirements.md](../docs/requirements.md).
-Automated in: [tests/e2e/navigation.spec.ts](../tests/e2e/navigation.spec.ts).
+Automated in: [tests/e2e/navigation.spec.ts](../tests/e2e/navigation.spec.ts) (as a guest).
+TC-NAV-003 and TC-NAV-004 need a logged-in test user, so for now they are checked by hand.
 
 ## TC-NAV-001: Search page opens by default
 
@@ -14,7 +15,7 @@ Automated in: [tests/e2e/navigation.spec.ts](../tests/e2e/navigation.spec.ts).
 | 1 | Open the site home page `/` | Page title is "Test Data Hub" |
 | 2 | Look at the page | "Search" heading is shown; the Search tab is highlighted |
 
-## TC-NAV-002: Top bar shows logo, tabs and Account icon
+## TC-NAV-002: Top bar shows logo, tabs and account icon
 
 - **Requirement:** NAV-1, NAV-2, NAV-3
 - **Priority:** High
@@ -22,31 +23,32 @@ Automated in: [tests/e2e/navigation.spec.ts](../tests/e2e/navigation.spec.ts).
 
 | # | Step | Expected result |
 |---|------|-----------------|
-| 1 | Open `/` | Logo is on the left, Search and Upload tabs are visible, Account icon is on the right |
+| 1 | Open `/` as a guest | Logo is on the left, Search tab is visible, Log in and Sign up buttons are on the right |
+| 2 | Open `/` logged in | Search and Upload tabs are visible |
 
 ## TC-NAV-003: Upload tab opens the Upload page
 
 - **Requirement:** NAV-2
 - **Priority:** High
-- **Automated:** Yes
+- **Automated:** No (needs a test user)
 
 | # | Step | Expected result |
 |---|------|-----------------|
-| 1 | Open `/` | Search page is shown |
+| 1 | Log in and open `/` | Search page is shown |
 | 2 | Click the "Upload" tab | URL is `/upload`; "Upload" heading is shown; the Upload tab is highlighted |
 
 ## TC-NAV-004: Account icon opens the Account page
 
 - **Requirement:** NAV-3
 - **Priority:** Medium
-- **Automated:** Yes
+- **Automated:** No (needs a test user)
 
 | # | Step | Expected result |
 |---|------|-----------------|
-| 1 | Open `/` | Search page is shown |
+| 1 | Log in and open `/` | Search page is shown |
 | 2 | Click the Account icon | URL is `/account`; "Account" heading is shown |
 
-## TC-NAV-005: Logo returns to the Search page
+## TC-NAV-005: Logo opens the Search page
 
 - **Requirement:** NAV-1
 - **Priority:** Medium
@@ -54,5 +56,5 @@ Automated in: [tests/e2e/navigation.spec.ts](../tests/e2e/navigation.spec.ts).
 
 | # | Step | Expected result |
 |---|------|-----------------|
-| 1 | Open `/upload` | Upload page is shown |
+| 1 | Open `/` as a guest | Search page is shown |
 | 2 | Click the logo | URL is `/`; "Search" heading is shown |

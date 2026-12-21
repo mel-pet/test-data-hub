@@ -34,3 +34,15 @@ npm run dev
 
 - The **secret key** (`sb_secret_...`, or `service_role` in the old UI)
 - The **database password**
+
+## Login settings (once)
+
+So that the "Confirm your email" letter opens the live site, in Supabase go to
+**Authentication → URL Configuration**:
+
+- **Site URL:** `https://test-data-hub.vercel.app`
+- **Redirect URLs:** add `https://test-data-hub.vercel.app/auth/callback` and `http://localhost:3000/auth/callback`
+
+Optional, for easier testing: **Authentication → Sign In / Providers → Email → Confirm email** can be turned
+off. Then a new account can log in right after Sign up, without a letter. (The free plan sends only a few
+emails per hour.)

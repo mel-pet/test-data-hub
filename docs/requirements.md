@@ -11,7 +11,7 @@ Test Data Hub is a website with test data for testing. Anyone can find, download
 | ID | Requirement |
 |----|-------------|
 | GEN-1 | The whole site interface is in English. |
-| GEN-2 | Searching, downloading and uploading are available only to logged-in users. |
+| GEN-2 | Logged-in users can search, download and upload. Guests can search and download, but not upload (see AUTH-5..AUTH-7). |
 | GEN-3 | Supported file formats (9 in total): **Image** — JPG, PNG, GIF; **Video** — MP4, WebM, MOV; **Audio** — MP3, WAV, OGG. |
 | GEN-4 | Only free tools and services are used (GitHub, Supabase free tier, Vercel free tier). |
 
@@ -31,15 +31,30 @@ Test Data Hub is a website with test data for testing. Anyone can find, download
 | LOGO-3 | Two small clouds float around the folder. |
 | LOGO-4 | One more cloud is in front, at the bottom right, partly covering the folder. |
 
-## 4. Top bar (on every page)
+## 4. Login screen
+
+| ID | Requirement |
+|----|-------------|
+| AUTH-1 | Opening the site without being logged in shows only the login screen: a large logo with the form under it. No top bar, nothing else. |
+| AUTH-2 | The screen background is very pale and softly mixed lavender and light blue (not one flat color). |
+| AUTH-3 | **Log in** with email and password. A wrong email or password shows a clear error. |
+| AUTH-4 | **Sign up** link switches the same form to creating an account (email and password, at least 6 characters). After sign up the user confirms the email by the link in the letter. |
+| AUTH-5 | **Continue as guest** button at the bottom opens the site without an account. |
+| AUTH-6 | A guest sees only the Search tab; the Upload tab is hidden. Instead of the account icon, the top bar shows **Log in** and **Sign up** buttons. |
+| AUTH-7 | A guest who opens the Upload or Account page by its address is sent to the login screen. |
+| AUTH-8 | A logged-in user can log out on the Account page. |
+| AUTH-9 | The Password field has an eye button that shows or hides the typed password. |
+| AUTH-10 | Guest mode is remembered for 7 days: a guest who comes back within 7 days goes straight to Search. After that, or after clearing cookies, the login screen shows again. |
+
+## 5. Top bar (on every page except the login screen)
 
 | ID | Requirement |
 |----|-------------|
 | NAV-1 | Logo on the left; clicking it opens the Search page. |
 | NAV-2 | Two tabs: **Search** and **Upload**. The active tab is highlighted. |
-| NAV-3 | Account icon on the right; it opens the Account page (or Log in, if the user is not logged in). |
+| NAV-3 | Account icon on the right; it opens the Account page. Guests see Log in and Sign up buttons there instead (AUTH-6). |
 
-## 5. Search page
+## 6. Search page
 
 | ID | Requirement |
 |----|-------------|
@@ -50,7 +65,7 @@ Test Data Hub is a website with test data for testing. Anyone can find, download
 | SRCH-5 | Results appear as rows right under the search field. Each row shows: file name, format, size and a **Download** button. |
 | SRCH-6 | Large files should ideally be generated in the browser instead of being stored, to stay within the free storage limit. |
 
-## 6. Upload page
+## 7. Upload page
 
 | ID | Requirement |
 |----|-------------|
@@ -60,7 +75,7 @@ Test Data Hub is a website with test data for testing. Anyone can find, download
 | UPL-4 | The site accepts only the 9 supported formats and shows a clear error for any other file. |
 | UPL-5 | The site rejects files over the size limit and shows a clear error. |
 
-## 7. Account page
+## 8. Account page
 
 | ID | Requirement |
 |----|-------------|
@@ -68,8 +83,7 @@ Test Data Hub is a website with test data for testing. Anyone can find, download
 | ACC-2 | Only the user who uploaded a file can delete it. Other users never see a Delete button for it. |
 | ACC-3 | **History**: what the user has uploaded and downloaded, with dates. |
 
-## 8. Open questions
+## 9. Open questions
 
 - Exact upload size limit (Supabase free tier allows up to 50 MB per file).
 - Which large sizes are generated in the browser and which are stored.
-- How users log in (email + password, or a magic link by email).

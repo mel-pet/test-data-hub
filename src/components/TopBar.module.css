@@ -45,3 +45,33 @@
   color: var(--purple-700);
   background: var(--lavender-100);
 }
+
+.guestActions {
+  display: flex;
+  gap: 8px;
+}
+
+.loginLink,
+.signupLink {
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-weight: 600;
+}
+
+.loginLink {
+  color: var(--purple-700);
+  background: var(--lavender-100);
+}
+
+.loginLink:hover {
+  background: var(--lavender-200);
+}
+
+.signupLink {
+  color: #fff;
+  background: var(--purple-700);
+}
+
+.signupLink:hover {
+  background: var(--purple-900);
+}

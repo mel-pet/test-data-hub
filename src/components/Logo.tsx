@@ -1,16 +1,43 @@
-// Placeholder logo: lavender folder with up/down arrows on light-blue clouds.
+// Logo: lavender folder with up/down arrows on light-blue clouds.
 // See docs/requirements.md, LOGO-1..LOGO-4.
-export default function Logo() {
+
+type CloudProps = { x: number; y: number; scale: number; fill: string };
+
+// Classic cloud: three round "puffs" on a flat, rounded base.
+function Cloud({ x, y, scale, fill }: CloudProps) {
   return (
-    <svg width="44" height="36" viewBox="0 0 44 36" aria-hidden="true">
-      <circle cx="6" cy="8" r="3" fill="#cfe6fb" />
-      <circle cx="40" cy="6" r="2.5" fill="#cfe6fb" />
-      <ellipse cx="22" cy="30" rx="19" ry="5" fill="#cfe6fb" />
-      <path d="M9 8h9l3 3h14v17H9z" fill="#b39ddf" />
-      <path d="M17 22v-8m-3 3 3-3 3 3" stroke="#4b2a86" strokeWidth="2" fill="none" strokeLinecap="round" />
-      <path d="M27 14v8m-3-3 3 3 3-3" stroke="#4b2a86" strokeWidth="2" fill="none" strokeLinecap="round" />
-      <circle cx="34" cy="29" r="5" fill="#e3f0fc" />
-      <circle cx="39" cy="30" r="4" fill="#e3f0fc" />
+    <g transform={`translate(${x} ${y}) scale(${scale})`} fill={fill}>
+      <circle cx="-9" cy="0" r="7" />
+      <circle cx="0" cy="-5" r="10" />
+      <circle cx="10" cy="-1" r="7.5" />
+      <rect x="-16" y="0" width="33" height="7" rx="3.5" />
+    </g>
+  );
+}
+
+export default function Logo({ size = 44 }: { size?: number }) {
+  return (
+    <svg width={size} height={(size * 100) / 120} viewBox="0 0 120 100" aria-hidden="true">
+      {/* two small clouds around the folder */}
+      <Cloud x={17} y={22} scale={0.55} fill="#cfe6fb" />
+      <Cloud x={104} y={14} scale={0.45} fill="#cfe6fb" />
+
+      {/* clouds the folder sits on */}
+      <Cloud x={42} y={84} scale={1.25} fill="#cfe6fb" />
+      <Cloud x={74} y={86} scale={1.15} fill="#cfe6fb" />
+
+      {/* folder */}
+      <path d="M30 34a4 4 0 0 1 4-4h16l6 6h28a4 4 0 0 1 4 4v38H30z" fill="#9f86d6" />
+      <path d="M30 44a4 4 0 0 1 4-4h50a4 4 0 0 1 4 4v34H30z" fill="#b39ddf" />
+
+      {/* up and down arrows */}
+      <g stroke="#4b2a86" strokeWidth="4" fill="none" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M49 70V50m-7 7 7-7 7 7" />
+        <path d="M69 50v20m-7-7 7 7 7-7" />
+      </g>
+
+      {/* cloud in front, bottom right, partly covering the folder */}
+      <Cloud x={92} y={82} scale={1} fill="#e3f0fc" />
     </svg>
   );
 }

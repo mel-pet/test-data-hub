@@ -11,7 +11,7 @@ with AI agents, directed and reviewed by a QA engineer.
 - **Site:** [Next.js](https://nextjs.org) + TypeScript
 - **Automated tests:** [Playwright](https://playwright.dev) + TypeScript
 - **CI:** GitHub Actions runs the tests on every pull request
-- **Planned:** Supabase (login, database, file storage), Vercel (hosting)
+- **Login, database, files:** Supabase · **Hosting:** Vercel
 
 ## Project structure
 
