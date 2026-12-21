@@ -81,3 +81,20 @@ test("TC-AUTH-011: Guest can open Sign up from the top bar", async ({ page }) =>
   await expect(page).toHaveURL("/login?mode=signup");
   await expect(page.getByRole("heading", { name: "Sign up" })).toBeVisible();
 });
+
+test("TC-AUTH-012: Guest mode is remembered for 7 days", async ({ page, context }) => {
+  await page.goto("/login");
+  await page.getByRole("button", { name: "Continue as guest" }).click();
+  await expect(page).toHaveURL("/");
+
+  const guest = (await context.cookies()).find((c) => c.name === "tdh_guest");
+  const days = (guest!.expires - Date.now() / 1000) / (60 * 60 * 24);
+  expect(days).toBeGreaterThan(6.9);
+  expect(days).toBeLessThanOrEqual(7);
+
+  // Coming back later: a new tab opens Search straight away
+  const again = await context.newPage();
+  await again.goto("/");
+  await expect(again).toHaveURL("/");
+  await expect(again.getByRole("heading", { name: "Search" })).toBeVisible();
+});

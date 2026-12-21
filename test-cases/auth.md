@@ -1,6 +1,6 @@
 # Login screen and guest mode
 
-Requirements: AUTH-1..AUTH-9 in [docs/requirements.md](../docs/requirements.md).
+Requirements: AUTH-1..AUTH-10 in [docs/requirements.md](../docs/requirements.md).
 Automated in: [tests/e2e/auth.spec.ts](../tests/e2e/auth.spec.ts).
 
 ## TC-AUTH-001: Opening the site shows only the login screen
@@ -124,3 +124,15 @@ Automated in: [tests/e2e/auth.spec.ts](../tests/e2e/auth.spec.ts).
 |---|------|-----------------|
 | 1 | Continue as guest | Search page is shown; "Sign up" button is in the top bar |
 | 2 | Click "Sign up" | Login screen opens with the Sign up form (URL `/login?mode=signup`) |
+
+## TC-AUTH-012: Guest mode is remembered for 7 days
+
+- **Requirement:** AUTH-10
+- **Priority:** Medium
+- **Automated:** Yes (checks the cookie lifetime)
+
+| # | Step | Expected result |
+|---|------|-----------------|
+| 1 | Continue as guest | Search page is shown |
+| 2 | Close the browser tab, open the site again | Search page opens as a guest, without the login screen |
+| 3 | In browser DevTools → Application → Cookies, look at `tdh_guest` | It expires in 7 days |

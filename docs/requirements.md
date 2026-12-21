@@ -44,6 +44,7 @@ Test Data Hub is a website with test data for testing. Anyone can find, download
 | AUTH-7 | A guest who opens the Upload or Account page by its address is sent to the login screen. |
 | AUTH-8 | A logged-in user can log out on the Account page. |
 | AUTH-9 | The Password field has an eye button that shows or hides the typed password. |
+| AUTH-10 | Guest mode is remembered for 7 days: a guest who comes back within 7 days goes straight to Search. After that, or after clearing cookies, the login screen shows again. |
 
 ## 5. Top bar (on every page except the login screen)
 

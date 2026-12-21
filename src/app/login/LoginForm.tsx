@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
-import { GUEST_COOKIE } from "@/lib/auth/guest";
+import { GUEST_COOKIE, GUEST_MAX_AGE_SECONDS } from "@/lib/auth/guest";
 import styles from "./login.module.css";
 
 type Mode = "login" | "signup";
@@ -65,7 +65,7 @@ export default function LoginForm() {
   }
 
   function continueAsGuest() {
-    document.cookie = `${GUEST_COOKIE}=1; path=/; max-age=${60 * 60 * 24 * 30}; samesite=lax`;
+    document.cookie = `${GUEST_COOKIE}=1; path=/; max-age=${GUEST_MAX_AGE_SECONDS}; samesite=lax`;
     router.replace("/");
     router.refresh();
   }
