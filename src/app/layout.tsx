@@ -12,6 +12,8 @@ const geistSans = Geist({
 export const metadata: Metadata = {
   title: "Test Data Hub",
   description: "Test data for testing: images, videos and audio files of different formats and sizes.",
+  // Hidden from search engines while in development (GEN-5).
+  robots: { index: false, follow: false },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
