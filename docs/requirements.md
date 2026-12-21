@@ -43,6 +43,7 @@ Test Data Hub is a website with test data for testing. Anyone can find, download
 | AUTH-6 | A guest sees only the Search tab; the Upload tab is hidden and the account icon leads to Log in. |
 | AUTH-7 | A guest who opens the Upload or Account page by its address is sent to the login screen. |
 | AUTH-8 | A logged-in user can log out on the Account page. |
+| AUTH-9 | The Password field has an eye button that shows or hides the typed password. |
 
 ## 5. Top bar (on every page except the login screen)
 

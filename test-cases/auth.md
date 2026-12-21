@@ -1,6 +1,6 @@
 # Login screen and guest mode
 
-Requirements: AUTH-1..AUTH-8 in [docs/requirements.md](../docs/requirements.md).
+Requirements: AUTH-1..AUTH-9 in [docs/requirements.md](../docs/requirements.md).
 Automated in: [tests/e2e/auth.spec.ts](../tests/e2e/auth.spec.ts).
 
 ## TC-AUTH-001: Opening the site shows only the login screen
@@ -100,3 +100,15 @@ Automated in: [tests/e2e/auth.spec.ts](../tests/e2e/auth.spec.ts).
 | 1 | Log in with a correct email and password | Search page opens; Search and Upload tabs and the Account icon are visible |
 | 2 | Open `/login` again | You are sent back to Search |
 | 3 | Click the Account icon, then "Log out" | Login screen opens |
+
+## TC-AUTH-010: Eye button shows and hides the password
+
+- **Requirement:** AUTH-9
+- **Priority:** Medium
+- **Automated:** Yes
+
+| # | Step | Expected result |
+|---|------|-----------------|
+| 1 | Open `/login`, type a password | The password is hidden with dots |
+| 2 | Click the eye button in the Password field | The password is shown as text |
+| 3 | Click the eye button again | The password is hidden again |

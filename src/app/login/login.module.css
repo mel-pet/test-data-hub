@@ -163,3 +163,32 @@
   color: var(--purple-700);
   background: var(--lavender-100);
 }
+
+.passwordBox {
+  position: relative;
+  display: flex;
+}
+
+.passwordInput {
+  flex: 1;
+  padding-right: 44px;
+}
+
+.eye {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  transform: translateY(-50%);
+  display: flex;
+  padding: 6px;
+  color: var(--muted);
+  background: none;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.eye:hover {
+  color: var(--purple-700);
+  background: var(--lavender-100);
+}

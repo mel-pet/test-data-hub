@@ -8,7 +8,7 @@ test("TC-AUTH-001: Opening the site shows only the login screen", async ({ page 
   await expect(page.getByTestId("login-logo")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Log in" })).toBeVisible();
   await expect(page.getByLabel("Email")).toBeVisible();
-  await expect(page.getByLabel("Password")).toBeVisible();
+  await expect(page.getByLabel("Password", { exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Log in" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Continue as guest" })).toBeVisible();
   // No top bar on the login screen
@@ -21,7 +21,7 @@ test("TC-AUTH-002: Sign up link switches the form to Sign up and back", async ({
   await page.getByRole("button", { name: "Sign up" }).click();
   await expect(page.getByRole("heading", { name: "Sign up" })).toBeVisible();
   await expect(page.getByLabel("Email")).toBeVisible();
-  await expect(page.getByLabel("Password")).toBeVisible();
+  await expect(page.getByLabel("Password", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Log in" }).click();
   await expect(page.getByRole("heading", { name: "Log in" })).toBeVisible();
 });
@@ -57,4 +57,16 @@ test("TC-AUTH-006: Guest can go back to the login screen", async ({ page }) => {
   await page.getByRole("link", { name: "Log in" }).click();
   await expect(page).toHaveURL("/login");
   await expect(page.getByRole("heading", { name: "Log in" })).toBeVisible();
+});
+
+test("TC-AUTH-010: Eye button shows and hides the password", async ({ page }) => {
+  await page.goto("/login");
+  const password = page.getByLabel("Password", { exact: true });
+  await password.fill("secret123");
+  await expect(password).toHaveAttribute("type", "password");
+  await page.getByRole("button", { name: "Show password" }).click();
+  await expect(password).toHaveAttribute("type", "text");
+  await expect(password).toHaveValue("secret123");
+  await page.getByRole("button", { name: "Hide password" }).click();
+  await expect(password).toHaveAttribute("type", "password");
 });
