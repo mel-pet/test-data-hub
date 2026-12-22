@@ -15,10 +15,12 @@ type Props = {
   options: Option[];
   selected: string[];
   onChange: (selected: string[]) => void;
+  /** For options longer than the button's own text. */
+  wide?: boolean;
 };
 
 // A dropdown where several options can be ticked. With none ticked it shows "Any".
-export default function FilterDropdown({ label, options, selected, onChange }: Props) {
+export default function FilterDropdown({ label, options, selected, onChange, wide }: Props) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
@@ -68,7 +70,7 @@ export default function FilterDropdown({ label, options, selected, onChange }: P
   return (
     <div
       ref={root}
-      className={styles.filter}
+      className={wide ? styles.wideFilter : styles.filter}
       onKeyDown={(event) => {
         if (open && event.key === "Escape") close();
       }}

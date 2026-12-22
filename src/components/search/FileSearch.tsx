@@ -61,6 +61,7 @@ export default function FileSearch() {
         />
         <FilterDropdown
           label="Size"
+          wide
           options={SIZE_STEPS.map((step) => ({ value: String(step), label: sizeStepLabel(step) }))}
           selected={filters.sizes.map(String)}
           onChange={(sizes) => update({ sizes: sizes.map((size) => Number(size) as SizeStep) })}
