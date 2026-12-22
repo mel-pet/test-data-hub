@@ -55,6 +55,7 @@ Test Data Hub is a website with test data for testing. Anyone can find, download
 | NAV-1 | Logo on the left; clicking it opens the Search page. |
 | NAV-2 | Two tabs: **Search** and **Upload**. The active tab is highlighted. |
 | NAV-3 | Account icon on the right; it opens the Account page. Guests see Log in and Sign up buttons there instead (AUTH-6). |
+| NAV-4 | On a phone screen (from 320 px wide) the whole top bar fits on one line; the logo is shown without the site name next to it. |
 
 ## 6. Search page
 
