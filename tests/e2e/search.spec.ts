@@ -9,9 +9,10 @@ const filter = (page: Page, name: string) => page.getByRole("button", { name: `$
 const options = (page: Page, name: string) => page.getByRole("group", { name });
 const nameField = (page: Page) => page.getByRole("searchbox", { name: "File name" });
 
-async function choose(page: Page, name: string, option: string) {
+async function tick(page: Page, name: string, option: string) {
   await filter(page, name).click();
-  await options(page, name).getByText(option, { exact: true }).click();
+  await options(page, name).getByLabel(option, { exact: true }).check();
+  await page.keyboard.press("Escape");
   await expect(options(page, name)).toBeHidden();
 }
 
@@ -65,34 +66,58 @@ test("TC-SRCH-003: Format filter limits the Type list", async ({ page }) => {
   await types.getByLabel("MP4").check();
   await expect(rows(page)).toHaveCount(4);
 
-  await choose(page, "Format", "Image");
+  await tick(page, "Format", "Image");
   await expect(filter(page, "Type")).toHaveText("Type:PNG");
   await expectFiles(page, ["shapes-transparent-800x600.png"]);
 
   await filter(page, "Type").click();
   await expect(types.locator("label")).toHaveText(["JPG", "PNG", "GIF"]);
   await expect(types.getByRole("group")).toHaveCount(1);
+
+  // Several formats at once
+  await types.getByLabel("PNG").uncheck();
+  await tick(page, "Format", "Audio");
+  await expect(filter(page, "Format")).toHaveText("Format:Image, Audio");
+  await expect(rows(page)).toHaveCount(9);
+  await expect(rows(page).getByText(/^Video/)).toHaveCount(0);
+  await filter(page, "Type").click();
+  await expect(types.locator("label")).toHaveText(["JPG", "PNG", "GIF", "MP3", "WAV", "OGG"]);
 });
 
 test("TC-SRCH-004: Size filter and its limits", async ({ page }) => {
-  await choose(page, "Size", "Up to 1 MB");
+  const sizes = options(page, "Size");
+  await filter(page, "Size").click();
+
+  await sizes.getByLabel("Up to 1 MB").check();
   await expect(rows(page)).toHaveCount(10);
   await expect(rows(page).filter({ hasText: "landscape-1mb.jpg" })).toBeVisible();
-  await choose(page, "Size", "1–5 MB");
-  await expectFiles(page, ["landscape-5mb.jpg"]);
-  await choose(page, "Size", "5–10 MB");
-  await expectFiles(page, ["test-pattern-10mb.mov", "melody-10mb.wav"]);
-  await choose(page, "Size", "10–25 MB");
-  await expectFiles(page, ["test-pattern-25mb.mp4"]);
-  await choose(page, "Size", "25–50 MB");
-  await expectFiles(page, ["test-pattern-50mb.mp4"]);
+  await sizes.getByLabel("Up to 1 MB").uncheck();
+
+  const files = {
+    "1–5 MB": ["landscape-5mb.jpg"],
+    "5–10 MB": ["test-pattern-10mb.mov", "melody-10mb.wav"],
+    "10–25 MB": ["test-pattern-25mb.mp4"],
+    "25–50 MB": ["test-pattern-50mb.mp4"],
+  };
+  for (const [size, names] of Object.entries(files)) {
+    await sizes.getByLabel(size, { exact: true }).check();
+    await expectFiles(page, names);
+    await sizes.getByLabel(size, { exact: true }).uncheck();
+  }
+
+  // Several sizes at once
+  await sizes.getByLabel("25–50 MB").check();
+  await sizes.getByLabel("1–5 MB", { exact: true }).check();
+  await expect(sizes).toBeVisible();
+  await expect(filter(page, "Size")).toHaveText("Size:1–5 MB, 25–50 MB");
+  await expectFiles(page, ["landscape-5mb.jpg", "test-pattern-50mb.mp4"]);
 });
 
 test("TC-SRCH-005: Nothing found, Clear all", async ({ page }) => {
   const clear = page.getByRole("button", { name: "Clear all" });
   await expect(rows(page)).toHaveCount(15);
   await expect(clear).toHaveCount(0);
-  await choose(page, "Format", "Audio");
+  await tick(page, "Format", "Audio");
   await nameField(page).fill("landscape");
   await expect(page.getByText("No files found")).toBeVisible();
   await expect(rows(page)).toHaveCount(0);
@@ -153,7 +178,7 @@ test("TC-SRCH-008: Dropdowns work with the keyboard", async ({ page }) => {
   await page.keyboard.press("Enter");
   await expect(options(page, "Format")).toBeVisible();
   await page.keyboard.press("Tab");
-  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Space");
   await expect(filter(page, "Format")).toHaveText("Format:Image");
   await expect(options(page, "Format")).toBeVisible();
   await page.keyboard.press("Escape");

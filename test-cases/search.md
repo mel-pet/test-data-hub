@@ -36,8 +36,10 @@ Precondition for every case: the Search page `/` is open as a guest, the popup i
 |---|------|-----------------|
 | 1 | Open Type | All 9 types are listed under the headings Image (JPG, PNG, GIF), Video (MP4, WEBM, MOV) and Audio (MP3, WAV, OGG) |
 | 2 | Tick PNG and MP4 | Only PNG and MP4 files are shown |
-| 3 | Choose Format: Image | MP4 is no longer ticked; only the PNG file is shown |
+| 3 | Tick Format: Image | MP4 is no longer ticked; only the PNG file is shown |
 | 4 | Open Type | Only the Image heading with JPG, PNG and GIF is listed |
+| 5 | Untick PNG, tick Format: Audio as well | Image and audio files are shown, no videos |
+| 6 | Open Type | The Image and Audio headings are listed |
 
 ## TC-SRCH-004: Size filter and its limits
 
@@ -47,11 +49,12 @@ Precondition for every case: the Search page `/` is open as a guest, the popup i
 
 | # | Step | Expected result |
 |---|------|-----------------|
-| 1 | Choose Up to 1 MB | `landscape-1mb.jpg` (exactly 1 MB) is shown |
-| 2 | Choose 1–5 MB | Only `landscape-5mb.jpg` is shown; the 1 MB file is not |
-| 3 | Choose 5–10 MB | The two 10 MB files are shown |
-| 4 | Choose 10–25 MB | Only the 25 MB file is shown |
-| 5 | Choose 25–50 MB | Only the 50 MB file is shown |
+| 1 | Tick Up to 1 MB | `landscape-1mb.jpg` (exactly 1 MB) is shown |
+| 2 | Tick only 1–5 MB | Only `landscape-5mb.jpg` is shown; the 1 MB file is not |
+| 3 | Tick only 5–10 MB | The two 10 MB files are shown |
+| 4 | Tick only 10–25 MB | Only the 25 MB file is shown |
+| 5 | Tick only 25–50 MB | Only the 50 MB file is shown |
+| 6 | Tick 1–5 MB as well | The 5 MB and 50 MB files are shown; the list stays open while you tick |
 
 ## TC-SRCH-005: Nothing found, Clear all
 
@@ -62,7 +65,7 @@ Precondition for every case: the Search page `/` is open as a guest, the popup i
 | # | Step | Expected result |
 |---|------|-----------------|
 | 1 | Look at the filters | There is no Clear all button |
-| 2 | Choose Format: Audio and type `landscape` | "No files found" is shown |
+| 2 | Tick Format: Audio and type `landscape` | "No files found" is shown |
 | 3 | Click Clear all | The field is empty, Format is Any, all 15 files are shown |
 
 ## TC-SRCH-006: Downloaded files have the right name, size and content
@@ -97,7 +100,7 @@ Precondition for every case: the Search page `/` is open as a guest, the popup i
 | # | Step | Expected result |
 |---|------|-----------------|
 | 1 | Move to Format with Tab, press Enter | The list opens |
-| 2 | Press Tab, then the down arrow | Image is chosen; the list stays open |
+| 2 | Press Tab, then Space | Image is ticked; the list stays open |
 | 3 | Press Esc | The list closes, the choice stays |
 
 ## TC-SRCH-009: Search page fits on a phone screen
