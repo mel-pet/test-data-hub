@@ -43,7 +43,7 @@ Test Data Hub is a website with test data for testing. Anyone can find, download
 | AUTH-5 | **Continue as guest** button at the bottom opens the site without an account. |
 | AUTH-6 | A guest sees only the Search tab; the Upload tab is hidden. Instead of the account icon, the top bar shows **Log in** and **Sign up** buttons. |
 | AUTH-7 | A guest who opens the Upload or Account page by its address is sent to the login screen. |
-| AUTH-8 | A logged-in user can log out on the Account page. |
+| AUTH-8 | A logged-in user can log out in the Account panel. |
 | AUTH-9 | The Password field has an eye button that shows or hides the typed password. |
 | AUTH-10 | Guest mode is remembered for 7 days: a guest who comes back within 7 days goes straight to Search. After that, or after clearing cookies, the login screen shows again. |
 | AUTH-11 | After **Continue as guest** the Search page opens with a popup, "Guest access is limited": a guest can search and download; to upload files and get more features, create a free account. **Create account** opens the Sign up form; **Continue as guest** or Esc closes the popup. It is shown once per entry, not on every page load. |
@@ -54,7 +54,7 @@ Test Data Hub is a website with test data for testing. Anyone can find, download
 |----|-------------|
 | NAV-1 | Logo on the left; clicking it opens the Search page. |
 | NAV-2 | Two tabs: **Search** and **Upload**. The active tab is highlighted. |
-| NAV-3 | Account icon on the right; it opens the Account page. Guests see Log in and Sign up buttons there instead (AUTH-6). |
+| NAV-3 | Account icon on the right; it opens the Account panel (ACC-4). Guests see Log in and Sign up buttons there instead (AUTH-6). |
 | NAV-4 | On a phone screen (from 320 px wide) the whole top bar fits on one line; the logo is shown without the site name next to it. |
 
 ## 6. Search page
@@ -78,13 +78,14 @@ Test Data Hub is a website with test data for testing. Anyone can find, download
 | UPL-4 | The site accepts only the 9 supported formats and shows a clear error for any other file. |
 | UPL-5 | The site rejects files over the size limit and shows a clear error. |
 
-## 8. Account page
+## 8. Account panel
 
 | ID | Requirement |
 |----|-------------|
 | ACC-1 | **My files**: a list of the files the user has uploaded. |
 | ACC-2 | Only the user who uploaded a file can delete it. Other users never see a Delete button for it. |
 | ACC-3 | **History**: what the user has uploaded and downloaded, with dates. |
+| ACC-4 | The account opens as a narrow side panel on the right, over the current page, not as a separate page. It shows the user's email, My files (titled "Your files"), History and a **Log out** button that is always visible at the bottom. It closes with the X button, the Esc key or a click outside the panel. |
 
 ## 9. Open questions
 

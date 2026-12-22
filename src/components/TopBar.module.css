@@ -38,14 +38,6 @@
   font-weight: 600;
 }
 
-.account {
-  display: flex;
-  padding: 8px;
-  border-radius: 50%;
-  color: var(--purple-700);
-  background: var(--lavender-100);
-}
-
 .guestActions {
   display: flex;
   gap: 8px;

@@ -99,7 +99,7 @@ Automated in: [tests/e2e/auth.spec.ts](../tests/e2e/auth.spec.ts).
 |---|------|-----------------|
 | 1 | Log in with a correct email and password | Search page opens; Search and Upload tabs and the Account icon are visible |
 | 2 | Open `/login` again | You are sent back to Search |
-| 3 | Click the Account icon, then "Log out" | Login screen opens |
+| 3 | Click the Account icon, then "Log out" at the bottom of the side panel | Login screen opens |
 
 ## TC-AUTH-010: Eye button shows and hides the password
 
