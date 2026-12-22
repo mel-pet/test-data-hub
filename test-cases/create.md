@@ -1,8 +1,8 @@
 # Create your file
 
-Requirements: CRT-1..CRT-9 in [docs/requirements.md](../docs/requirements.md).
+Requirements: CRT-1..CRT-10 in [docs/requirements.md](../docs/requirements.md).
 Automated in: [tests/e2e/create.spec.ts](../tests/e2e/create.spec.ts), with a
-[stand-in for Supabase](../tests/mock-supabase.mjs). So also check TC-CRT-007 by hand on the live site.
+[stand-in for Supabase](../tests/mock-supabase.mjs). So also check TC-CRT-007 and TC-CRT-012 by hand on the live site.
 
 Precondition for every case, except TC-CRT-008: you are logged in and the Create page is open.
 
@@ -74,7 +74,7 @@ Precondition for every case, except TC-CRT-008: you are logged in and the Create
 | 1 | Enter 1,5 MB, create a file | The file is 1.5 MB (1,572,864 bytes) |
 | 2 | Enter 1.5 MB, create a file | The same |
 
-## TC-CRT-007: A created file is in History, but not on the site
+## TC-CRT-007: A created file is in History, but not in Search
 
 - **Requirement:** CRT-7, ACC-3
 - **Priority:** High
@@ -82,7 +82,7 @@ Precondition for every case, except TC-CRT-008: you are logged in and the Create
 
 | # | Step | Expected result |
 |---|------|-----------------|
-| 1 | Create a file, download it, open the account panel | History shows it once, as "Created"; it is not in "Your files" |
+| 1 | Create a file, download it, open the account panel | History shows it once, as "Created" |
 | 2 | Open Search | The file is not there |
 | 3 | Open Create again | The file is still in the list and can be downloaded |
 
@@ -117,7 +117,7 @@ Precondition for every case, except TC-CRT-008: you are logged in and the Create
 |---|------|-----------------|
 | 1 | Create two files, click Delete next to one of them | It disappears at once; "... is deleted." is shown; the other file stays and can be downloaded |
 | 2 | Delete the other one | The list is gone |
-| 3 | Open the account panel | Both files are still in History |
+| 3 | Open the account panel | Both files are still in History, but not in "Your files" |
 
 ## TC-CRT-011: Arrows make a number bigger or smaller
 
@@ -133,3 +133,39 @@ Precondition for every case, except TC-CRT-008: you are logged in and the Create
 | 4 | Click into Height, press the up and down keys | The number changes by 1 |
 | 5 | Enter size 50 and press up; enter 1 and press down | The number stays |
 | 6 | Enter width 4096 and press up; enter 1 and press down | The number stays |
+
+## TC-CRT-012: Created files are in Your files
+
+- **Requirement:** CRT-10, ACC-1
+- **Priority:** High
+- **Automated:** Yes
+
+| # | Step | Expected result |
+|---|------|-----------------|
+| 1 | Create a PNG of 300 × 700 and an MP3, refresh the page, open the account panel | "Your files" shows both, newest first, as "Created", with type and size |
+| 2 | Click Download next to the PNG | The file has the same name, size and picture as the one made on the Create page |
+| 3 | Log in as another user | The files are not there |
+
+## TC-CRT-013: A created file is deleted in Your files
+
+- **Requirement:** CRT-10, ACC-1
+- **Priority:** Medium
+- **Automated:** Yes
+
+| # | Step | Expected result |
+|---|------|-----------------|
+| 1 | Create a file, open Search, open the account panel, click Delete, then Yes, delete | The file disappears from "Your files" |
+| 2 | Open Create | The file is not in the list there either |
+
+## TC-CRT-014: A created file that could not be added to Your files
+
+- **Requirement:** CRT-10
+- **Priority:** Medium
+- **Automated:** Yes
+
+| # | Step | Expected result |
+|---|------|-----------------|
+| 1 | Open Create, turn the internet off, create an image | The file is ready, and the page says it could not be added to Your files |
+| 2 | Click Download | The file is saved |
+| 3 | Click Delete | "could not be deleted" is shown; the file stays |
+| 4 | Turn the internet on, click Delete | The file disappears |

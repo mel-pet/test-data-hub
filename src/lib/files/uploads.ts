@@ -2,6 +2,7 @@ import { Upload } from "tus-js-client";
 import { MIME_TYPES, type FileFormat } from "@/lib/fileTypes";
 import { createClient } from "@/lib/supabase/client";
 import { MB, type TestFile } from "./catalog";
+import { announceDeleted } from "./deletedFiles";
 import { kindOf } from "./detect";
 
 // Files uploaded by users. The files are in the Supabase bucket "files" as <user id>/<file id>.<type>;
@@ -9,9 +10,6 @@ import { kindOf } from "./detect";
 // (supabase/migrations), not by this code.
 
 const BUCKET = "files";
-
-/** Sent to the window when a user's file was deleted, so that open lists update. "detail" is the id of the file. */
-export const FILES_CHANGED = "files-changed";
 
 type FileRow = {
   id: string;
@@ -21,19 +19,20 @@ type FileRow = {
   size_bytes: number;
   storage_path: string;
   preview_path: string | null;
+  created_at: string;
 };
 
 /** What is needed to delete a file: its id in the table and where its content is. */
 export type StoredFile = { uploadId: string; paths: string[] };
 
-export type UploadedFile = TestFile & StoredFile;
+export type UploadedFile = TestFile & StoredFile & { createdAt: string };
 
 /** Newest first. Without a user id: files of all users. Supabase returns at most 1,000 at once. */
 export async function listUploads(userId?: string): Promise<UploadedFile[]> {
   const supabase = createClient();
   let query = supabase
     .from("files")
-    .select("id, name, kind, format, size_bytes, storage_path, preview_path")
+    .select("id, name, kind, format, size_bytes, storage_path, preview_path, created_at")
     .order("created_at", { ascending: false });
   if (userId) query = query.eq("owner_id", userId);
   const { data, error } = await query.returns<FileRow[]>();
@@ -53,6 +52,7 @@ export async function listUploads(userId?: string): Promise<UploadedFile[]> {
     sizeBytes: row.size_bytes,
     url: urlOf(row.storage_path),
     preview: previewOf(row),
+    createdAt: row.created_at,
     paths: [row.storage_path, ...(row.preview_path ? [row.preview_path] : [])],
   }));
 }
@@ -157,7 +157,7 @@ export async function deleteUpload(file: StoredFile) {
   if (stored.error) throw stored.error;
   const { error } = await supabase.from("files").delete().eq("id", file.uploadId);
   if (error) throw error;
-  window.dispatchEvent(new CustomEvent(FILES_CHANGED, { detail: file.uploadId }));
+  announceDeleted(file.uploadId);
 }
 
 export type HistoryEntry = {

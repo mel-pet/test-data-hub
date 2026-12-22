@@ -17,13 +17,15 @@ Then do the same with
 [002_upload_and_history.sql](../supabase/migrations/002_upload_and_history.sql). It is needed for the Upload
 page, uploaded files in Search, "Your files" and History. Then run
 [003_clear_history.sql](../supabase/migrations/003_clear_history.sql), needed for the "Clear history" button, and
-[004_create_in_history.sql](../supabase/migrations/004_create_in_history.sql), needed to show created files in History. Each script is run only once.
+[004_create_in_history.sql](../supabase/migrations/004_create_in_history.sql), needed to show created files in History. Last, run
+[005_created_files.sql](../supabase/migrations/005_created_files.sql), needed to show created files in "Your files". Each script is run only once.
 
 ## What the database holds
 
 | Table | What is inside | Who can see it |
 |-------|----------------|----------------|
 | `files` | Uploaded files: name, kind (image/video/audio), format, size, owner | Everyone, also guests; only the owner can delete |
+| `created_files` | What was chosen on the Create page: type, size, width, height. The files themselves are not stored | Only the user themselves; they can also delete it |
 | `history` | Who uploaded, downloaded or created which file and when | Only the user themselves; they can also clear it |
 
 Files are stored in the `files` bucket as `<user id>/<file id>.<type>`, with a small preview picture next to

@@ -13,7 +13,8 @@ import {
   type Filters,
   type SizeStep,
 } from "@/lib/files/search";
-import { FILES_CHANGED, listUploads } from "@/lib/files/uploads";
+import { FILES_CHANGED } from "@/lib/files/deletedFiles";
+import { listUploads } from "@/lib/files/uploads";
 import FileRow from "./FileRow";
 import FilterDropdown from "./FilterDropdown";
 import styles from "./Search.module.css";

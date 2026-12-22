@@ -1,13 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, type DragEvent } from "react";
+import { useCallback, useRef, useState, type DragEvent } from "react";
 import { FILE_KINDS, MAX_UPLOAD_BYTES, MIME_TYPES, typeLabel, type FileKind } from "@/lib/fileTypes";
 import { correctName, detectFormat, kindOf } from "@/lib/files/detect";
 import { MB, type TestFile } from "@/lib/files/catalog";
+import { useDeletedFiles } from "@/lib/files/deletedFiles";
 import { makePreview } from "@/lib/files/preview";
 import { formatSize } from "@/lib/files/search";
-import { FILES_CHANGED, LoggedOutError, uploadFile, type StoredFile, type UploadJob } from "@/lib/files/uploads";
+import { LoggedOutError, uploadFile, type StoredFile, type UploadJob } from "@/lib/files/uploads";
 import DeleteFileButton from "@/components/DeleteFileButton";
 import FilePreview from "@/components/search/FilePreview";
 import styles from "./UploadZone.module.css";
@@ -91,12 +92,9 @@ export default function UploadZone() {
   }
 
   // A file deleted here or in the account panel, which opens over this page, leaves the list.
-  useEffect(() => {
-    const remove = (event: Event) =>
-      setItems((current) => current.filter((item) => item.id !== (event as CustomEvent<string>).detail));
-    window.addEventListener(FILES_CHANGED, remove);
-    return () => window.removeEventListener(FILES_CHANGED, remove);
-  }, []);
+  useDeletedFiles(
+    useCallback((isDeleted) => setItems((current) => current.filter((item) => !isDeleted(item.id))), []),
+  );
 
   const change = (id: string, update: Partial<Item>) =>
     setItems((current) => current.map((item) => (item.id === id ? { ...item, ...update } : item)));

@@ -100,16 +100,17 @@ MediaNeed is a website with test data for testing. Anyone can find, download and
 | CRT-3 | Video and audio have a fixed picture size and length, shown under the fields together with the smallest possible size. An image that cannot be as light as asked for its width and height shows how much it weighs at least. |
 | CRT-4 | The file has exactly the chosen size and opens normally. To reach the size, empty data that programs skip is added; the page says so. |
 | CRT-5 | An image shows a sky with clouds, with its width, height, type and size written on it. A GIF moves. |
-| CRT-6 | The created file appears under the form with a preview, type, size and a **Download** button, the same as in Search. Several files can be created; the list stays until the person closes or refreshes the site. The name says what is inside, e.g. `image-1920x1080-5mb.png`. |
-| CRT-7 | Files are made in the browser and are not saved on the site, so they take no storage and nobody else sees them. History gets the name of the file with "Created". |
-| CRT-8 | Each created file has a **Delete** button. It removes the file from the list at once, without a question, because the file is only in this browser and can be made again. History keeps the "Created" entry. |
+| CRT-6 | The created file appears under the form with a preview, type, size and a **Download** button, the same as in Search. Several files can be created; the list on this page stays until the person closes or refreshes the site. The name says what is inside, e.g. `image-1920x1080-5mb.png`. |
+| CRT-7 | Files are made in the browser and are not stored on the site, so they take no storage and nobody else sees them. History gets the name of the file with "Created". |
+| CRT-8 | Each created file has a **Delete** button. It removes the file from the list at once, and from My files, without a question, because nobody else has the file and it can be made again. History keeps the "Created" entry. |
 | CRT-9 | Size, Width and Height have arrows on the right: up makes the number bigger by 1, down smaller by 1. Holding an arrow keeps changing it, after about a second by 10. The up and down keys of the keyboard work too. The arrows stop at the limits (CRT-2, CRT-3). |
+| CRT-10 | A created file is added to My files in the account panel, on every device of the user. Only the choices (type, size, width, height) are kept in the database, not the file, so it takes no storage; on Download the browser makes the same file again. If it could not be added, the page says so, and the file can still be downloaded. |
 
 ## 9. Account panel
 
 | ID | Requirement |
 |----|-------------|
-| ACC-1 | **My files**: a list of the files the user has uploaded, newest first, with type, size and a **Delete** button. The site asks to confirm before deleting. |
+| ACC-1 | **My files**: a list of the files the user has uploaded or created (CRT-10), newest first, with type, size and a **Delete** button. Created files also have a **Download** button, because they are not in Search. The site asks to confirm before deleting. |
 | ACC-2 | Only the user who uploaded a file can delete it. Other users never see a Delete button for it. |
 | ACC-3 | **History**: what the user has uploaded, downloaded and created (CRT-7), with date and time, newest first (the last 50). It is kept in the database, only the user can see it, and it keeps files that were deleted later. Guests have no history. |
 | ACC-4 | The account opens as a narrow side panel on the right, over the current page, not as a separate page. It shows the user's email, My files (titled "Your files"), History and a **Log out** button that is always visible at the bottom. It closes with the X button, the Esc key or a click outside the panel. |
