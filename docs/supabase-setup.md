@@ -20,6 +20,20 @@ page, uploaded files in Search, "Your files" and History. Then run
 [004_create_in_history.sql](../supabase/migrations/004_create_in_history.sql), needed to show created files in History. Last, run
 [005_created_files.sql](../supabase/migrations/005_created_files.sql), needed to show created files in "Your files". Each script is run only once.
 
+## Set up the demo account (once)
+
+The **Try demo** button logs every visitor in to one shared account. Until this is done, the button is hidden.
+
+1. Supabase → **Authentication → Users → Add user → Create new user**. Email: `demo@example.com` (exactly this one).
+   Password: a new long one, used nowhere else. Leave **Auto Confirm User** on.
+2. **SQL Editor → New query**: paste [006_demo_account.sql](../supabase/migrations/006_demo_account.sql), click **Run**.
+   After this nobody can change the email or password of the demo account.
+3. Vercel → the project → **Settings → Environment Variables**: add `DEMO_PASSWORD` with the same password.
+   It works from the next deployment.
+
+To change the password later: delete the user in Supabase (its files in Storage stay), repeat step 1 with a new
+password, change `DEMO_PASSWORD` in Vercel and redeploy. The script is not run again.
+
 ## What the database holds
 
 | Table | What is inside | Who can see it |
@@ -46,6 +60,7 @@ npm run dev
 
 - The **secret key** (`sb_secret_...`, or `service_role` in the old UI)
 - The **database password**
+- The password of the **demo account** (`DEMO_PASSWORD`)
 
 ## Login settings (once)
 

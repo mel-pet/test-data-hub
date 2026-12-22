@@ -106,6 +106,15 @@
   border: 1px solid var(--lavender-200);
 }
 
+.guest:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.demo {
+  margin-bottom: 16px;
+}
+
 .guest:hover {
   background: var(--lavender-200);
 }

@@ -49,6 +49,10 @@ MediaNeed is a website with test data for testing. Anyone can find, download and
 | AUTH-9 | The Password field has an eye button that shows or hides the typed password. After leaving the login screen (Log in, Continue as guest) and coming back, for example by Log out, the password is hidden again and the typed one is cleared. The browser may fill in a password it has saved. |
 | AUTH-10 | Guest mode is remembered for 7 days: a guest who comes back within 7 days goes straight to Search. After that, or after clearing cookies, the login screen shows again. |
 | AUTH-11 | After **Continue as guest** the Search page opens with a popup, "Guest access is limited": a guest can search and download; to upload files, create new ones and get more features, create a free account. **Create account** opens the Sign up form; **Continue as guest** or Esc closes the popup. It is shown once per entry, not on every page load. |
+| AUTH-12 | **Try demo** button above Continue as guest logs the visitor in to one shared demo account with one click, without an email or password. Everything a logged-in user has is open there. The password is kept only on the server. If the demo is not set up, the button is hidden; if it does not work, an error is shown and the rest of the login screen works. |
+| AUTH-13 | After **Try demo** the Search page opens with a popup, "Welcome to the demo": all visitors share the account, others can see and delete what is added, nothing personal should be uploaded. It is shown once per entry. The Account panel shows "Demo account" instead of an email. |
+| AUTH-14 | Demo visitors cannot change the email or password of the demo account, and Log out in the demo logs out only that visitor. They can delete the demo account's files and clear its history, but not those of other accounts. |
+| AUTH-15 | The demo account holds at most 10 uploaded files, so that it cannot fill the storage. When it is full, the Upload page explains that a file must be deleted first. |
 
 ## 5. Top bar (on every page except the login screen)
 

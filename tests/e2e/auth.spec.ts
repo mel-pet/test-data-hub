@@ -241,3 +241,82 @@ test("TC-AUTH-022: Typed password is cleared and hidden after leaving the login 
   await expect(password).toHaveAttribute("type", "password");
   await expect(password).toHaveValue("");
 });
+
+const demoPopup = (page: Page) => page.getByRole("dialog", { name: "Welcome to the demo" });
+
+// Enters the shared demo account and closes the welcome popup.
+async function enterDemo(page: Page) {
+  await page.goto("/login");
+  await page.getByRole("button", { name: "Try demo" }).click();
+  await demoPopup(page).getByRole("button", { name: "Start exploring" }).click();
+  await expect(demoPopup(page)).toBeHidden();
+}
+
+test("TC-AUTH-023: Try demo opens the whole site without email and password", async ({ page }) => {
+  await page.goto("/login");
+  await page.getByRole("button", { name: "Try demo" }).click();
+  await expect(page).toHaveURL("/");
+  await expect(demoPopup(page)).toContainText("All visitors share this account");
+  await demoPopup(page).getByRole("button", { name: "Start exploring" }).click();
+  await expect(demoPopup(page)).toBeHidden();
+
+  // The popup is shown once per entry
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Search" })).toBeVisible();
+  await expect(demoPopup(page)).toBeHidden();
+
+  for (const tab of ["Upload", "Create"]) {
+    await page.getByRole("link", { name: tab, exact: true }).click();
+    await expect(page).toHaveURL(`/${tab.toLowerCase()}`);
+  }
+  await page.getByRole("button", { name: "Account" }).click();
+  const panel = page.getByRole("dialog", { name: "Account" });
+  await expect(panel.getByText("Demo account")).toBeVisible();
+  await expect(panel.getByRole("heading", { name: "History" })).toBeVisible();
+});
+
+test("TC-AUTH-024: A guest can switch to the demo", async ({ page }) => {
+  await page.goto("/login");
+  await enterAsGuest(page);
+  await page.getByRole("link", { name: "Log in" }).click();
+  await expect(page).toHaveURL("/login");
+  await enterDemo(page);
+  await expect(page.getByRole("link", { name: "Upload" })).toBeVisible();
+  await expect(guestPopup(page)).toBeHidden();
+});
+
+test("TC-AUTH-025: If the demo does not work, the login screen explains it and still works", async ({ page }) => {
+  await page.goto("/login");
+  await page.route("**/login", (route) => (route.request().method() === "POST" ? route.abort() : route.continue()));
+  await page.getByRole("button", { name: "Try demo" }).click();
+  await expect(page.getByText("The demo is not available right now.")).toBeVisible();
+  await enterAsGuest(page);
+  await expect(page).toHaveURL("/");
+});
+
+test("TC-AUTH-026: Log out in the demo does not log out other visitors", async ({ page }) => {
+  await enterDemo(page);
+  await page.getByRole("button", { name: "Account" }).click();
+  const logout = page.waitForRequest("**/auth/v1/logout*");
+  await page.getByRole("button", { name: "Log out" }).click();
+  expect((await logout).url()).toContain("scope=local");
+  await expect(page).toHaveURL("/login");
+});
+
+test("TC-AUTH-027: A full demo account explains why a file is not uploaded", async ({ page }) => {
+  await enterDemo(page);
+  const row = { name: "a.png", kind: "image", format: "png", size_bytes: 1, storage_path: "a", preview_path: null, created_at: "2026-01-01" };
+  await page.route("**/rest/v1/files?*owner_id=*", (route) =>
+    route.fulfill({
+      json: Array.from({ length: 10 }, (_, id) => ({ ...row, id: String(id) })),
+      headers: { "Access-Control-Allow-Origin": "*" },
+    }),
+  );
+  await page.getByRole("link", { name: "Upload" }).click();
+  await page.getByTestId("file-picker").setInputFiles({
+    name: "one-more.png",
+    mimeType: "image/png",
+    buffer: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==", "base64"),
+  });
+  await expect(page.getByText("The demo account is full: it holds up to 10 files.")).toBeVisible();
+});

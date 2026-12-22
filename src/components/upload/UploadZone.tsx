@@ -7,8 +7,9 @@ import { correctName, detectFormat, kindOf } from "@/lib/files/detect";
 import { MB, type TestFile } from "@/lib/files/catalog";
 import { useDeletedFiles } from "@/lib/files/deletedFiles";
 import { makePreview } from "@/lib/files/preview";
+import { DEMO_MAX_FILES } from "@/lib/auth/demo";
 import { formatSize } from "@/lib/files/search";
-import { LoggedOutError, uploadFile, type StoredFile, type UploadJob } from "@/lib/files/uploads";
+import { DemoFullError, LoggedOutError, uploadFile, type StoredFile, type UploadJob } from "@/lib/files/uploads";
 import DeleteFileButton from "@/components/DeleteFileButton";
 import FilePreview from "@/components/search/FilePreview";
 import styles from "./UploadZone.module.css";
@@ -111,7 +112,9 @@ export default function UploadZone() {
           message:
             error instanceof LoggedOutError
               ? "You are logged out. Log in and try again."
-              : "The file was not uploaded. Check your connection and try again.",
+              : error instanceof DemoFullError
+                ? `The demo account is full: it holds up to ${DEMO_MAX_FILES} files. Delete one in the account at the top right and try again.`
+                : "The file was not uploaded. Check your connection and try again.",
         });
       }
     });

@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { DEMO_EMAIL } from "@/lib/auth/demo";
 import { createClient } from "@/lib/supabase/client";
 import AccountFiles from "./AccountFiles";
 import styles from "./AccountPanel.module.css";
@@ -21,9 +22,11 @@ export default function AccountPanel({ email, userId }: { email?: string; userId
   const panel = useRef<HTMLDialogElement>(null);
   const [isOpen, setOpen] = useState(false);
   const router = useRouter();
+  const isDemo = email === DEMO_EMAIL;
 
   async function logOut() {
-    await createClient().auth.signOut();
+    // By default this logs out on all devices. In the demo account those are other visitors.
+    await createClient().auth.signOut({ scope: isDemo ? "local" : "global" });
     router.replace("/login");
     router.refresh();
   }
@@ -74,7 +77,8 @@ export default function AccountPanel({ email, userId }: { email?: string; userId
             </span>
             <div className={styles.userText}>
               <p className="muted">Logged in as</p>
-              <p className={styles.email}>{email}</p>
+              <p className={styles.email}>{isDemo ? "Demo account" : email}</p>
+              {isDemo && <p className="muted">Shared by all visitors</p>}
             </div>
           </div>
 
