@@ -37,16 +37,20 @@ TC-NAV-003 and TC-NAV-004 need a logged-in test user, so for now they are checke
 | 1 | Log in and open `/` | Search page is shown |
 | 2 | Click the "Upload" tab | URL is `/upload`; "Upload" heading is shown; the Upload tab is highlighted |
 
-## TC-NAV-004: Account icon opens the Account page
+## TC-NAV-004: Account icon opens the Account side panel
 
-- **Requirement:** NAV-3
+- **Requirement:** NAV-3, ACC-4
 - **Priority:** Medium
 - **Automated:** No (needs a test user)
 
 | # | Step | Expected result |
 |---|------|-----------------|
 | 1 | Log in and open `/` | Search page is shown |
-| 2 | Click the Account icon | URL is `/account`; "Account" heading is shown |
+| 2 | Click the Account icon | A panel opens on the right over the Search page; URL is still `/`; your email, "Your files", "History" and "Log out" are shown |
+| 3 | Click the X button | The panel closes |
+| 4 | Open the panel again, press Esc | The panel closes |
+| 5 | Open the panel again, click outside it | The panel closes |
+| 6 | Type `/account` in the address bar | Search page is shown |
 
 ## TC-NAV-005: Logo opens the Search page
 

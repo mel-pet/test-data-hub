@@ -1,27 +1,6 @@
-import { Suspense } from "react";
-import { createClient } from "@/lib/supabase/server";
-import LogoutButton from "./LogoutButton";
+import { redirect } from "next/navigation";
 
-async function UserEmail() {
-  const supabase = await createClient();
-  const { data } = await supabase.auth.getClaims();
-  return <>{data?.claims?.email as string | undefined}</>;
-}
-
+// The account opens as a side panel from the top bar (ACC-4), so this old address leads to Search.
 export default function AccountPage() {
-  return (
-    <main className="container">
-      <h1>Account</h1>
-      <p className="muted">
-        Logged in as{" "}
-        <Suspense fallback="…">
-          <UserEmail />
-        </Suspense>
-      </p>
-      <p className="muted">My files and History. Coming soon.</p>
-      <div style={{ marginTop: 24 }}>
-        <LogoutButton />
-      </div>
-    </main>
-  );
+  redirect("/");
 }
