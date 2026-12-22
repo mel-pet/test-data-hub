@@ -209,3 +209,9 @@
 .ruleOk {
   color: #2f7a4f;
 }
+
+/* Microsoft Edge adds its own "show password" eye; hide it so only ours is shown (AUTH-9). */
+.passwordInput::-ms-reveal,
+.passwordInput::-ms-clear {
+  display: none;
+}
