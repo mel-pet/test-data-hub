@@ -216,3 +216,14 @@ Automated in: [tests/e2e/auth.spec.ts](../tests/e2e/auth.spec.ts).
 |---|------|-----------------|
 | 1 | Open `/login`, click "Continue as guest", close the popup, refresh the page | Search page is shown without the popup |
 | 2 | Click "Log in" in the top bar, then "Continue as guest" | Search page opens with the popup again |
+
+## TC-AUTH-020: Login form fits on a phone screen
+
+- **Requirement:** AUTH-1
+- **Priority:** Medium
+- **Automated:** Yes
+
+| # | Step | Expected result |
+|---|------|-----------------|
+| 1 | Open `/login` on a screen 320 px wide | The **Password** field is as wide as the **Email** field and stays inside the form |
+| 2 | Repeat with a screen 375 px wide | Same result |

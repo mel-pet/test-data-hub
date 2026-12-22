@@ -179,6 +179,7 @@
 
 .passwordInput {
   flex: 1;
+  min-width: 0; /* lets the field shrink on narrow phones */
   padding-right: 44px;
 }
 
