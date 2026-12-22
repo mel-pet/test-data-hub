@@ -9,3 +9,4 @@ Case ID format: `TC-<AREA>-<NNN>`, e.g. `TC-NAV-001`.
 | File | Area |
 |------|------|
 | [navigation.md](navigation.md) | Top bar and navigation |
+| [search.md](search.md) | Search, filters and download |
