@@ -3,7 +3,12 @@
 import { useEffect, useId, useRef, useState } from "react";
 import styles from "./Search.module.css";
 
-export type Option = { value: string; label: string };
+export type Option = {
+  value: string;
+  label: string;
+  /** Heading to show the option under, e.g. "Image" for PNG. */
+  group?: string;
+};
 
 type Props = {
   label: string;
@@ -36,7 +41,34 @@ export default function FilterDropdown({ label, options, selected, onChange, mul
 
   const chosen = options.filter((option) => selected.includes(option.value));
   const summary = chosen.length ? chosen.map((option) => option.label).join(", ") : "Any";
-  const rows = multiple ? options : [{ value: "", label: "Any" }, ...options];
+  const rows: Option[] = multiple ? options : [{ value: "", label: "Any" }, ...options];
+  const groups = options[0]?.group ? [...new Set(options.map((option) => option.group))] : null;
+
+  const renderOption = (option: Option) => (
+    <label
+      key={option.value}
+      className={styles.option}
+      onClick={(event) => {
+        // detail is 0 when an option is chosen with the arrow keys: then the list stays open.
+        if (!multiple && event.detail > 0) setOpen(false);
+      }}
+      onKeyDown={(event) => {
+        if (event.key === "Enter") close();
+      }}
+    >
+      <input
+        type={multiple ? "checkbox" : "radio"}
+        name={id}
+        checked={option.value ? selected.includes(option.value) : selected.length === 0}
+        onChange={(event) => {
+          if (!multiple) onChange(option.value ? [option.value] : []);
+          else if (event.target.checked) onChange([...selected, option.value]);
+          else onChange(selected.filter((value) => value !== option.value));
+        }}
+      />
+      {option.label}
+    </label>
+  );
 
   return (
     <div
@@ -67,31 +99,16 @@ export default function FilterDropdown({ label, options, selected, onChange, mul
 
       {/* Hidden, not removed, so that a click on an option finishes before the list closes. */}
       <div id={id} role="group" aria-label={label} className={styles.menu} hidden={!open}>
-        {rows.map((option) => (
-          <label
-            key={option.value}
-            className={styles.option}
-            onClick={(event) => {
-              // detail is 0 when an option is chosen with the arrow keys: then the list stays open.
-              if (!multiple && event.detail > 0) setOpen(false);
-            }}
-            onKeyDown={(event) => {
-              if (event.key === "Enter") close();
-            }}
-          >
-            <input
-              type={multiple ? "checkbox" : "radio"}
-              name={id}
-              checked={option.value ? selected.includes(option.value) : selected.length === 0}
-              onChange={(event) => {
-                if (!multiple) onChange(option.value ? [option.value] : []);
-                else if (event.target.checked) onChange([...selected, option.value]);
-                else onChange(selected.filter((value) => value !== option.value));
-              }}
-            />
-            {option.label}
-          </label>
-        ))}
+        {groups
+          ? groups.map((group) => (
+              <div key={group} role="group" aria-label={group} className={styles.optionGroup}>
+                <p className={styles.groupTitle} aria-hidden="true">
+                  {group}
+                </p>
+                {rows.filter((option) => option.group === group).map(renderOption)}
+              </div>
+            ))
+          : rows.map(renderOption)}
       </div>
     </div>
   );

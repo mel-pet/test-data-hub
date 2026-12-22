@@ -1,14 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { FILE_KINDS, type FileFormat, type FileKind } from "@/lib/fileTypes";
+import { FILE_KINDS, KIND_LABELS, type FileFormat, type FileKind } from "@/lib/fileTypes";
 import { TEST_FILES } from "@/lib/files/catalog";
 import { NO_FILTERS, SIZE_STEPS, searchFiles, sizeStepLabel, type Filters, type SizeStep } from "@/lib/files/search";
 import FileRow from "./FileRow";
 import FilterDropdown from "./FilterDropdown";
 import styles from "./Search.module.css";
 
-const KIND_LABELS: Record<FileKind, string> = { image: "Image", video: "Video", audio: "Audio" };
 const KINDS = Object.keys(FILE_KINDS) as FileKind[];
 
 // The types of the chosen Format, or all 9 when no Format is chosen (SRCH-3).
@@ -51,7 +50,14 @@ export default function FileSearch() {
         <FilterDropdown
           label="Type"
           multiple
-          options={formatsOf(filters.kind).map((f) => ({ value: f, label: f.toUpperCase() }))}
+          // Under headings, because not everyone knows that PNG is an image.
+          options={(filters.kind ? [filters.kind] : KINDS).flatMap((kind) =>
+            FILE_KINDS[kind].map((format) => ({
+              value: format,
+              label: format.toUpperCase(),
+              group: KIND_LABELS[kind],
+            })),
+          )}
           selected={filters.formats}
           onChange={(formats) => update({ formats: formats as FileFormat[] })}
         />

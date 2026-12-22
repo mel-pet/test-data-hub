@@ -27,8 +27,17 @@ test.beforeEach(async ({ context, page, baseURL }) => {
 
 test("TC-SRCH-001: All files are listed at first", async ({ page }) => {
   await expect(rows(page)).toHaveCount(15);
-  for (const type of ["JPG", "PNG", "GIF", "MP4", "WEBM", "MOV", "MP3", "WAV", "OGG"]) {
-    await expect(rows(page).getByText(type, { exact: true }).first()).toBeVisible();
+  const labels = {
+    Image: ["JPG", "PNG", "GIF"],
+    Video: ["MP4", "WEBM", "MOV"],
+    Audio: ["MP3", "WAV", "OGG"],
+  };
+  for (const [kind, types] of Object.entries(labels)) {
+    for (const type of types) {
+      const name = new RegExp(`\\.${type}$`, "i");
+      const row = rows(page).filter({ has: page.getByText(name) }).first();
+      await expect(row.getByText(`${kind} · ${type}`, { exact: true })).toBeVisible();
+    }
   }
   for (const row of await rows(page).all()) {
     await expect(row.getByText(/^[\d.]+ (KB|MB)$/)).toBeVisible();
@@ -47,6 +56,11 @@ test("TC-SRCH-003: Format filter limits the Type list", async ({ page }) => {
   const types = options(page, "Type");
   await filter(page, "Type").click();
   await expect(types.getByRole("checkbox")).toHaveCount(9);
+  const groups = { Image: ["JPG", "PNG", "GIF"], Video: ["MP4", "WEBM", "MOV"], Audio: ["MP3", "WAV", "OGG"] };
+  for (const [heading, names] of Object.entries(groups)) {
+    await expect(types.getByText(heading, { exact: true })).toBeVisible();
+    await expect(types.getByRole("group", { name: heading }).locator("label")).toHaveText(names);
+  }
   await types.getByLabel("PNG").check();
   await types.getByLabel("MP4").check();
   await expect(rows(page)).toHaveCount(4);
@@ -57,6 +71,7 @@ test("TC-SRCH-003: Format filter limits the Type list", async ({ page }) => {
 
   await filter(page, "Type").click();
   await expect(types.locator("label")).toHaveText(["JPG", "PNG", "GIF"]);
+  await expect(types.getByRole("group")).toHaveCount(1);
 });
 
 test("TC-SRCH-004: Size filter and its limits", async ({ page }) => {

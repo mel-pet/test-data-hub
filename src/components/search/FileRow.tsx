@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useState } from "react";
+import { KIND_LABELS } from "@/lib/fileTypes";
 import type { TestFile } from "@/lib/files/catalog";
 import { downloadFile } from "@/lib/files/download";
 import { formatSize } from "@/lib/files/search";
@@ -50,7 +51,9 @@ export default function FileRow({ file }: { file: TestFile }) {
         )}
       </button>
       <span className={styles.name}>{file.name}</span>
-      <span className={styles[file.kind]}>{file.format.toUpperCase()}</span>
+      <span className={styles[file.kind]}>
+        {`${KIND_LABELS[file.kind]} · ${file.format.toUpperCase()}`}
+      </span>
       <span className={styles.size}>{formatSize(file.sizeBytes)}</span>
       <button
         type="button"

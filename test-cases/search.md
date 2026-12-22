@@ -13,7 +13,7 @@ Precondition for every case: the Search page `/` is open as a guest, the popup i
 
 | # | Step | Expected result |
 |---|------|-----------------|
-| 1 | Look at the list | 15 files; every row has a name, format, size and Download button; all 9 types are present |
+| 1 | Look at the list | 15 files; every row has a name, a label with the kind and type (e.g. "Image · PNG"), size and Download button; all 9 types are present |
 
 ## TC-SRCH-002: Search by name
 
@@ -34,10 +34,10 @@ Precondition for every case: the Search page `/` is open as a guest, the popup i
 
 | # | Step | Expected result |
 |---|------|-----------------|
-| 1 | Open Type | All 9 types are listed |
+| 1 | Open Type | All 9 types are listed under the headings Image (JPG, PNG, GIF), Video (MP4, WEBM, MOV) and Audio (MP3, WAV, OGG) |
 | 2 | Tick PNG and MP4 | Only PNG and MP4 files are shown |
 | 3 | Choose Format: Image | MP4 is no longer ticked; only the PNG file is shown |
-| 4 | Open Type | Only JPG, PNG and GIF are listed |
+| 4 | Open Type | Only the Image heading with JPG, PNG and GIF is listed |
 
 ## TC-SRCH-004: Size filter and its limits
 
