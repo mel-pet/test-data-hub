@@ -24,7 +24,7 @@ export default function TopBar({ isGuest, email }: { isGuest: boolean; email?: s
     <header className={styles.bar}>
       <Link href="/" className={styles.brand} data-testid="logo">
         <Logo />
-        <span>Test Data Hub</span>
+        <span>MediaNeed</span>
       </Link>
 
       <nav className={styles.tabs}>

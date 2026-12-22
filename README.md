@@ -1,4 +1,4 @@
-# Test Data Hub
+# MediaNeed
 
 A website with test data for testing. Anyone can find, download and upload test files:
 images (JPG, PNG, GIF), videos (MP4, WebM, MOV) and audio (MP3, WAV, OGG) of different sizes.

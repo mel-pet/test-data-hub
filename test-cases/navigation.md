@@ -12,7 +12,7 @@ TC-NAV-003 and TC-NAV-004 need a logged-in test user, so for now they are checke
 
 | # | Step | Expected result |
 |---|------|-----------------|
-| 1 | Open the site home page `/` | Page title is "Test Data Hub" |
+| 1 | Open the site home page `/` | Page title is "MediaNeed" |
 | 2 | Look at the page | "Search" heading is shown; the Search tab is highlighted |
 
 ## TC-NAV-002: Top bar shows logo, tabs and account icon
