@@ -1,9 +1,9 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
-import { GUEST_COOKIE, GUEST_MAX_AGE_SECONDS } from "@/lib/auth/guest";
+import { GUEST_COOKIE, GUEST_MAX_AGE_SECONDS, GUEST_POPUP_KEY } from "@/lib/auth/guest";
 import { PASSWORD_RULES, isPasswordValid } from "@/lib/auth/passwordRules";
 import styles from "./login.module.css";
 
@@ -23,15 +23,6 @@ export default function LoginForm() {
   const [info, setInfo] = useState("");
   const [busy, setBusy] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-
-  const guestDialog = useRef<HTMLDialogElement>(null);
-
-  // An open modal popup blocks clicks on the whole page, even after moving to another screen.
-  // So close it whenever the visitor leaves the login screen (Continue as guest, browser Back).
-  useLayoutEffect(() => {
-    const dialog = guestDialog.current;
-    return () => dialog?.close();
-  }, []);
 
   const isLogin = mode === "login";
 
@@ -80,13 +71,9 @@ export default function LoginForm() {
 
   function continueAsGuest() {
     document.cookie = `${GUEST_COOKIE}=1; path=/; max-age=${GUEST_MAX_AGE_SECONDS}; samesite=lax`;
+    sessionStorage.setItem(GUEST_POPUP_KEY, "1");
     router.replace("/");
     router.refresh();
-  }
-
-  function chooseSignUp() {
-    guestDialog.current?.close();
-    if (isLogin) switchMode();
   }
 
   return (
@@ -171,34 +158,10 @@ export default function LoginForm() {
 
       <div className={styles.divider}>or</div>
 
-      <button type="button" onClick={() => guestDialog.current?.showModal()} className={styles.guest}>
+      <button type="button" onClick={continueAsGuest} className={styles.guest}>
         Continue as guest
       </button>
       <p className={styles.hint}>Guests can search and download, but not upload.</p>
-
-      {/* Tells the guest about the limits before entering the site (AUTH-11). Esc closes it. */}
-      <dialog
-        ref={guestDialog}
-        className={styles.dialog}
-        aria-labelledby="guest-dialog-title"
-        aria-describedby="guest-dialog-text"
-      >
-        <h2 id="guest-dialog-title" className={styles.dialogTitle}>
-          Guest access is limited
-        </h2>
-        <p id="guest-dialog-text" className={styles.dialogText}>
-          As a guest, you can search and download files. To upload your own files and get access to
-          more features, create a free account.
-        </p>
-        <div className={styles.dialogActions}>
-          <button type="button" onClick={chooseSignUp} className={styles.primary}>
-            Create account
-          </button>
-          <button type="button" onClick={continueAsGuest} className={styles.guest}>
-            Continue as guest
-          </button>
-        </div>
-      </dialog>
     </div>
   );
 }

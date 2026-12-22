@@ -46,7 +46,7 @@ Test Data Hub is a website with test data for testing. Anyone can find, download
 | AUTH-8 | A logged-in user can log out on the Account page. |
 | AUTH-9 | The Password field has an eye button that shows or hides the typed password. |
 | AUTH-10 | Guest mode is remembered for 7 days: a guest who comes back within 7 days goes straight to Search. After that, or after clearing cookies, the login screen shows again. |
-| AUTH-11 | Clicking **Continue as guest** first opens a popup, "Guest access is limited": a guest can search and download; to upload files and get more features, create a free account. **Create account** opens the Sign up form, **Continue as guest** enters the site, Esc closes the popup. |
+| AUTH-11 | After **Continue as guest** the Search page opens with a popup, "Guest access is limited": a guest can search and download; to upload files and get more features, create a free account. **Create account** opens the Sign up form; **Continue as guest** or Esc closes the popup. It is shown once per entry, not on every page load. |
 
 ## 5. Top bar (on every page except the login screen)
 

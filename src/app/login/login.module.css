@@ -210,42 +210,8 @@
   color: #2f7a4f;
 }
 
-.dialog {
-  width: calc(100% - 32px);
-  max-width: 400px;
-  margin: auto;
-  padding: 28px;
-  color: var(--text);
-  background: #fff;
-  border: 1px solid var(--lavender-200);
-  border-radius: 20px;
-  box-shadow: 0 20px 60px rgba(46, 26, 82, 0.25);
-}
-
-.dialog::backdrop {
-  background: rgba(46, 26, 82, 0.35);
-}
-
-.dialogTitle {
-  font-size: 20px;
-  text-align: center;
-  color: var(--purple-900);
-}
-
-.dialogText {
-  margin-top: 10px;
-  font-size: 15px;
-  line-height: 1.5;
-  text-align: center;
-}
-
-.dialogActions {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  margin-top: 20px;
-}
-
-.dialogActions .primary {
-  margin-top: 0;
+/* Microsoft Edge adds its own "show password" eye; hide it so only ours is shown (AUTH-9). */
+.passwordInput::-ms-reveal,
+.passwordInput::-ms-clear {
+  display: none;
 }
