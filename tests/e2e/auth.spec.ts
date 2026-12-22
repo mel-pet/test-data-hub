@@ -206,3 +206,35 @@ for (const width of [320, 375]) {
     expect(password.width).toBeCloseTo(email.width, 0);
   });
 }
+
+test("TC-AUTH-021: Password is hidden again after Log out", async ({ page }) => {
+  const password = page.getByRole("textbox", { name: "Password" });
+  await page.goto("/login");
+  await page.getByLabel("Email").fill("eye@example.com");
+  await password.fill("Test-1");
+  await page.getByRole("button", { name: "Show password" }).click();
+  await expect(password).toHaveAttribute("type", "text");
+  await page.getByRole("button", { name: "Log in" }).click();
+  await expect(page.getByRole("heading", { name: "Search" })).toBeVisible();
+
+  await page.getByRole("button", { name: "Account" }).click();
+  await page.getByRole("button", { name: "Log out" }).click();
+  await expect(page).toHaveURL("/login");
+  await expect(password).toBeVisible();
+  await expect(password).toHaveAttribute("type", "password");
+  await expect(password).toHaveValue("");
+  await expect(page.getByRole("button", { name: "Show password" })).toBeVisible();
+});
+
+test("TC-AUTH-022: Typed password is cleared and hidden after leaving the login screen as a guest", async ({ page }) => {
+  const password = page.getByRole("textbox", { name: "Password" });
+  await page.goto("/login");
+  await password.fill("Test-1");
+  await page.getByRole("button", { name: "Show password" }).click();
+  await enterAsGuest(page);
+
+  await page.getByRole("link", { name: "Log in" }).click();
+  await expect(password).toBeVisible();
+  await expect(password).toHaveAttribute("type", "password");
+  await expect(password).toHaveValue("");
+});

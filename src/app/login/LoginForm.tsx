@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useLayoutEffect, useState, type FormEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { GUEST_COOKIE, GUEST_MAX_AGE_SECONDS, GUEST_POPUP_KEY } from "@/lib/auth/guest";
@@ -24,6 +24,15 @@ export default function LoginForm() {
   const [busy, setBusy] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
+  // Next.js keeps this page in memory after the user leaves it and shows it again with the same state.
+  // So on leaving, clear the password and hide it again (AUTH-9).
+  useLayoutEffect(() => {
+    return () => {
+      setPassword("");
+      setShowPassword(false);
+    };
+  }, []);
+
   const isLogin = mode === "login";
 
   function switchMode() {
@@ -33,7 +42,6 @@ export default function LoginForm() {
   }
 
   function goToSite() {
-    setPassword("");
     // A real login replaces guest mode.
     document.cookie = `${GUEST_COOKIE}=; path=/; max-age=0`;
     router.replace("/");

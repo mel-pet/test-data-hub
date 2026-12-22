@@ -1,6 +1,6 @@
 # Login screen and guest mode
 
-Requirements: AUTH-1..AUTH-10 in [docs/requirements.md](../docs/requirements.md).
+Requirements: AUTH-1..AUTH-11 in [docs/requirements.md](../docs/requirements.md).
 Automated in: [tests/e2e/auth.spec.ts](../tests/e2e/auth.spec.ts).
 
 ## TC-AUTH-001: Opening the site shows only the login screen
@@ -227,3 +227,27 @@ Automated in: [tests/e2e/auth.spec.ts](../tests/e2e/auth.spec.ts).
 |---|------|-----------------|
 | 1 | Open `/login` on a screen 320 px wide | The **Password** field is as wide as the **Email** field and stays inside the form |
 | 2 | Repeat with a screen 375 px wide | Same result |
+
+## TC-AUTH-021: Password is hidden again after Log out
+
+- **Requirement:** AUTH-9
+- **Priority:** High
+- **Automated:** Yes (without a password saved in the browser)
+- **Found as a bug:** the password stayed visible after Log out.
+
+| # | Step | Expected result |
+|---|------|-----------------|
+| 1 | Open `/login`, enter a correct email and password, click the eye button | The password is shown as text |
+| 2 | Click "Log in" | Search page opens |
+| 3 | Click the Account icon, then "Log out" | Login screen opens. The Password field is empty, or filled in by the browser and hidden with dots |
+
+## TC-AUTH-022: Typed password is cleared after leaving the login screen as a guest
+
+- **Requirement:** AUTH-9
+- **Priority:** Medium
+- **Automated:** Yes
+
+| # | Step | Expected result |
+|---|------|-----------------|
+| 1 | Open `/login`, type a password, click the eye button | The password is shown as text |
+| 2 | Click "Continue as guest", close the popup, click "Log in" in the top bar | Login screen opens. The typed password is gone and the eye button is off |
