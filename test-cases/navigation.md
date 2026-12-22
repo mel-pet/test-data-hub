@@ -58,3 +58,14 @@ TC-NAV-003 and TC-NAV-004 need a logged-in test user, so for now they are checke
 |---|------|-----------------|
 | 1 | Open `/` as a guest | Search page is shown |
 | 2 | Click the logo | URL is `/`; "Search" heading is shown |
+
+## TC-NAV-006: Top bar fits on a phone screen
+
+- **Requirement:** NAV-4
+- **Priority:** Medium
+- **Automated:** Yes (320 and 375 px wide)
+- **Found as a bug:** the "Sign up" button was cut off on a narrow screen.
+
+| # | Step | Expected result |
+|---|------|-----------------|
+| 1 | Open `/` as a guest on a phone (or make the window 375 px wide) | Logo picture, Search tab, Log in and Sign up are on one line and fully visible |
