@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Geist } from "next/font/google";
 import { Suspense } from "react";
-import CloudBackground from "@/components/CloudBackground";
+import Clouds from "@/components/Clouds";
 import TopBarLoader from "@/components/TopBarLoader";
 import "./globals.css";
 
@@ -21,7 +21,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={geistSans.variable}>
       <body>
-        <CloudBackground />
+        <Clouds place="sky" />
         <Suspense fallback={null}>
           <TopBarLoader />
         </Suspense>

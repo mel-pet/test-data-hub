@@ -14,13 +14,13 @@ test("TC-GEN-001: Site is hidden from search engines", async ({ page, request })
 });
 
 test("TC-GEN-002: Clouds are shown in the background and do not block the page", async ({ page }) => {
-  const clouds = page.getByTestId("cloud-background").locator("svg");
+  const clouds = page.getByTestId("clouds-sky").locator("svg");
   // What a click in the middle of the first cloud would hit.
   const clickHitsCloud = () =>
     clouds.first().evaluate((cloud) => {
       const box = cloud.getBoundingClientRect();
       const hit = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
-      return !!hit?.closest('[data-testid="cloud-background"]');
+      return !!hit?.closest('[data-testid="clouds-sky"]');
     });
 
   await page.goto("/login");
