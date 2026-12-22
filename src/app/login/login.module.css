@@ -6,6 +6,14 @@
   justify-content: center;
   gap: 20px;
   padding: 32px 16px;
+}
+
+/* A separate layer, so that the background clouds show on top of it. */
+.screen::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -2;
   /* very pale lavender and sky, softly mixed */
   background:
     radial-gradient(circle at 15% 20%, #e9e2fb 0%, transparent 45%),

@@ -22,6 +22,7 @@ Test Data Hub is a website with test data for testing. Anyone can find, download
 |----|-------------|
 | STY-1 | Main colors: soft lavender details with restrained deep purple accents. |
 | STY-2 | The look is gentle and calm, but not "girly" (no glitter, no hearts, no excessive pink). |
+| STY-3 | Every page has small pale clouds in the background, in the same shape as in the logo. They stay behind the content, do not make text harder to read and do not block clicks. On tablets and phones there are fewer of them, away from the text. |
 
 ### Logo
 

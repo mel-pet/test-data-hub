@@ -4,7 +4,7 @@
 type CloudProps = { x: number; y: number; scale: number; fill: string };
 
 // Classic cloud: three round "puffs" on a flat, rounded base.
-function Cloud({ x, y, scale, fill }: CloudProps) {
+export function Cloud({ x, y, scale, fill }: CloudProps) {
   return (
     <g transform={`translate(${x} ${y}) scale(${scale})`} fill={fill}>
       <circle cx="-9" cy="0" r="7" />
