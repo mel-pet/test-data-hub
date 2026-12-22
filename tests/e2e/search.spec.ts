@@ -241,3 +241,25 @@ test("TC-SRCH-011: Files play and open on the site", async ({ page }) => {
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toHaveCount(0);
 });
+
+for (const width of [320, 390, 1280]) {
+  test(`TC-SRCH-012: Each list is as wide as its button at ${width} px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 700 });
+
+    const expectSameWidth = async (name: string) => {
+      const button = (await filter(page, name).boundingBox())!;
+      const list = (await options(page, name).boundingBox())!;
+      expect(list.x).toBeCloseTo(button.x, 0);
+      expect(list.width).toBeCloseTo(button.width, 0);
+    };
+
+    for (const name of ["Format", "Type", "Size"]) {
+      await filter(page, name).click();
+      await expect(options(page, name)).toBeVisible();
+      await expectSameWidth(name);
+      await options(page, name).getByRole("checkbox").first().check();
+      await expectSameWidth(name);
+      await page.keyboard.press("Escape");
+    }
+  });
+}

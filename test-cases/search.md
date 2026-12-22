@@ -137,3 +137,14 @@ Precondition for every case: the Search page `/` is open as a guest, the popup i
 | 2 | Click the preview of an audio file | A window opens with a player; the sound plays |
 | 3 | Click the preview of an image | The image is shown bigger |
 | 4 | Close with X, Esc, or a click outside | The window closes, the sound stops |
+
+## TC-SRCH-012: Each list is as wide as its button
+
+- **Requirement:** SRCH-2, SRCH-3, SRCH-4
+- **Priority:** Low
+- **Automated:** Yes (320, 390 and 1280 px wide)
+
+| # | Step | Expected result |
+|---|------|-----------------|
+| 1 | Open Format, Type and Size one by one | Each list starts and ends exactly under its button |
+| 2 | Tick an option in each list and look again | The list and the button still have the same width |

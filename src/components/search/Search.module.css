@@ -35,12 +35,18 @@
   position: relative;
 }
 
+/* Wide enough for the longest size, so the list is never wider than its button. */
+.wideFilter {
+  composes: filter;
+  min-width: 140px;
+}
+
 .filterButton,
 .filterButtonActive {
   display: flex;
   align-items: center;
   gap: 6px;
-  max-width: 100%;
+  width: 100%;
   padding: 10px 14px;
   font: inherit;
   font-size: 15px;
@@ -60,6 +66,13 @@
   color: var(--purple-700);
   background: var(--lavender-100);
   border-color: var(--lavender-400);
+}
+
+/* The arrow stays at the right edge when the button is wider than its text. */
+.filterButton svg,
+.filterButtonActive svg {
+  flex-shrink: 0;
+  margin-left: auto;
 }
 
 .filterLabel {
