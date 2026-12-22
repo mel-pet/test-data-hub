@@ -67,3 +67,38 @@
 .signupLink:hover {
   background: var(--purple-900);
 }
+
+/* Phones: only the logo picture, tighter spacing, so everything fits on one line. */
+@media (max-width: 600px) {
+  .bar {
+    gap: 10px;
+    padding: 10px 12px;
+  }
+
+  /* Hidden from view, but screen readers still read the site name. */
+  .brand span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .tabs {
+    gap: 4px;
+  }
+
+  .guestActions {
+    gap: 6px;
+  }
+
+  .tab,
+  .active,
+  .loginLink,
+  .signupLink {
+    padding: 8px 12px;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+}

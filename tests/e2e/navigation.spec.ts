@@ -28,3 +28,16 @@ test("TC-NAV-005: Logo opens the Search page", async ({ page }) => {
   await expect(page).toHaveURL("/");
   await expect(page.getByRole("heading", { name: "Search" })).toBeVisible();
 });
+
+for (const width of [320, 375]) {
+  test(`TC-NAV-006: Top bar fits on a phone screen (${width} px)`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 740 });
+    await page.goto("/");
+    for (const name of ["Test Data Hub", "Search", "Log in", "Sign up"]) {
+      const box = (await page.getByRole("link", { name }).boundingBox())!;
+      expect(box.x, `${name}: left edge`).toBeGreaterThanOrEqual(0);
+      expect(box.x + box.width, `${name}: right edge`).toBeLessThanOrEqual(width);
+      expect(box.height, `${name}: one line`).toBeLessThan(50);
+    }
+  });
+}

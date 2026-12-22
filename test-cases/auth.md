@@ -43,7 +43,7 @@ Automated in: [tests/e2e/auth.spec.ts](../tests/e2e/auth.spec.ts).
 
 | # | Step | Expected result |
 |---|------|-----------------|
-| 1 | Open `/login`, click "Continue as guest" | Search page `/` opens |
+| 1 | Open `/login`, click "Continue as guest", close the popup | Search page `/` opens |
 | 2 | Look at the top bar | Only the Search tab is shown; no Upload tab; "Log in" and "Sign up" buttons are on the right instead of the account icon |
 
 ## TC-AUTH-005: Guest cannot open Upload by its address
@@ -54,7 +54,7 @@ Automated in: [tests/e2e/auth.spec.ts](../tests/e2e/auth.spec.ts).
 
 | # | Step | Expected result |
 |---|------|-----------------|
-| 1 | Continue as guest | Search page is shown |
+| 1 | Continue as guest, close the popup | Search page is shown |
 | 2 | Type `/upload` in the address bar | You are sent to `/login` |
 
 ## TC-AUTH-006: Guest can go back to the login screen
@@ -65,7 +65,7 @@ Automated in: [tests/e2e/auth.spec.ts](../tests/e2e/auth.spec.ts).
 
 | # | Step | Expected result |
 |---|------|-----------------|
-| 1 | Continue as guest, click "Log in" in the top bar | Login screen `/login` opens with the Log in form |
+| 1 | Continue as guest, close the popup, click "Log in" in the top bar | Login screen `/login` opens with the Log in form |
 
 ## TC-AUTH-007: Sign up with a new email
 
@@ -122,7 +122,7 @@ Automated in: [tests/e2e/auth.spec.ts](../tests/e2e/auth.spec.ts).
 
 | # | Step | Expected result |
 |---|------|-----------------|
-| 1 | Continue as guest | Search page is shown; "Sign up" button is in the top bar |
+| 1 | Continue as guest, close the popup | Search page is shown; "Sign up" button is in the top bar |
 | 2 | Click "Sign up" | Login screen opens with the Sign up form (URL `/login?mode=signup`) |
 
 ## TC-AUTH-012: Guest mode is remembered for 7 days
@@ -133,7 +133,7 @@ Automated in: [tests/e2e/auth.spec.ts](../tests/e2e/auth.spec.ts).
 
 | # | Step | Expected result |
 |---|------|-----------------|
-| 1 | Continue as guest | Search page is shown |
+| 1 | Continue as guest, close the popup | Search page is shown |
 | 2 | Close the browser tab, open the site again | Search page opens as a guest, without the login screen |
 | 3 | In browser DevTools → Application → Cookies, look at `tdh_guest` | It expires in 7 days |
 
@@ -173,3 +173,46 @@ Automated in: [tests/e2e/auth.spec.ts](../tests/e2e/auth.spec.ts).
 | # | Step | Expected result |
 |---|------|-----------------|
 | 1 | Open `/login` in Microsoft Edge, type a password | Only one eye button (ours) is shown in the Password field |
+
+## TC-AUTH-016: Guest sees a popup about limited access on the Search page
+
+- **Requirement:** AUTH-11
+- **Priority:** High
+- **Automated:** Yes
+
+| # | Step | Expected result |
+|---|------|-----------------|
+| 1 | Open `/login`, click "Continue as guest" | Search page `/` opens with the popup "Guest access is limited"; it says a guest can search and download, and a free account gives uploads and more features |
+| 2 | Click "Continue as guest" in the popup | Popup closes; you stay on the Search page |
+
+## TC-AUTH-017: Create account in the guest popup opens Sign up
+
+- **Requirement:** AUTH-11
+- **Priority:** High
+- **Automated:** Yes
+
+| # | Step | Expected result |
+|---|------|-----------------|
+| 1 | Open `/login`, click "Continue as guest", then "Create account" in the popup | The Sign up form opens (URL `/login?mode=signup`) |
+| 2 | Click "Log in" under the form | The form switches to Log in (the page is not frozen) |
+
+## TC-AUTH-018: Esc closes the guest popup
+
+- **Requirement:** AUTH-11
+- **Priority:** Medium
+- **Automated:** Yes
+
+| # | Step | Expected result |
+|---|------|-----------------|
+| 1 | Open `/login`, click "Continue as guest", press Esc | Popup closes; you stay on the Search page as a guest |
+
+## TC-AUTH-019: Guest popup is shown once per entry
+
+- **Requirement:** AUTH-11
+- **Priority:** Medium
+- **Automated:** Yes
+
+| # | Step | Expected result |
+|---|------|-----------------|
+| 1 | Open `/login`, click "Continue as guest", close the popup, refresh the page | Search page is shown without the popup |
+| 2 | Click "Log in" in the top bar, then "Continue as guest" | Search page opens with the popup again |
