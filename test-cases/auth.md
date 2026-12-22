@@ -35,7 +35,7 @@ Automated in: [tests/e2e/auth.spec.ts](../tests/e2e/auth.spec.ts).
 |---|------|-----------------|
 | 1 | Open `/login`, leave the fields empty, click "Log in" | The browser asks to fill in Email; you stay on `/login` |
 
-## TC-AUTH-004: Guest sees Search but no Upload tab
+## TC-AUTH-004: Guest sees Search but no Upload and Create tabs
 
 - **Requirement:** AUTH-5, AUTH-6
 - **Priority:** High
@@ -44,9 +44,9 @@ Automated in: [tests/e2e/auth.spec.ts](../tests/e2e/auth.spec.ts).
 | # | Step | Expected result |
 |---|------|-----------------|
 | 1 | Open `/login`, click "Continue as guest", close the popup | Search page `/` opens |
-| 2 | Look at the top bar | Only the Search tab is shown; no Upload tab; "Log in" and "Sign up" buttons are on the right instead of the account icon |
+| 2 | Look at the top bar | Only the Search tab is shown; no Upload and Create tabs; "Log in" and "Sign up" buttons are on the right instead of the account icon |
 
-## TC-AUTH-005: Guest cannot open Upload by its address
+## TC-AUTH-005: Guest cannot open Upload and Create by their addresses
 
 - **Requirement:** AUTH-7
 - **Priority:** High
@@ -55,7 +55,7 @@ Automated in: [tests/e2e/auth.spec.ts](../tests/e2e/auth.spec.ts).
 | # | Step | Expected result |
 |---|------|-----------------|
 | 1 | Continue as guest, close the popup | Search page is shown |
-| 2 | Type `/upload` in the address bar | You are sent to `/login` |
+| 2 | Type `/upload` in the address bar, then `/create` | You are sent to `/login` both times |
 
 ## TC-AUTH-006: Guest can go back to the login screen
 
@@ -182,7 +182,7 @@ Automated in: [tests/e2e/auth.spec.ts](../tests/e2e/auth.spec.ts).
 
 | # | Step | Expected result |
 |---|------|-----------------|
-| 1 | Open `/login`, click "Continue as guest" | Search page `/` opens with the popup "Guest access is limited"; it says a guest can search and download, and a free account gives uploads and more features |
+| 1 | Open `/login`, click "Continue as guest" | Search page `/` opens with the popup "Guest access is limited"; it says a guest can search and download, and a free account lets you upload and create files and gives more features |
 | 2 | Click "Continue as guest" in the popup | Popup closes; you stay on the Search page |
 
 ## TC-AUTH-017: Create account in the guest popup opens Sign up

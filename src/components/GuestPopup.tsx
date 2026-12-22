@@ -37,8 +37,8 @@ export default function GuestPopup() {
         Guest access is limited
       </h2>
       <p id="guest-popup-text" className={styles.text}>
-        As a guest, you can search and download files. To upload your own files and get access to
-        more features, create a free account.
+        As a guest, you can search and download files. To upload your own files, make new ones of
+        the size you need and get more features, create a free account.
       </p>
       <div className={styles.actions}>
         <button type="button" onClick={createAccount} className={styles.primary}>

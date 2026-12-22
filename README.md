@@ -1,7 +1,8 @@
 # MediaNeed
 
 A website with test data for testing. Anyone can find, download and upload test files:
-images (JPG, PNG, GIF), videos (MP4, WebM, MOV) and audio (MP3, WAV, OGG) of different sizes.
+images (JPG, PNG, GIF), videos (MP4, WebM, MOV) and audio (MP3, WAV, OGG) of different sizes,
+or create a file of the exact size they need.
 
 This is a learning and portfolio project: the site, test cases and automated tests are built
 with AI agents, directed and reviewed by a QA engineer.

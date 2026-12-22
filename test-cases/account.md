@@ -39,7 +39,7 @@ Opening and closing the panel is in [navigation.md](navigation.md), TC-NAV-004.
 |---|------|-----------------|
 | 1 | Log in with a new account, open the account panel | History is empty, there is no Clear history button |
 | 2 | Upload a file, open the panel, click Clear history, then Cancel | The history stays |
-| 3 | Click Clear history, then Yes, clear | "Your uploads and downloads will appear here." is shown; the file stays in "Your files" |
+| 3 | Click Clear history, then Yes, clear | "Files you upload, download or create will appear here." is shown; the file stays in "Your files" |
 | 4 | Reload the page and open the panel | History is still empty |
 | 5 | Log in as another user who has history | Their history is not changed |
 

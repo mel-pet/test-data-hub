@@ -17,7 +17,7 @@ export default function FileRow({ file }: { file: TestFile }) {
     try {
       await downloadFile(file);
       setState("ready");
-      void addToHistory("download", file.name, file.uploadId);
+      if (!file.created) void addToHistory("download", file.name, file.uploadId);
     } catch {
       setState("failed");
     }
