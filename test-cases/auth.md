@@ -162,3 +162,14 @@ Automated in: [tests/e2e/auth.spec.ts](../tests/e2e/auth.spec.ts).
 | 2 | Repeat with `abcde1!` (no uppercase) | Same error |
 | 3 | Repeat with `Abcdef!` (no digit) | Same error |
 | 4 | Repeat with `Abcde12` (no symbol) | Same error |
+
+## TC-AUTH-015: Only one eye button in Microsoft Edge
+
+- **Requirement:** AUTH-9
+- **Priority:** Low
+- **Automated:** No (Edge's own eye button is not available in the test browser)
+- **Found as a bug:** Edge showed two eye buttons in the Password field.
+
+| # | Step | Expected result |
+|---|------|-----------------|
+| 1 | Open `/login` in Microsoft Edge, type a password | Only one eye button (ours) is shown in the Password field |
