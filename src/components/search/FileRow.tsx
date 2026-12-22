@@ -9,7 +9,13 @@ import { addToHistory } from "@/lib/files/uploads";
 import FilePreview from "./FilePreview";
 import styles from "./Search.module.css";
 
-export default function FileRow({ file }: { file: TestFile }) {
+type Props = {
+  file: TestFile;
+  /** Adds a Delete button (only on the Create page). */
+  onDelete?: () => void;
+};
+
+export default function FileRow({ file, onDelete }: Props) {
   const [state, setState] = useState<"ready" | "loading" | "failed">("ready");
 
   async function download() {
@@ -24,7 +30,7 @@ export default function FileRow({ file }: { file: TestFile }) {
   }
 
   return (
-    <li className={styles.row}>
+    <li className={onDelete ? styles.rowWithDelete : styles.row}>
       <FilePreview file={file} />
       <span className={styles.name}>{file.name}</span>
       <span className={styles[file.kind]}>
@@ -40,6 +46,11 @@ export default function FileRow({ file }: { file: TestFile }) {
       >
         {state === "loading" ? "Preparing…" : "Download"}
       </button>
+      {onDelete && (
+        <button type="button" className={styles.delete} aria-label={`Delete ${file.name}`} onClick={onDelete}>
+          Delete
+        </button>
+      )}
       {state === "failed" && (
         <p role="alert" className={styles.error}>
           The file could not be downloaded. Check your connection and try again.

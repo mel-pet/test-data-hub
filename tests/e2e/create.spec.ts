@@ -185,3 +185,22 @@ for (const width of [320, 375]) {
     expect(account.x + account.width).toBeLessThanOrEqual(width);
   });
 }
+
+test("TC-CRT-010: A created file can be deleted", async ({ page }) => {
+  await openCreate(page);
+  await create(page, { size: "1" });
+  await expect(created(page)).toHaveCount(1);
+  await create(page, { type: "GIF" });
+  await expect(created(page)).toHaveCount(2);
+
+  await page.getByRole("button", { name: "Delete image-1920x1080-1mb.jpg" }).click();
+  await expect(created(page)).toHaveCount(1);
+  await expect(page.getByText("image-1920x1080-1mb.jpg is deleted.")).toBeFocused();
+  expect((await download(page, "image-1920x1080-1mb.gif")).length).toBe(MB);
+
+  await page.getByRole("button", { name: "Delete image-1920x1080-1mb.gif" }).click();
+  await expect(created(page)).toHaveCount(0);
+
+  await page.getByRole("button", { name: "Account" }).click();
+  await expect(page.getByRole("list", { name: "History" }).getByRole("listitem")).toHaveCount(2);
+});

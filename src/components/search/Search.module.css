@@ -20,6 +20,7 @@
 .filterButtonActive:focus-visible,
 .filterButtonProblem:focus-visible,
 .download:focus-visible,
+.delete:focus-visible,
 .clear:focus-visible {
   outline: 2px solid var(--purple-700);
   outline-offset: 2px;
@@ -199,6 +200,11 @@
   padding: 12px 16px;
 }
 
+.rowWithDelete {
+  composes: row;
+  grid-template-columns: 96px minmax(0, 1fr) 116px 72px 124px auto;
+}
+
 .row + .row {
   border-top: 1px solid var(--lavender-100);
 }
@@ -285,6 +291,22 @@
   border: 0;
   border-radius: 10px;
   cursor: pointer;
+}
+
+.delete {
+  padding: 9px 12px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--purple-700);
+  background: var(--lavender-100);
+  border: 0;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.delete:hover {
+  background: var(--lavender-200);
 }
 
 .download:hover {
@@ -394,6 +416,22 @@
     font-size: 14px;
   }
 
+  /* Download and Delete under each other */
+  .rowWithDelete {
+    grid-template-columns: 64px 1fr auto;
+  }
+
+  .rowWithDelete .download {
+    grid-row: 2;
+  }
+
+  .delete {
+    grid-column: 3;
+    grid-row: 3;
+    padding: 9px 10px;
+    font-size: 14px;
+  }
+
   .name {
     grid-column: 2 / -1;
   }
@@ -410,7 +448,13 @@
     grid-row: 1 / span 4;
   }
 
-  .download {
+  .rowWithDelete .preview {
+    grid-row: 1 / span 5;
+  }
+
+  .download,
+  .rowWithDelete .download,
+  .delete {
     grid-column: 2 / -1;
     grid-row: auto;
   }

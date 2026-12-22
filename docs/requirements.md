@@ -102,6 +102,7 @@ MediaNeed is a website with test data for testing. Anyone can find, download and
 | CRT-5 | An image shows a sky with clouds, with its width, height, type and size written on it. A GIF moves. |
 | CRT-6 | The created file appears under the form with a preview, type, size and a **Download** button, the same as in Search. Several files can be created; the list stays until the person closes or refreshes the site. The name says what is inside, e.g. `image-1920x1080-5mb.png`. |
 | CRT-7 | Files are made in the browser and are not saved on the site, so they take no storage and nobody else sees them. History gets the name of the file with "Created". |
+| CRT-8 | Each created file has a **Delete** button. It removes the file from the list at once, without a question, because the file is only in this browser and can be made again. History keeps the "Created" entry. |
 
 ## 9. Account panel
 

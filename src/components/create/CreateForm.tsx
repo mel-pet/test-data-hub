@@ -49,7 +49,9 @@ export default function CreateForm() {
   const [problem, setProblem] = useState<Problem | null>(null);
   // The site keeps this list when the person opens another page and comes back.
   const [files, setFiles] = useState<{ id: string; file: TestFile }[]>([]);
+  const [message, setMessage] = useState("");
   const form = useRef<HTMLFormElement>(null);
+  const status = useRef<HTMLParagraphElement>(null);
 
   const kind = kindOf(format);
   const minBytes = minBytesOf(format);
@@ -94,6 +96,7 @@ export default function CreateForm() {
     try {
       const file = await createFile(request);
       setFiles((current) => [{ id: crypto.randomUUID(), file }, ...current]);
+      setMessage(`${file.name} is ready. Files stay here until you close or refresh the site.`);
       void addToHistory("create", file.name);
     } catch (error) {
       if (error instanceof TooSmallError) {
@@ -107,6 +110,15 @@ export default function CreateForm() {
     } finally {
       setBusy(false);
     }
+  }
+
+  // Without a question, because the file is only in this browser and can be made again (CRT-8).
+  function remove(id: string, file: TestFile) {
+    URL.revokeObjectURL(file.url);
+    setFiles((current) => current.filter((other) => other.id !== id));
+    setMessage(`${file.name} is deleted.`);
+    // The pressed button is gone, so the keyboard focus needs a new place.
+    status.current?.focus();
   }
 
   const fieldProps = (field: Problem["field"]) => ({
@@ -218,13 +230,13 @@ export default function CreateForm() {
         </p>
       </form>
 
-      <p role="status" className={searchStyles.count}>
-        {files.length > 0 && `${files[0].file.name} is ready. Files stay here until you close or refresh the site.`}
+      <p ref={status} role="status" tabIndex={-1} className={searchStyles.count}>
+        {message}
       </p>
       {files.length > 0 && (
         <ul aria-label="Created files" className={searchStyles.results}>
           {files.map(({ id, file }) => (
-            <FileRow key={id} file={file} />
+            <FileRow key={id} file={file} onDelete={() => remove(id, file)} />
           ))}
         </ul>
       )}
