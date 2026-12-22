@@ -192,3 +192,20 @@
   color: var(--purple-700);
   background: var(--lavender-100);
 }
+
+.rules {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: -4px;
+  font-size: 13px;
+}
+
+.rule {
+  color: var(--muted);
+}
+
+.ruleOk {
+  color: #2f7a4f;
+}

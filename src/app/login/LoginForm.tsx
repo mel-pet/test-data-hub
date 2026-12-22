@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { GUEST_COOKIE, GUEST_MAX_AGE_SECONDS } from "@/lib/auth/guest";
+import { PASSWORD_RULES, isPasswordValid } from "@/lib/auth/passwordRules";
 import styles from "./login.module.css";
 
 type Mode = "login" | "signup";
@@ -41,6 +42,10 @@ export default function LoginForm() {
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
+    if (!isLogin && !isPasswordValid(password)) {
+      setError("The password does not meet all the rules below the field.");
+      return;
+    }
     setBusy(true);
     setError("");
     setInfo("");
@@ -93,7 +98,6 @@ export default function LoginForm() {
             <input
               type={showPassword ? "text" : "password"}
               required
-              minLength={6}
               autoComplete={isLogin ? "current-password" : "new-password"}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
@@ -114,6 +118,19 @@ export default function LoginForm() {
             </button>
           </span>
         </label>
+
+        {!isLogin && (
+          <ul className={styles.rules} aria-label="Password rules">
+            {PASSWORD_RULES.map((rule) => {
+              const ok = rule.test(password);
+              return (
+                <li key={rule.id} className={ok ? styles.ruleOk : styles.rule} data-ok={ok}>
+                  <span aria-hidden="true">{ok ? "✓" : "•"}</span> {rule.label}
+                </li>
+              );
+            })}
+          </ul>
+        )}
 
         {error && (
           <p role="alert" className={styles.error}>

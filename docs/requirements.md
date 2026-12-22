@@ -39,7 +39,7 @@ Test Data Hub is a website with test data for testing. Anyone can find, download
 | AUTH-1 | Opening the site without being logged in shows only the login screen: a large logo with the form under it. No top bar, nothing else. |
 | AUTH-2 | The screen background is very pale and softly mixed lavender and light blue (not one flat color). |
 | AUTH-3 | **Log in** with email and password. A wrong email or password shows a clear error. |
-| AUTH-4 | **Sign up** link switches the same form to creating an account (email and password, at least 6 characters). After sign up the user confirms the email by the link in the letter. |
+| AUTH-4 | **Sign up** link switches the same form to creating an account. The password must have at least 6 characters, one uppercase letter, one digit and one symbol; the rules are shown under the field and tick green as they are met, and Sign up is blocked until all are met. Log in does not check these rules. After sign up the user confirms the email by the link in the letter. |
 | AUTH-5 | **Continue as guest** button at the bottom opens the site without an account. |
 | AUTH-6 | A guest sees only the Search tab; the Upload tab is hidden. Instead of the account icon, the top bar shows **Log in** and **Sign up** buttons. |
 | AUTH-7 | A guest who opens the Upload or Account page by its address is sent to the login screen. |

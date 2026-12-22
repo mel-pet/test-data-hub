@@ -98,3 +98,41 @@ test("TC-AUTH-012: Guest mode is remembered for 7 days", async ({ page, context 
   await expect(again).toHaveURL("/");
   await expect(again.getByRole("heading", { name: "Search" })).toBeVisible();
 });
+
+test("TC-AUTH-013: Sign up shows password rules that tick as you type", async ({ page }) => {
+  await page.goto("/login");
+  await expect(page.getByRole("list", { name: "Password rules" })).toHaveCount(0);
+
+  await page.goto("/login?mode=signup");
+  const rules = page.getByRole("list", { name: "Password rules" });
+  await expect(rules.getByRole("listitem")).toHaveCount(4);
+  await expect(rules.locator('[data-ok="true"]')).toHaveCount(0);
+
+  const password = page.getByLabel("Password", { exact: true });
+  await password.fill("abcdef");
+  await expect(rules.getByText("At least 6 characters")).toHaveAttribute("data-ok", "true");
+  await expect(rules.locator('[data-ok="true"]')).toHaveCount(1);
+
+  await password.fill("Abcde1!");
+  await expect(rules.locator('[data-ok="true"]')).toHaveCount(4);
+});
+
+const weakPasswords = [
+  { password: "Ab1!", missing: "too short" },
+  { password: "abcde1!", missing: "no uppercase letter" },
+  { password: "Abcdef!", missing: "no digit" },
+  { password: "Abcde12", missing: "no symbol" },
+];
+
+for (const { password, missing } of weakPasswords) {
+  test(`TC-AUTH-014: Sign up is blocked for a weak password (${missing})`, async ({ page }) => {
+    await page.goto("/login?mode=signup");
+    await page.getByLabel("Email").fill("new.user@example.com");
+    await page.getByLabel("Password", { exact: true }).fill(password);
+    await page.getByRole("button", { name: "Sign up" }).click();
+    await expect(
+      page.getByText("The password does not meet all the rules below the field."),
+    ).toBeVisible();
+    await expect(page).toHaveURL("/login?mode=signup");
+  });
+}
