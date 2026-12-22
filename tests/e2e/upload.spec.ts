@@ -190,6 +190,50 @@ test("TC-ACC-002: History shows uploads and downloads, newest first", async ({ p
   await expect(history(page).nth(1)).toContainText(/\d{1,2} \w+ \d{4}, \d{2}:\d{2}/);
 });
 
+test("TC-ACC-003: Clear history deletes all own history, and the files stay", async ({ page }) => {
+  await openUpload(page);
+  const account = page.getByRole("button", { name: "Account" });
+  const clear = page.getByRole("button", { name: "Clear history" });
+  const empty = page.getByText("Your uploads and downloads will appear here.");
+  await account.click();
+  await expect(empty).toBeVisible();
+  await expect(clear).toHaveCount(0);
+  await page.keyboard.press("Escape");
+
+  await uploadPicture(page);
+  await account.click();
+  await clear.click();
+  await page.getByRole("button", { name: "Cancel" }).click();
+  await expect(history(page)).toHaveCount(1);
+  await clear.click();
+  await page.getByRole("button", { name: "Yes, clear" }).click();
+  await expect(empty).toBeVisible();
+  await expect(clear).toHaveCount(0);
+  await expect(ownFiles(page)).toHaveCount(1);
+
+  await page.reload();
+  await account.click();
+  await expect(ownFiles(page)).toHaveCount(1);
+  await expect(empty).toBeVisible();
+});
+
+test("TC-ACC-004: A failed Clear history shows an error and keeps the list", async ({ page }) => {
+  await openUpload(page);
+  await uploadPicture(page);
+  await page.getByRole("button", { name: "Account" }).click();
+  const clear = async () => {
+    await page.getByRole("button", { name: "Clear history" }).click();
+    await page.getByRole("button", { name: "Yes, clear" }).click();
+  };
+  await page.route("**/rest/v1/history*", (route) => route.abort());
+  await clear();
+  await expect(page.getByText("The history could not be cleared.")).toBeVisible({ timeout: 20_000 });
+  await expect(history(page)).toHaveCount(1);
+  await page.unroute("**/rest/v1/history*");
+  await clear();
+  await expect(page.getByText("Your uploads and downloads will appear here.")).toBeVisible();
+});
+
 for (const width of [320, 375]) {
   test(`TC-UPL-008: Upload page and account panel fit on a phone screen (${width} px)`, async ({ page }) => {
     await page.setViewportSize({ width, height: 740 });

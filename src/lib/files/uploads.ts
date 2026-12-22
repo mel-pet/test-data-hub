@@ -181,3 +181,9 @@ export async function listHistory(): Promise<HistoryEntry[]> {
   if (error) throw error;
   return data;
 }
+
+/** Deletes the user's whole history, also the entries older than the ones shown (ACC-5). Files stay. */
+export async function clearHistory(userId: string) {
+  const { error } = await createClient().from("history").delete().eq("user_id", userId);
+  if (error) throw error;
+}

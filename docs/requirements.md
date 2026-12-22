@@ -96,6 +96,7 @@ MediaNeed is a website with test data for testing. Anyone can find, download and
 | ACC-2 | Only the user who uploaded a file can delete it. Other users never see a Delete button for it. |
 | ACC-3 | **History**: what the user has uploaded and downloaded, with date and time, newest first (the last 50). It is kept in the database, only the user can see it, and it keeps files that were deleted later. Guests have no history. |
 | ACC-4 | The account opens as a narrow side panel on the right, over the current page, not as a separate page. It shows the user's email, My files (titled "Your files"), History and a **Log out** button that is always visible at the bottom. It closes with the X button, the Esc key or a click outside the panel. |
+| ACC-5 | A **Clear history** button deletes the user's whole history for good, after asking to confirm. The uploaded files stay. The button is hidden when History is empty. |
 
 ## 9. Open questions
 
