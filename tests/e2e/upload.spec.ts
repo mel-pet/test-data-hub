@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect, type Locator, type Page } from "@playwright/test";
 import { TEST_FILES } from "../../src/lib/files/catalog";
 
 // Test cases: test-cases/upload.md, test-cases/account.md
@@ -143,6 +143,54 @@ test("TC-UPL-007: A guest finds, sees and downloads an uploaded file", async ({ 
   expect(download.suggestedFilename()).toBe(name);
   const original = await stored("shapes-transparent-800x600.png");
   expect((await readFile(await download.path())).equals(original)).toBe(true);
+});
+
+test("TC-UPL-009: An uploaded file can be viewed on the Upload page", async ({ page }) => {
+  await openUpload(page);
+  // The preview must come from the device, not from the server.
+  await page.route("**/storage/v1/object/public/**", (route) => route.abort());
+  const names = { image: unique(".png"), video: unique(".webm"), audio: unique(".wav") };
+  await choose(page, names.image, await stored("shapes-transparent-800x600.png"));
+  await choose(page, names.video, await stored("test-pattern-360p.webm"));
+  await choose(page, names.audio, await stored("melody.wav"));
+
+  for (const name of [names.image, names.video]) {
+    const picture = uploads(page).filter({ hasText: name }).locator("img");
+    await expect(picture).not.toHaveJSProperty("naturalWidth", 0);
+  }
+  await expect(uploads(page).filter({ hasText: names.audio }).locator("img")).toHaveCount(0);
+
+  await page.getByRole("button", { name: `View ${names.image}` }).click();
+  await expect(page.getByRole("dialog").getByRole("img", { name: names.image })).not.toHaveJSProperty("naturalWidth", 0);
+  await page.keyboard.press("Escape");
+
+  for (const name of [names.video, names.audio]) {
+    await page.getByRole("button", { name: `Play ${name}` }).click();
+    const player = page.getByRole("dialog").locator("video, audio");
+    await expect
+      .poll(() => player.evaluate((element: HTMLMediaElement) => element.currentTime))
+      .toBeGreaterThan(0);
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+  }
+
+  // An animated GIF moves: the row, the big view and Search look different a moment later.
+  await page.unroute("**/storage/v1/object/public/**");
+  const gif = unique(".gif");
+  await choose(page, gif, await stored("bouncing-ball.gif"));
+  const expectMoving = async (picture: Locator) => {
+    await expect(picture).not.toHaveJSProperty("naturalWidth", 0);
+    const before = await picture.screenshot();
+    await expect.poll(async () => (await picture.screenshot()).equals(before)).toBe(false);
+  };
+  const row = uploads(page).filter({ hasText: gif });
+  await expect(row).toContainText("✓ Uploaded");
+  await expectMoving(row.locator("img"));
+  await page.getByRole("button", { name: `View ${gif}` }).click();
+  await expectMoving(page.getByRole("dialog").getByRole("img", { name: gif }));
+  await page.keyboard.press("Escape");
+  await page.getByRole("navigation").getByRole("link", { name: "Search" }).click();
+  await expectMoving(results(page).filter({ hasText: gif }).locator("img"));
 });
 
 test("TC-ACC-001: Your files lists only own files, and they can be deleted", async ({ page, browser, baseURL }) => {

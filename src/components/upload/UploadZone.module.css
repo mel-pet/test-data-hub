@@ -121,3 +121,17 @@
   color: var(--purple-700);
   text-decoration: underline;
 }
+
+@media (max-width: 600px) {
+  .items li {
+    gap: 8px 10px;
+    padding: 12px;
+  }
+}
+
+/* The narrowest phones: the status goes on its own line, so that the name has enough space. */
+@media (max-width: 360px) {
+  .status {
+    width: 100%;
+  }
+}

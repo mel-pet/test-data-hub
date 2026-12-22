@@ -1,9 +1,8 @@
 import { Upload } from "tus-js-client";
 import { MIME_TYPES, type FileFormat } from "@/lib/fileTypes";
 import { createClient } from "@/lib/supabase/client";
-import type { TestFile } from "./catalog";
+import { MB, type TestFile } from "./catalog";
 import { kindOf } from "./detect";
-import { makePreview } from "./preview";
 
 // Files uploaded by users. The files are in the Supabase bucket "files" as <user id>/<file id>.<type>;
 // their names, types and sizes are in the table "files". Who may do what is decided by the database
@@ -38,6 +37,11 @@ export async function listUploads(userId?: string): Promise<UploadedFile[]> {
   if (error) throw error;
 
   const urlOf = (path: string) => supabase.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
+  // The small picture does not move, so a GIF is shown itself, unless it is too heavy for a list.
+  const previewOf = (row: FileRow) => {
+    if (!row.preview_path) return undefined;
+    return urlOf(row.format === "gif" && row.size_bytes <= MB ? row.storage_path : row.preview_path);
+  };
   return data.map((row) => ({
     uploadId: row.id,
     name: row.name,
@@ -45,7 +49,7 @@ export async function listUploads(userId?: string): Promise<UploadedFile[]> {
     format: row.format,
     sizeBytes: row.size_bytes,
     url: urlOf(row.storage_path),
-    preview: row.preview_path ? urlOf(row.preview_path) : undefined,
+    preview: previewOf(row),
     paths: [row.storage_path, ...(row.preview_path ? [row.preview_path] : [])],
   }));
 }
@@ -58,6 +62,8 @@ export type UploadJob = {
   format: FileFormat;
   resumeUrl?: string | null;
   isStored?: boolean;
+  /** Small picture for the lists, or null if there is none. */
+  preview: Promise<Blob | null>;
   previewPath?: string;
 };
 
@@ -81,7 +87,7 @@ export async function uploadFile(job: UploadJob, onProgress: (percent: number) =
   }
 
   if (!job.previewPath) {
-    const preview = await makePreview(job.file, kind);
+    const preview = await job.preview;
     const previewPath = `${userId}/${job.id}-preview.jpg`;
     if (preview) {
       const { error } = await supabase.storage
