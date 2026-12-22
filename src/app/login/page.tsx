@@ -4,7 +4,7 @@ import Logo from "@/components/Logo";
 import LoginForm from "./LoginForm";
 import styles from "./login.module.css";
 
-export const metadata: Metadata = { title: "Log in · Test Data Hub" };
+export const metadata: Metadata = { title: "Log in · MediaNeed" };
 
 export default function LoginPage() {
   return (

@@ -1,10 +1,10 @@
-# Test Data Hub — Site Requirements
+# MediaNeed — Site Requirements
 
 **Status:** Draft v0.1 (agreed 2026-12-21). It will be adjusted once the first version of the site can be seen.
 
 ## 1. Purpose
 
-Test Data Hub is a website with test data for testing. Anyone can find, download and upload test files: images, videos and audio of different formats and sizes.
+MediaNeed is a website with test data for testing. Anyone can find, download and upload test files: images, videos and audio of different formats and sizes.
 
 ## 2. General
 

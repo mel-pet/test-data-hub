@@ -9,7 +9,7 @@ test.beforeEach(async ({ context, baseURL }) => {
 
 test("TC-NAV-001: Search page opens by default", async ({ page }) => {
   await page.goto("/");
-  await expect(page).toHaveTitle("Test Data Hub");
+  await expect(page).toHaveTitle("MediaNeed");
   await expect(page.getByRole("heading", { name: "Search" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Search" })).toHaveAttribute("aria-current", "page");
 });
@@ -33,7 +33,7 @@ for (const width of [320, 375]) {
   test(`TC-NAV-006: Top bar fits on a phone screen (${width} px)`, async ({ page }) => {
     await page.setViewportSize({ width, height: 740 });
     await page.goto("/");
-    for (const name of ["Test Data Hub", "Search", "Log in", "Sign up"]) {
+    for (const name of ["MediaNeed", "Search", "Log in", "Sign up"]) {
       const box = (await page.getByRole("link", { name }).boundingBox())!;
       expect(box.x, `${name}: left edge`).toBeGreaterThanOrEqual(0);
       expect(box.x + box.width, `${name}: right edge`).toBeLessThanOrEqual(width);
