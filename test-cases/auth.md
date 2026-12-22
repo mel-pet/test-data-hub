@@ -76,7 +76,7 @@ Automated in: [tests/e2e/auth.spec.ts](../tests/e2e/auth.spec.ts).
 | # | Step | Expected result |
 |---|------|-----------------|
 | 1 | Open `/login`, click "Sign up" | Sign up form is shown |
-| 2 | Enter a new email and a password of 6+ characters, click "Sign up" | Message "Check your email…" appears |
+| 2 | Enter a new email and a password that meets all rules (e.g. `Test12!`), click "Sign up" | Message "Check your email…" appears |
 | 3 | Open the letter and click the link | Search page opens; Upload tab is visible |
 
 ## TC-AUTH-008: Log in with a wrong password
@@ -136,3 +136,29 @@ Automated in: [tests/e2e/auth.spec.ts](../tests/e2e/auth.spec.ts).
 | 1 | Continue as guest | Search page is shown |
 | 2 | Close the browser tab, open the site again | Search page opens as a guest, without the login screen |
 | 3 | In browser DevTools → Application → Cookies, look at `tdh_guest` | It expires in 7 days |
+
+## TC-AUTH-013: Sign up shows password rules that tick as you type
+
+- **Requirement:** AUTH-4
+- **Priority:** High
+- **Automated:** Yes
+
+| # | Step | Expected result |
+|---|------|-----------------|
+| 1 | Open `/login` (Log in form) | No password rules are shown |
+| 2 | Click "Sign up" | 4 rules are shown under Password: 6 characters, uppercase letter, digit, symbol |
+| 3 | Type `abcdef` | Only "At least 6 characters" turns green |
+| 4 | Type `Abcde1!` | All 4 rules are green |
+
+## TC-AUTH-014: Sign up is blocked for a weak password
+
+- **Requirement:** AUTH-4
+- **Priority:** High
+- **Automated:** Yes (4 variants)
+
+| # | Step | Expected result |
+|---|------|-----------------|
+| 1 | Open Sign up, enter an email and password `Ab1!` (too short), click "Sign up" | Error "The password does not meet all the rules below the field."; no account is created |
+| 2 | Repeat with `abcde1!` (no uppercase) | Same error |
+| 3 | Repeat with `Abcdef!` (no digit) | Same error |
+| 4 | Repeat with `Abcde12` (no symbol) | Same error |
