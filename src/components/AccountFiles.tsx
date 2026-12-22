@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { typeLabel } from "@/lib/fileTypes";
 import { formatFromName, kindOf } from "@/lib/files/detect";
 import { formatSize } from "@/lib/files/search";
-import { deleteUpload, listHistory, listUploads, type HistoryEntry, type UploadedFile } from "@/lib/files/uploads";
+import { clearHistory, deleteUpload, listHistory, listUploads, type HistoryEntry, type UploadedFile } from "@/lib/files/uploads";
 import styles from "./AccountPanel.module.css";
 
 type List<T> = T[] | "loading" | "failed";
@@ -25,7 +25,7 @@ function historyLabel({ action, file_name }: HistoryEntry) {
   return format ? `${done} · ${typeLabel(kindOf(format), format)}` : done;
 }
 
-// "Your files" and "History" in the Account panel (ACC-1..ACC-3).
+// "Your files" and "History" in the Account panel (ACC-1..ACC-3, ACC-5).
 export default function AccountFiles({ userId }: { userId: string }) {
   const [files, setFiles] = useState<List<UploadedFile>>("loading");
   const [history, setHistory] = useState<List<HistoryEntry>>("loading");
@@ -60,6 +60,9 @@ export default function AccountFiles({ userId }: { userId: string }) {
 
       <section>
         <h3>History</h3>
+        {Array.isArray(history) && history.length > 0 && (
+          <ClearHistory userId={userId} onCleared={() => setHistory([])} />
+        )}
         {history === "loading" ? (
           LOADING
         ) : history === "failed" ? (
@@ -78,6 +81,53 @@ export default function AccountFiles({ userId }: { userId: string }) {
           </ul>
         )}
       </section>
+    </>
+  );
+}
+
+function ClearHistory({ userId, onCleared }: { userId: string; onCleared: () => void }) {
+  const [state, setState] = useState<"ready" | "asking" | "clearing" | "failed">("ready");
+
+  async function clear() {
+    setState("clearing");
+    try {
+      await clearHistory(userId);
+      onCleared();
+    } catch {
+      setState("failed");
+    }
+  }
+
+  if (state === "asking" || state === "clearing") {
+    return (
+      <div role="group" aria-label="Clear history?" className={styles.confirm}>
+        <p>Clear all history? Your files will stay.</p>
+        <button type="button" className={styles.confirmDelete} disabled={state === "clearing"} onClick={clear}>
+          {state === "clearing" ? "Clearing…" : "Yes, clear"}
+        </button>
+        <button
+          type="button"
+          className={styles.delete}
+          autoFocus
+          disabled={state === "clearing"}
+          onClick={() => setState("ready")}
+        >
+          Cancel
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <>
+      <button type="button" className={styles.delete} onClick={() => setState("asking")}>
+        Clear history
+      </button>
+      {state === "failed" && (
+        <p role="alert" className={styles.error}>
+          The history could not be cleared. Check your connection and try again.
+        </p>
+      )}
     </>
   );
 }

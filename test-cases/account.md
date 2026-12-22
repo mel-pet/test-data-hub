@@ -1,6 +1,6 @@
 # Account: Your files and History
 
-Requirements: ACC-1..ACC-3 in [docs/requirements.md](../docs/requirements.md).
+Requirements: ACC-1..ACC-3, ACC-5 in [docs/requirements.md](../docs/requirements.md).
 Automated in: [tests/e2e/upload.spec.ts](../tests/e2e/upload.spec.ts).
 Opening and closing the panel is in [navigation.md](navigation.md), TC-NAV-004.
 
@@ -28,3 +28,29 @@ Opening and closing the panel is in [navigation.md](navigation.md), TC-NAV-004.
 | 1 | Log in, upload a file, then download any file in Search | Both files are saved |
 | 2 | Open the account panel | History shows the download first, then the upload, with type, date and time |
 | 3 | Log in on another device | The same History is shown |
+
+## TC-ACC-003: Clear history deletes all own history, and the files stay
+
+- **Requirement:** ACC-5
+- **Priority:** High
+- **Automated:** Yes (step 5 is manual)
+
+| # | Step | Expected result |
+|---|------|-----------------|
+| 1 | Log in with a new account, open the account panel | History is empty, there is no Clear history button |
+| 2 | Upload a file, open the panel, click Clear history, then Cancel | The history stays |
+| 3 | Click Clear history, then Yes, clear | "Your uploads and downloads will appear here." is shown; the file stays in "Your files" |
+| 4 | Reload the page and open the panel | History is still empty |
+| 5 | Log in as another user who has history | Their history is not changed |
+
+## TC-ACC-004: A failed Clear history shows an error and keeps the list
+
+- **Requirement:** ACC-5
+- **Priority:** Medium
+- **Automated:** Yes
+
+| # | Step | Expected result |
+|---|------|-----------------|
+| 1 | Log in, upload a file, open the panel | The file is in History |
+| 2 | Turn the internet off, click Clear history, then Yes, clear | An error is shown, the list stays |
+| 3 | Turn the internet on and clear again | History is empty |
