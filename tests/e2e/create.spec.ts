@@ -194,11 +194,17 @@ test("TC-CRT-010: A created file can be deleted", async ({ page }) => {
   await expect(created(page)).toHaveCount(2);
 
   await page.getByRole("button", { name: "Delete image-1920x1080-1mb.jpg" }).click();
+  await expect(created(page).getByText("Delete this file?")).toBeVisible();
+  await page.getByRole("button", { name: "Cancel" }).click();
+  await expect(created(page)).toHaveCount(2);
+  await page.getByRole("button", { name: "Delete image-1920x1080-1mb.jpg" }).click();
+  await page.getByRole("button", { name: "Yes, delete" }).click();
   await expect(created(page)).toHaveCount(1);
   await expect(page.getByText("image-1920x1080-1mb.jpg is deleted.")).toBeFocused();
   expect((await download(page, "image-1920x1080-1mb.gif")).length).toBe(MB);
 
   await page.getByRole("button", { name: "Delete image-1920x1080-1mb.gif" }).click();
+  await page.getByRole("button", { name: "Yes, delete" }).click();
   await expect(created(page)).toHaveCount(0);
 
   await page.getByRole("button", { name: "Account" }).click();
@@ -306,9 +312,11 @@ test("TC-CRT-014: A created file that could not be added to Your files", async (
 
   const remove = page.getByRole("button", { name: "Delete image-1920x1080-1mb.jpg" });
   await remove.click();
+  await page.getByRole("button", { name: "Yes, delete" }).click();
   await expect(page.getByText("could not be deleted")).toBeVisible();
   await expect(created(page)).toHaveCount(1);
   await page.unroute("**/rest/v1/created_files*");
   await remove.click();
+  await page.getByRole("button", { name: "Yes, delete" }).click();
   await expect(created(page)).toHaveCount(0);
 });

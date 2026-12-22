@@ -5,10 +5,11 @@ import { typeLabel } from "@/lib/fileTypes";
 import { formatFromName, kindOf } from "@/lib/files/detect";
 import { formatSize } from "@/lib/files/search";
 import { bytesOf, createFile } from "@/lib/files/create";
-import { deleteCreated, listCreated, type CreatedFile } from "@/lib/files/createdFiles";
+import { listCreated, type CreatedFile } from "@/lib/files/createdFiles";
 import { downloadFile } from "@/lib/files/download";
 import { clearHistory, listHistory, listUploads, type HistoryEntry, type UploadedFile } from "@/lib/files/uploads";
 import ConfirmButton from "./ConfirmButton";
+import DeleteCreatedButton from "./DeleteCreatedButton";
 import DeleteFileButton from "./DeleteFileButton";
 import styles from "./AccountPanel.module.css";
 
@@ -85,18 +86,7 @@ function CreatedRow({ file, onDeleted }: { file: CreatedFile; onDeleted: () => v
       >
         {state === "busy" ? "Preparing…" : "Download"}
       </button>
-      <ConfirmButton
-        label="Delete"
-        name={`Delete ${file.name}`}
-        question="Delete this file?"
-        confirmLabel="Yes, delete"
-        busyLabel="Deleting…"
-        errorText="The file could not be deleted. Check your connection and try again."
-        action={async () => {
-          await deleteCreated(file.id);
-          onDeleted();
-        }}
-      />
+      <DeleteCreatedButton id={file.id} name={file.name} onDeleted={onDeleted} />
       {state === "failed" && (
         <p role="alert" className={styles.error}>
           The file could not be downloaded. Check your connection and try again.

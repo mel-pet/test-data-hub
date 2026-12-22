@@ -14,9 +14,10 @@ import {
   type FileRequest,
   type SizeUnit,
 } from "@/lib/files/create";
-import { deleteCreated, saveCreated } from "@/lib/files/createdFiles";
+import { saveCreated } from "@/lib/files/createdFiles";
 import { useDeletedFiles } from "@/lib/files/deletedFiles";
 import { addToHistory } from "@/lib/files/uploads";
+import DeleteCreatedButton from "@/components/DeleteCreatedButton";
 import FileRow from "@/components/search/FileRow";
 import searchStyles from "@/components/search/Search.module.css";
 import NumberField from "./NumberField";
@@ -145,15 +146,7 @@ export default function CreateForm() {
     useCallback((isDeleted) => setFiles((current) => current.filter(({ id }) => !isDeleted(id))), []),
   );
 
-  // Without a question, because nobody else has the file and it can be made again (CRT-8).
-  async function remove({ id, file, saving }: Item) {
-    try {
-      await saving;
-      await deleteCreated(id);
-    } catch {
-      setMessage(`${file.name} could not be deleted. Check your connection and try again.`);
-      return;
-    }
+  function showDeleted(file: TestFile) {
     URL.revokeObjectURL(file.url);
     setMessage(`${file.name} is deleted.`);
     // The pressed button is gone, so the keyboard focus needs a new place.
@@ -278,8 +271,14 @@ export default function CreateForm() {
       </p>
       {files.length > 0 && (
         <ul aria-label="Created files" className={searchStyles.results}>
-          {files.map((item) => (
-            <FileRow key={item.id} file={item.file} onDelete={() => remove(item)} />
+          {files.map(({ id, file, saving }) => (
+            <FileRow
+              key={id}
+              file={file}
+              deleteButton={
+                <DeleteCreatedButton id={id} name={file.name} saving={saving} onDeleted={() => showDeleted(file)} />
+              }
+            />
           ))}
         </ul>
       )}

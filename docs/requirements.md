@@ -102,7 +102,7 @@ MediaNeed is a website with test data for testing. Anyone can find, download and
 | CRT-5 | An image shows a sky with clouds, with its width, height, type and size written on it. A GIF moves. |
 | CRT-6 | The created file appears under the form with a preview, type, size and a **Download** button, the same as in Search. Several files can be created; the list on this page stays until the person closes or refreshes the site. The name says what is inside, e.g. `image-1920x1080-5mb.png`. |
 | CRT-7 | Files are made in the browser and are not stored on the site, so they take no storage and nobody else sees them. History gets the name of the file with "Created". |
-| CRT-8 | Each created file has a **Delete** button. It removes the file from the list at once, and from My files, without a question, because nobody else has the file and it can be made again. History keeps the "Created" entry. |
+| CRT-8 | Each created file has a **Delete** button. It asks to confirm, the same as for uploaded files (UPL-10), then removes the file from the list and from My files. History keeps the "Created" entry. |
 | CRT-9 | Size, Width and Height have arrows on the right: up makes the number bigger by 1, down smaller by 1. Holding an arrow keeps changing it, after about a second by 10. The up and down keys of the keyboard work too. The arrows stop at the limits (CRT-2, CRT-3). |
 | CRT-10 | A created file is added to My files in the account panel, on every device of the user. Only the choices (type, size, width, height) are kept in the database, not the file, so it takes no storage; on Download the browser makes the same file again. If it could not be added, the page says so, and the file can still be downloaded. |
 
