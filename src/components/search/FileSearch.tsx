@@ -1,9 +1,18 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { FILE_KINDS, KIND_LABELS, type FileFormat, type FileKind } from "@/lib/fileTypes";
+import { FILE_KINDS, KIND_LABELS, kindOf, type FileFormat, type FileKind } from "@/lib/fileTypes";
 import { TEST_FILES, type TestFile } from "@/lib/files/catalog";
-import { NO_FILTERS, SIZE_STEPS, searchFiles, sizeStepLabel, type Filters, type SizeStep } from "@/lib/files/search";
+import {
+  NO_FILTERS,
+  SIZE_STEPS,
+  mismatchText,
+  mismatchedFormats,
+  searchFiles,
+  sizeStepLabel,
+  type Filters,
+  type SizeStep,
+} from "@/lib/files/search";
 import { FILES_CHANGED, listUploads } from "@/lib/files/uploads";
 import FileRow from "./FileRow";
 import FilterDropdown from "./FilterDropdown";
@@ -42,15 +51,16 @@ export default function FileSearch() {
   const isFiltered =
     !!filters.name || filters.kinds.length > 0 || filters.formats.length > 0 || filters.sizes.length > 0;
 
-  // The Type list shows only the types of the ticked Formats, or all 9 when none is ticked (SRCH-3).
-  const kindsInTypeList = (kinds: FileKind[]) =>
-    KINDS.filter((kind) => kinds.length === 0 || kinds.includes(kind));
+  // Changing the Format never changes the ticked types. Those that do not fit it are pointed out instead (SRCH-12).
+  const mismatched = mismatchedFormats(filters);
+  const nothingFits = mismatched.length > 0 && mismatched.length === filters.formats.length;
 
-  function changeKinds(kinds: FileKind[]) {
-    // Keep only the ticked types that belong to the ticked Formats: MP4 makes no sense for Image.
-    const allowed: FileFormat[] = kindsInTypeList(kinds).flatMap((kind) => [...FILE_KINDS[kind]]);
-    update({ kinds, formats: filters.formats.filter((format) => allowed.includes(format)) });
-  }
+  // The Type list shows the types of the ticked Formats, or all 9 when none is ticked (SRCH-3).
+  // Ticked types that do not fit stay in it, so that they can be seen and unticked.
+  const typeOptions = KINDS.flatMap((kind) => [...FILE_KINDS[kind]]).filter(
+    (format) =>
+      filters.kinds.length === 0 || filters.kinds.includes(kindOf(format)) || mismatched.includes(format),
+  );
 
   return (
     <>
@@ -68,18 +78,17 @@ export default function FileSearch() {
           label="Format"
           options={KINDS.map((kind) => ({ value: kind, label: KIND_LABELS[kind] }))}
           selected={filters.kinds}
-          onChange={(kinds) => changeKinds(kinds as FileKind[])}
+          onChange={(kinds) => update({ kinds: kinds as FileKind[] })}
         />
         <FilterDropdown
           label="Type"
           // Under headings, because not everyone knows that PNG is an image.
-          options={kindsInTypeList(filters.kinds).flatMap((kind) =>
-            FILE_KINDS[kind].map((format) => ({
-              value: format,
-              label: format.toUpperCase(),
-              group: KIND_LABELS[kind],
-            })),
-          )}
+          options={typeOptions.map((format) => ({
+            value: format,
+            label: format.toUpperCase(),
+            group: KIND_LABELS[kindOf(format)],
+          }))}
+          problemId={mismatched.length > 0 ? "type-mismatch" : undefined}
           selected={filters.formats}
           onChange={(formats) => update({ formats: formats as FileFormat[] })}
         />
@@ -97,11 +106,29 @@ export default function FileSearch() {
         )}
       </div>
 
-      <p role="status" className={styles.count}>
-        {results.length === 0
-          ? "No files found. Try another name or fewer filters."
-          : `${results.length} ${results.length === 1 ? "file" : "files"}`}
-      </p>
+      <div className={mismatched.length > 0 ? styles.mismatch : undefined}>
+        <p role="status" id="type-mismatch">
+          {mismatched.length > 0 && mismatchText(mismatched, KINDS.filter((kind) => filters.kinds.includes(kind)))}
+        </p>
+        {mismatched.length > 0 && (
+          <button
+            type="button"
+            className={styles.clear}
+            onClick={() => update({ formats: filters.formats.filter((format) => !mismatched.includes(format)) })}
+          >
+            {nothingFits ? "Reset Type" : `Remove ${mismatched.map((format) => format.toUpperCase()).join(", ")}`}
+          </button>
+        )}
+      </div>
+
+      {/* When no ticked type fits the Format, the message above already explains the empty list. */}
+      {!nothingFits && (
+        <p role="status" className={styles.count}>
+          {results.length === 0
+            ? "No files found. Try another name or fewer filters."
+            : `${results.length} ${results.length === 1 ? "file" : "files"}`}
+        </p>
+      )}
 
       {uploadsFailed && (
         <p role="alert" className={styles.uploadsError}>

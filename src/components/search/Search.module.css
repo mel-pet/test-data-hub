@@ -18,6 +18,7 @@
 .close:focus-visible,
 .filterButton:focus-visible,
 .filterButtonActive:focus-visible,
+.filterButtonProblem:focus-visible,
 .download:focus-visible,
 .clear:focus-visible {
   outline: 2px solid var(--purple-700);
@@ -42,7 +43,8 @@
 }
 
 .filterButton,
-.filterButtonActive {
+.filterButtonActive,
+.filterButtonProblem {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -68,9 +70,17 @@
   border-color: var(--lavender-400);
 }
 
+.filterButtonProblem,
+.filterButtonProblem:hover {
+  color: #a3263d;
+  background: #fdf0f2;
+  border-color: #a3263d;
+}
+
 /* The arrow stays at the right edge when the button is wider than its text. */
 .filterButton svg,
-.filterButtonActive svg {
+.filterButtonActive svg,
+.filterButtonProblem svg {
   flex-shrink: 0;
   margin-left: auto;
 }
@@ -148,6 +158,18 @@
 
 .clear:hover {
   text-decoration: underline;
+}
+
+.mismatch {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin-top: 16px;
+  padding: 6px 8px 6px 16px;
+  background: #fff;
+  border: 1px solid var(--lavender-200);
+  border-radius: 12px;
 }
 
 .count {

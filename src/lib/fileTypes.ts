@@ -24,6 +24,9 @@ export const MIME_TYPES: Record<FileFormat, string> = {
   ogg: "audio/ogg",
 };
 
+export const kindOf = (format: FileFormat) =>
+  (Object.keys(FILE_KINDS) as FileKind[]).find((kind) => (FILE_KINDS[kind] as readonly string[]).includes(format))!;
+
 export const typeLabel = (kind: FileKind, format: FileFormat) =>
   `${KIND_LABELS[kind]} · ${format.toUpperCase()}`;
 
