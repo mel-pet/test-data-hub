@@ -10,23 +10,22 @@ import styles from "./Search.module.css";
 
 const KINDS = Object.keys(FILE_KINDS) as FileKind[];
 
-// The types of the chosen Format, or all 9 when no Format is chosen (SRCH-3).
-function formatsOf(kind: FileKind | null): readonly FileFormat[] {
-  return kind ? FILE_KINDS[kind] : KINDS.flatMap((k) => [...FILE_KINDS[k]]);
-}
-
 export default function FileSearch() {
   const [filters, setFilters] = useState<Filters>(NO_FILTERS);
   const update = (change: Partial<Filters>) => setFilters((current) => ({ ...current, ...change }));
 
   const results = searchFiles(TEST_FILES, filters);
   const isFiltered =
-    !!filters.name || !!filters.kind || filters.formats.length > 0 || !!filters.size;
+    !!filters.name || filters.kinds.length > 0 || filters.formats.length > 0 || filters.sizes.length > 0;
 
-  function changeKind(kind: FileKind | null) {
-    // Keep only the ticked types that belong to the new Format: MP4 makes no sense for Image.
-    const allowed = formatsOf(kind);
-    update({ kind, formats: filters.formats.filter((format) => allowed.includes(format)) });
+  // The Type list shows only the types of the ticked Formats, or all 9 when none is ticked (SRCH-3).
+  const kindsInTypeList = (kinds: FileKind[]) =>
+    KINDS.filter((kind) => kinds.length === 0 || kinds.includes(kind));
+
+  function changeKinds(kinds: FileKind[]) {
+    // Keep only the ticked types that belong to the ticked Formats: MP4 makes no sense for Image.
+    const allowed: FileFormat[] = kindsInTypeList(kinds).flatMap((kind) => [...FILE_KINDS[kind]]);
+    update({ kinds, formats: filters.formats.filter((format) => allowed.includes(format)) });
   }
 
   return (
@@ -44,14 +43,13 @@ export default function FileSearch() {
         <FilterDropdown
           label="Format"
           options={KINDS.map((kind) => ({ value: kind, label: KIND_LABELS[kind] }))}
-          selected={filters.kind ? [filters.kind] : []}
-          onChange={([kind]) => changeKind((kind as FileKind) ?? null)}
+          selected={filters.kinds}
+          onChange={(kinds) => changeKinds(kinds as FileKind[])}
         />
         <FilterDropdown
           label="Type"
-          multiple
           // Under headings, because not everyone knows that PNG is an image.
-          options={(filters.kind ? [filters.kind] : KINDS).flatMap((kind) =>
+          options={kindsInTypeList(filters.kinds).flatMap((kind) =>
             FILE_KINDS[kind].map((format) => ({
               value: format,
               label: format.toUpperCase(),
@@ -64,8 +62,8 @@ export default function FileSearch() {
         <FilterDropdown
           label="Size"
           options={SIZE_STEPS.map((step) => ({ value: String(step), label: sizeStepLabel(step) }))}
-          selected={filters.size ? [String(filters.size)] : []}
-          onChange={([size]) => update({ size: size ? (Number(size) as SizeStep) : null })}
+          selected={filters.sizes.map(String)}
+          onChange={(sizes) => update({ sizes: sizes.map((size) => Number(size) as SizeStep) })}
         />
         {isFiltered && (
           <button type="button" className={styles.clear} onClick={() => setFilters(NO_FILTERS)}>

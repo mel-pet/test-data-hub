@@ -11,26 +11,31 @@ export function sizeStepLabel(step: SizeStep) {
   return from ? `${from}–${step} MB` : `Up to ${step} MB`;
 }
 
+function isInStep(bytes: number, step: SizeStep) {
+  const from = SIZE_STEPS[SIZE_STEPS.indexOf(step) - 1] ?? 0;
+  return bytes > from * MB && bytes <= step * MB;
+}
+
 export type Filters = {
   name: string;
-  kind: FileKind | null;
+  kinds: FileKind[];
   formats: FileFormat[];
-  size: SizeStep | null;
+  sizes: SizeStep[];
 };
 
-export const NO_FILTERS: Filters = { name: "", kind: null, formats: [], size: null };
+export const NO_FILTERS: Filters = { name: "", kinds: [], formats: [], sizes: [] };
 
 // A file is shown only if it passes every filter. An empty filter lets everything through.
-export function searchFiles(files: TestFile[], { name, kind, formats, size }: Filters) {
+// Where several options are ticked (formats, types, sizes), matching any one of them is enough.
+export function searchFiles(files: TestFile[], { name, kinds, formats, sizes }: Filters) {
   const words = name.toLowerCase().split(/\s+/).filter(Boolean);
-  const from = size ? (SIZE_STEPS[SIZE_STEPS.indexOf(size) - 1] ?? 0) : 0;
 
   return files.filter(
     (file) =>
       words.every((word) => file.name.toLowerCase().includes(word)) &&
-      (!kind || file.kind === kind) &&
+      (kinds.length === 0 || kinds.includes(file.kind)) &&
       (formats.length === 0 || formats.includes(file.format)) &&
-      (!size || (file.sizeBytes > from * MB && file.sizeBytes <= size * MB)),
+      (sizes.length === 0 || sizes.some((step) => isInStep(file.sizeBytes, step))),
   );
 }
 
