@@ -108,6 +108,19 @@
   accent-color: var(--purple-700);
 }
 
+.optionGroup + .optionGroup {
+  margin-top: 4px;
+  padding-top: 4px;
+  border-top: 1px solid var(--lavender-100);
+}
+
+.groupTitle {
+  padding: 6px 12px 2px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
 .clear {
   padding: 10px;
   font: inherit;

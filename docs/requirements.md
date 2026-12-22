@@ -63,7 +63,7 @@ Test Data Hub is a website with test data for testing. Anyone can find, download
 |----|-------------|
 | SRCH-1 | Search field: search by file name, or a part of it. Upper and lower case do not matter. With several words, a file must contain all of them. Results change while typing. |
 | SRCH-2 | **Format** dropdown, single choice: Image, Video, Audio. |
-| SRCH-3 | **Type** dropdown, multiple choice. It lists only the types of the selected Format (e.g. Image → JPG, PNG, GIF). With no Format selected it lists all 9. Changing the Format unticks types that do not belong to it. |
+| SRCH-3 | **Type** dropdown, multiple choice. It lists only the types of the selected Format (e.g. Image → JPG, PNG, GIF). With no Format selected it lists all 9. The types are grouped under the headings Image, Video and Audio, so people who do not know the types see what each one is. Changing the Format unticks types that do not belong to it. |
 | SRCH-4 | **Size** dropdown, single choice, steps of 1, 5, 10, 25 and 50 MB: Up to 1 MB, 1–5 MB, 5–10 MB, 10–25 MB, 25–50 MB. The upper limit is included: a file of exactly 5 MB is in 1–5 MB. 1 MB = 1,048,576 bytes. |
 | SRCH-5 | Results appear as rows right under the search field. Each row shows: file name, format, size and a **Download** button. All files are listed until a filter is used. |
 | SRCH-6 | Large files are not stored, to stay within the free limits. On Download the browser makes them from a small file, exactly to the size shown; they open normally. |

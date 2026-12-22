@@ -51,7 +51,14 @@ export default function FileSearch() {
         <FilterDropdown
           label="Type"
           multiple
-          options={formatsOf(filters.kind).map((f) => ({ value: f, label: f.toUpperCase() }))}
+          // Under headings, because not everyone knows that PNG is an image.
+          options={(filters.kind ? [filters.kind] : KINDS).flatMap((kind) =>
+            FILE_KINDS[kind].map((format) => ({
+              value: format,
+              label: format.toUpperCase(),
+              group: KIND_LABELS[kind],
+            })),
+          )}
           selected={filters.formats}
           onChange={(formats) => update({ formats: formats as FileFormat[] })}
         />
