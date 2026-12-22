@@ -43,7 +43,7 @@ Automated in: [tests/e2e/auth.spec.ts](../tests/e2e/auth.spec.ts).
 
 | # | Step | Expected result |
 |---|------|-----------------|
-| 1 | Open `/login`, click "Continue as guest" | Search page `/` opens |
+| 1 | Open `/login`, click "Continue as guest", then "Continue as guest" in the popup | Search page `/` opens |
 | 2 | Look at the top bar | Only the Search tab is shown; no Upload tab; "Log in" and "Sign up" buttons are on the right instead of the account icon |
 
 ## TC-AUTH-005: Guest cannot open Upload by its address
@@ -54,7 +54,7 @@ Automated in: [tests/e2e/auth.spec.ts](../tests/e2e/auth.spec.ts).
 
 | # | Step | Expected result |
 |---|------|-----------------|
-| 1 | Continue as guest | Search page is shown |
+| 1 | Continue as guest (confirm in the popup) | Search page is shown |
 | 2 | Type `/upload` in the address bar | You are sent to `/login` |
 
 ## TC-AUTH-006: Guest can go back to the login screen
@@ -65,7 +65,7 @@ Automated in: [tests/e2e/auth.spec.ts](../tests/e2e/auth.spec.ts).
 
 | # | Step | Expected result |
 |---|------|-----------------|
-| 1 | Continue as guest, click "Log in" in the top bar | Login screen `/login` opens with the Log in form |
+| 1 | Continue as guest (confirm in the popup), click "Log in" in the top bar | Login screen `/login` opens with the Log in form |
 
 ## TC-AUTH-007: Sign up with a new email
 
@@ -122,7 +122,7 @@ Automated in: [tests/e2e/auth.spec.ts](../tests/e2e/auth.spec.ts).
 
 | # | Step | Expected result |
 |---|------|-----------------|
-| 1 | Continue as guest | Search page is shown; "Sign up" button is in the top bar |
+| 1 | Continue as guest (confirm in the popup) | Search page is shown; "Sign up" button is in the top bar |
 | 2 | Click "Sign up" | Login screen opens with the Sign up form (URL `/login?mode=signup`) |
 
 ## TC-AUTH-012: Guest mode is remembered for 7 days
@@ -133,7 +133,7 @@ Automated in: [tests/e2e/auth.spec.ts](../tests/e2e/auth.spec.ts).
 
 | # | Step | Expected result |
 |---|------|-----------------|
-| 1 | Continue as guest | Search page is shown |
+| 1 | Continue as guest (confirm in the popup) | Search page is shown |
 | 2 | Close the browser tab, open the site again | Search page opens as a guest, without the login screen |
 | 3 | In browser DevTools → Application → Cookies, look at `tdh_guest` | It expires in 7 days |
 
@@ -162,3 +162,48 @@ Automated in: [tests/e2e/auth.spec.ts](../tests/e2e/auth.spec.ts).
 | 2 | Repeat with `abcde1!` (no uppercase) | Same error |
 | 3 | Repeat with `Abcdef!` (no digit) | Same error |
 | 4 | Repeat with `Abcde12` (no symbol) | Same error |
+
+## TC-AUTH-015: Guest sees a popup about limited access before entering
+
+- **Requirement:** AUTH-11
+- **Priority:** High
+- **Automated:** Yes
+
+| # | Step | Expected result |
+|---|------|-----------------|
+| 1 | Open `/login`, click "Continue as guest" | Popup "Guest access is limited" opens over the login screen; it says a guest can search and download, and a free account gives uploads and more features |
+| 2 | Click "Continue as guest" in the popup | Search page `/` opens |
+
+## TC-AUTH-016: Create account in the guest popup opens Sign up
+
+- **Requirement:** AUTH-11
+- **Priority:** High
+- **Automated:** Yes (2 variants)
+
+| # | Step | Expected result |
+|---|------|-----------------|
+| 1 | Open `/login`, click "Continue as guest", then "Create account" | Popup closes; the Sign up form is shown (URL `/login?mode=signup`) |
+| 2 | Repeat, starting from `/login?mode=signup` | Popup closes; the Sign up form stays |
+
+## TC-AUTH-017: Esc closes the guest popup without entering the site
+
+- **Requirement:** AUTH-11
+- **Priority:** Medium
+- **Automated:** Yes
+
+| # | Step | Expected result |
+|---|------|-----------------|
+| 1 | Open `/login`, click "Continue as guest", press Esc | Popup closes; you stay on `/login` and are not in guest mode |
+
+## TC-AUTH-018: Site is clickable after leaving the open guest popup with Back
+
+- **Requirement:** AUTH-11
+- **Priority:** Medium
+- **Automated:** Yes
+- **Found as a bug:** while building the popup, the page stayed frozen after leaving the login screen with the popup open.
+
+| # | Step | Expected result |
+|---|------|-----------------|
+| 1 | Continue as guest (confirm in the popup), click "Log in" in the top bar | Login screen opens |
+| 2 | Click "Continue as guest", then press the browser Back button | Search page is shown, without the popup |
+| 3 | Click "Sign up" in the top bar | The Sign up form opens |

@@ -1,6 +1,12 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type Page } from "@playwright/test";
 
 // Test cases: test-cases/auth.md
+
+// Opens the guest popup and confirms it.
+async function enterAsGuest(page: Page) {
+  await page.getByRole("button", { name: "Continue as guest" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Continue as guest" }).click();
+}
 
 test("TC-AUTH-001: Opening the site shows only the login screen", async ({ page }) => {
   await page.goto("/");
@@ -35,7 +41,7 @@ test("TC-AUTH-003: Empty fields are not submitted", async ({ page }) => {
 
 test("TC-AUTH-004: Guest sees Search but no Upload tab", async ({ page }) => {
   await page.goto("/login");
-  await page.getByRole("button", { name: "Continue as guest" }).click();
+  await enterAsGuest(page);
   await expect(page).toHaveURL("/");
   await expect(page.getByRole("heading", { name: "Search" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Search" })).toBeVisible();
@@ -47,7 +53,7 @@ test("TC-AUTH-004: Guest sees Search but no Upload tab", async ({ page }) => {
 
 test("TC-AUTH-005: Guest cannot open the Upload page by its address", async ({ page }) => {
   await page.goto("/login");
-  await page.getByRole("button", { name: "Continue as guest" }).click();
+  await enterAsGuest(page);
   await expect(page).toHaveURL("/");
   await page.goto("/upload");
   await expect(page).toHaveURL("/login");
@@ -55,7 +61,7 @@ test("TC-AUTH-005: Guest cannot open the Upload page by its address", async ({ p
 
 test("TC-AUTH-006: Guest can go back to the login screen", async ({ page }) => {
   await page.goto("/login");
-  await page.getByRole("button", { name: "Continue as guest" }).click();
+  await enterAsGuest(page);
   await page.getByRole("link", { name: "Log in" }).click();
   await expect(page).toHaveURL("/login");
   await expect(page.getByRole("heading", { name: "Log in" })).toBeVisible();
@@ -75,7 +81,7 @@ test("TC-AUTH-010: Eye button shows and hides the password", async ({ page }) =>
 
 test("TC-AUTH-011: Guest can open Sign up from the top bar", async ({ page }) => {
   await page.goto("/login");
-  await page.getByRole("button", { name: "Continue as guest" }).click();
+  await enterAsGuest(page);
   await expect(page).toHaveURL("/");
   await page.getByRole("link", { name: "Sign up" }).click();
   await expect(page).toHaveURL("/login?mode=signup");
@@ -84,7 +90,7 @@ test("TC-AUTH-011: Guest can open Sign up from the top bar", async ({ page }) =>
 
 test("TC-AUTH-012: Guest mode is remembered for 7 days", async ({ page, context }) => {
   await page.goto("/login");
-  await page.getByRole("button", { name: "Continue as guest" }).click();
+  await enterAsGuest(page);
   await expect(page).toHaveURL("/");
 
   const guest = (await context.cookies()).find((c) => c.name === "tdh_guest");
@@ -136,3 +142,54 @@ for (const { password, missing } of weakPasswords) {
     await expect(page).toHaveURL("/login?mode=signup");
   });
 }
+
+test("TC-AUTH-015: Guest sees a popup about limited access before entering", async ({ page }) => {
+  await page.goto("/login");
+  const dialog = page.getByRole("dialog", { name: "Guest access is limited" });
+  await expect(dialog).toBeHidden();
+
+  await page.getByRole("button", { name: "Continue as guest" }).click();
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toContainText("create a free account");
+  await expect(page).toHaveURL("/login");
+
+  await dialog.getByRole("button", { name: "Continue as guest" }).click();
+  await expect(page).toHaveURL("/");
+  await expect(page.getByRole("heading", { name: "Search" })).toBeVisible();
+});
+
+for (const start of ["/login", "/login?mode=signup"]) {
+  test(`TC-AUTH-016: Create account in the guest popup opens Sign up (from ${start})`, async ({ page }) => {
+    await page.goto(start);
+    await page.getByRole("button", { name: "Continue as guest" }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Create account" }).click();
+    await expect(page.getByRole("dialog")).toBeHidden();
+    await expect(page).toHaveURL("/login?mode=signup");
+    await expect(page.getByRole("heading", { name: "Sign up" })).toBeVisible();
+  });
+}
+
+test("TC-AUTH-017: Esc closes the guest popup without entering the site", async ({ page, context }) => {
+  await page.goto("/login");
+  await page.getByRole("button", { name: "Continue as guest" }).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toBeHidden();
+  await expect(page).toHaveURL("/login");
+  expect((await context.cookies()).some((c) => c.name === "tdh_guest")).toBe(false);
+});
+
+test("TC-AUTH-018: Site is clickable after leaving the open guest popup with Back", async ({ page }) => {
+  await page.goto("/login");
+  await enterAsGuest(page);
+  await expect(page).toHaveURL("/");
+  await page.getByRole("link", { name: "Log in" }).click();
+  await expect(page).toHaveURL("/login");
+  await page.getByRole("button", { name: "Continue as guest" }).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+
+  await page.goBack();
+  await expect(page).toHaveURL("/");
+  await page.getByRole("link", { name: "Sign up" }).click();
+  await expect(page.getByRole("heading", { name: "Sign up" })).toBeVisible();
+});
