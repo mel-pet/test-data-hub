@@ -89,6 +89,7 @@ MediaNeed is a website with test data for testing. Anyone can find, download and
 | UPL-7 | The browser makes a small preview picture of an image or video during the upload. If it cannot open the file, the list shows an icon instead. |
 | UPL-8 | The page warns that everyone can find and download uploaded files. |
 | UPL-9 | Each accepted file has a preview right away, the same as in Search: a picture, a video frame or a music note. Clicking it shows the image bigger or plays the video or audio. It uses the file on the device, so it does not spend internet traffic. A GIF moves in the preview; in Search this is so for GIFs up to 1 MB, for bigger ones only after a click. |
+| UPL-10 | Each uploaded file has a **Delete** button on the Upload page. It asks to confirm, then deletes the file for everyone, the same as in My files (ACC-1, ACC-2). |
 
 ## 8. Account panel
 

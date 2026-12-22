@@ -10,7 +10,7 @@ import { kindOf } from "./detect";
 
 const BUCKET = "files";
 
-/** Sent to the window when a user's file was deleted, so that open lists load again. */
+/** Sent to the window when a user's file was deleted, so that open lists update. "detail" is the id of the file. */
 export const FILES_CHANGED = "files-changed";
 
 type FileRow = {
@@ -23,7 +23,10 @@ type FileRow = {
   preview_path: string | null;
 };
 
-export type UploadedFile = TestFile & { uploadId: string; paths: string[] };
+/** What is needed to delete a file: its id in the table and where its content is. */
+export type StoredFile = { uploadId: string; paths: string[] };
+
+export type UploadedFile = TestFile & StoredFile;
 
 /** Newest first. Without a user id: files of all users. Supabase returns at most 1,000 at once. */
 export async function listUploads(userId?: string): Promise<UploadedFile[]> {
@@ -75,7 +78,7 @@ async function getSession() {
   return data.session;
 }
 
-export async function uploadFile(job: UploadJob, onProgress: (percent: number) => void) {
+export async function uploadFile(job: UploadJob, onProgress: (percent: number) => void): Promise<StoredFile> {
   const supabase = createClient();
   const userId = (await getSession()).user.id;
   const kind = kindOf(job.format);
@@ -111,6 +114,7 @@ export async function uploadFile(job: UploadJob, onProgress: (percent: number) =
   if (error && error.code !== "23505") throw error;
 
   await addToHistory("upload", job.name, job.id);
+  return { uploadId: job.id, paths: [path, ...(job.previewPath ? [job.previewPath] : [])] };
 }
 
 // Sends the file in 6 MB parts (the size Supabase requires). If the connection breaks,
@@ -147,13 +151,13 @@ function sendFile(job: UploadJob, path: string, onProgress: (percent: number) =>
 }
 
 /** Deletes the user's own file; the database refuses to delete anyone else's (ACC-2). */
-export async function deleteUpload(file: UploadedFile) {
+export async function deleteUpload(file: StoredFile) {
   const supabase = createClient();
   const stored = await supabase.storage.from(BUCKET).remove(file.paths);
   if (stored.error) throw stored.error;
   const { error } = await supabase.from("files").delete().eq("id", file.uploadId);
   if (error) throw error;
-  window.dispatchEvent(new Event(FILES_CHANGED));
+  window.dispatchEvent(new CustomEvent(FILES_CHANGED, { detail: file.uploadId }));
 }
 
 export type HistoryEntry = {

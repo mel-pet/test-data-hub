@@ -1,6 +1,6 @@
 # Upload
 
-Requirements: UPL-1..UPL-9, SRCH-11 in [docs/requirements.md](../docs/requirements.md).
+Requirements: UPL-1..UPL-10, SRCH-11 in [docs/requirements.md](../docs/requirements.md).
 Automated in: [tests/e2e/upload.spec.ts](../tests/e2e/upload.spec.ts), with a
 [stand-in for Supabase](../tests/mock-supabase.mjs). So also check TC-UPL-001 and TC-UPL-007 by hand on the live site.
 
@@ -109,3 +109,18 @@ Precondition for every case: you are logged in and the Upload page is open.
 | 4 | Close it, click the audio file | The sound plays |
 | 5 | Close it, choose an animated GIF | It moves in its row; after a click it moves in the big view |
 | 6 | Find the GIF in Search (up to 1 MB) | It moves in the list too |
+
+## TC-UPL-010: An uploaded file can be deleted on the Upload page
+
+- **Requirement:** UPL-10
+- **Priority:** High
+- **Automated:** Yes
+
+| # | Step | Expected result |
+|---|------|-----------------|
+| 1 | Upload two files, click Delete next to one of them | "Delete this file for everyone?" is shown |
+| 2 | Click Cancel | The file stays |
+| 3 | Turn the internet off, click Delete, then Yes, delete | "The file could not be deleted" is shown; the file stays |
+| 4 | Turn the internet on, click Delete, then Yes, delete | The file disappears from the list; the other one stays |
+| 5 | Open Search and the account panel | The deleted file is not in Search or in "Your files"; it stays in History |
+| 6 | Open Upload again, open the account panel and delete the other file there | It disappears from the Upload list as well |

@@ -198,6 +198,8 @@ for (const width of [320, 375]) {
   test(`TC-AUTH-020: Login form fits on a phone screen (${width} px)`, async ({ page }) => {
     await page.setViewportSize({ width, height: 740 });
     await page.goto("/login");
+    // The form is in the page a moment before it is shown, and a hidden field has no size.
+    await expect(page.getByRole("textbox", { name: "Password" })).toBeVisible();
     const email = (await page.getByLabel("Email").boundingBox())!;
     const password = (await page.getByRole("textbox", { name: "Password" }).boundingBox())!;
     expect(password.x).toBeCloseTo(email.x, 0);
