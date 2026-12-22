@@ -13,7 +13,7 @@ Precondition for every case: the Search page `/` is open as a guest, the popup i
 
 | # | Step | Expected result |
 |---|------|-----------------|
-| 1 | Look at the list | 15 files; every row has a name, format, size and Download button; all 9 types are present |
+| 1 | Look at the list | 15 files; every row has a name, a label with the kind and type (e.g. "Image · PNG"), size and Download button; all 9 types are present |
 
 ## TC-SRCH-002: Search by name
 

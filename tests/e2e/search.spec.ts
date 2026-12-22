@@ -27,8 +27,17 @@ test.beforeEach(async ({ context, page, baseURL }) => {
 
 test("TC-SRCH-001: All files are listed at first", async ({ page }) => {
   await expect(rows(page)).toHaveCount(15);
-  for (const type of ["JPG", "PNG", "GIF", "MP4", "WEBM", "MOV", "MP3", "WAV", "OGG"]) {
-    await expect(rows(page).getByText(type, { exact: true }).first()).toBeVisible();
+  const labels = {
+    Image: ["JPG", "PNG", "GIF"],
+    Video: ["MP4", "WEBM", "MOV"],
+    Audio: ["MP3", "WAV", "OGG"],
+  };
+  for (const [kind, types] of Object.entries(labels)) {
+    for (const type of types) {
+      const name = new RegExp(`\\.${type}$`, "i");
+      const row = rows(page).filter({ has: page.getByText(name) }).first();
+      await expect(row.getByText(`${kind} · ${type}`, { exact: true })).toBeVisible();
+    }
   }
   for (const row of await rows(page).all()) {
     await expect(row.getByText(/^[\d.]+ (KB|MB)$/)).toBeVisible();

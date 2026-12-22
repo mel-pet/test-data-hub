@@ -10,4 +10,6 @@ export const FILE_KINDS = {
 export type FileKind = keyof typeof FILE_KINDS;
 export type FileFormat = (typeof FILE_KINDS)[FileKind][number];
 
+export const KIND_LABELS: Record<FileKind, string> = { image: "Image", video: "Video", audio: "Audio" };
+
 export const MAX_UPLOAD_BYTES = 50 * 1024 * 1024; // 50 MB, Supabase free tier limit per file
