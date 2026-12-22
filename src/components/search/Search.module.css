@@ -292,23 +292,20 @@
   cursor: pointer;
 }
 
+/* The button, the question and the error stand in the grid by themselves. */
 .delete {
+  display: contents;
   font-size: 15px;
 }
 
 .delete > button {
-  width: 100%;
   padding: 9px 12px;
   border-radius: 10px;
 }
 
 /* The question about deleting, or an error, goes under the file. */
-.delete:has([role="group"], [role="alert"]) {
+.delete > :not(button) {
   grid-column: 1 / -1;
-}
-
-.delete:has([role="alert"]) > button {
-  width: auto;
 }
 
 .download:hover {
@@ -428,13 +425,12 @@
   }
 
   .delete {
-    grid-column: 3;
-    grid-row: 3;
     font-size: 14px;
   }
 
-  .delete:has([role="group"], [role="alert"]) {
-    grid-row: auto;
+  .delete > button {
+    grid-column: 3;
+    grid-row: 3;
   }
 
   .name {
@@ -459,7 +455,7 @@
 
   .download,
   .rowWithDelete .download,
-  .delete {
+  .delete > button {
     grid-column: 2 / -1;
     grid-row: auto;
   }

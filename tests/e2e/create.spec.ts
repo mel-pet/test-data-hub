@@ -320,3 +320,28 @@ test("TC-CRT-014: A created file that could not be added to Your files", async (
   await page.getByRole("button", { name: "Yes, delete" }).click();
   await expect(created(page)).toHaveCount(0);
 });
+
+for (const width of [320, 375, 1280]) {
+  test(`TC-CRT-015: Buttons in Your files stand in one column on the right (${width} px)`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 740 });
+    await logIn(page);
+    await page.getByRole("link", { name: "Upload", exact: true }).click();
+    await page.getByTestId("file-picker").setInputFiles("public/test-files/bouncing-ball.gif");
+    await expect(page.getByText("✓ Uploaded")).toBeVisible();
+    await page.getByRole("link", { name: "Create", exact: true }).click();
+    await create(page, { size: "1" });
+    await expect(created(page)).toHaveCount(1);
+
+    await page.getByRole("button", { name: "Account" }).click();
+    await expect(ownFiles(page)).toHaveCount(2);
+    await page.waitForTimeout(500); // the panel slides in
+    const buttons = await ownFiles(page).getByRole("button").all();
+    expect(buttons.length).toBe(3);
+    const row = (await ownFiles(page).first().boundingBox())!;
+    for (const button of buttons) {
+      const box = (await button.boundingBox())!;
+      expect(box.x + box.width).toBeCloseTo(row.x + row.width, 0);
+      expect(box.width).toBeCloseTo(92, 0);
+    }
+  });
+}

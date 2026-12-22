@@ -171,3 +171,14 @@ Precondition for every case, except TC-CRT-008: you are logged in and the Create
 | 2 | Click Download | The file is saved |
 | 3 | Click Delete, then Yes, delete | "could not be deleted" is shown; the file stays |
 | 4 | Turn the internet on, click Delete, then Yes, delete | The file disappears |
+
+## TC-CRT-015: Buttons in Your files stand in one column on the right
+
+- **Requirement:** CRT-10, ACC-1
+- **Priority:** Low
+- **Automated:** Yes (320, 375 and 1280 px wide)
+- **Found as a bug:** the buttons of created files were on the left, and of uploaded files on the right.
+
+| # | Step | Expected result |
+|---|------|-----------------|
+| 1 | Upload a file, create a file, open the account panel | All Download and Delete buttons are at the right edge and equally wide |
