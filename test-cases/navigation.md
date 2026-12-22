@@ -24,7 +24,7 @@ TC-NAV-003 and TC-NAV-004 need a logged-in test user, so for now they are checke
 | # | Step | Expected result |
 |---|------|-----------------|
 | 1 | Open `/` as a guest | Logo is on the left, Search tab is visible, Log in and Sign up buttons are on the right |
-| 2 | Open `/` logged in | Search and Upload tabs are visible |
+| 2 | Open `/` logged in | Search, Upload and Create tabs are visible |
 
 ## TC-NAV-003: Upload tab opens the Upload page
 

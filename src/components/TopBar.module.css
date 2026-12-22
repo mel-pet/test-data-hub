@@ -102,3 +102,20 @@
     white-space: nowrap;
   }
 }
+
+/* The narrowest phones: three tabs in one line. */
+@media (max-width: 374px) {
+  .bar {
+    gap: 6px;
+    padding: 10px 8px;
+  }
+
+  .tabs {
+    gap: 0;
+  }
+
+  .tab,
+  .active {
+    padding: 8px 10px;
+  }
+}

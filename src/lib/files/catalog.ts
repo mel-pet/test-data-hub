@@ -13,6 +13,8 @@ export type TestFile = {
   preview?: string;
   /** The stored file is smaller, and the browser enlarges it to sizeBytes on download (SRCH-6). */
   generated?: boolean;
+  /** Made on the Create page. History already says "Created", so its download is not added (CRT-7). */
+  created?: boolean;
 };
 
 export const MB = 1024 * 1024;

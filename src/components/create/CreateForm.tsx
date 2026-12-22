@@ -1,0 +1,233 @@
+"use client";
+
+import { useRef, useState, type FormEvent } from "react";
+import { FILE_KINDS, KIND_LABELS, kindOf, type FileFormat, type FileKind } from "@/lib/fileTypes";
+import { MB, type TestFile } from "@/lib/files/catalog";
+import {
+  MAX_CREATE_BYTES,
+  MAX_SIDE,
+  SIZE_UNITS,
+  TooSmallError,
+  bytesOf,
+  createFile,
+  minBytesOf,
+  type FileRequest,
+  type SizeUnit,
+} from "@/lib/files/create";
+import { addToHistory } from "@/lib/files/uploads";
+import FileRow from "@/components/search/FileRow";
+import searchStyles from "@/components/search/Search.module.css";
+import styles from "./CreateForm.module.css";
+
+const KINDS = Object.keys(FILE_KINDS) as FileKind[];
+const MAX_MB = MAX_CREATE_BYTES / MB;
+
+// What the video and audio files contain. For images the person chooses the width and height.
+const CONTENT: Partial<Record<FileFormat, string>> = {
+  mp4: "1280 × 720, 5 seconds",
+  webm: "640 × 360, 5 seconds",
+  mov: "854 × 480, 5 seconds",
+  mp3: "5 seconds of sound",
+  wav: "3 seconds of sound",
+  ogg: "3 seconds of sound",
+};
+
+type Problem = { field: "size" | "width" | "height" | "form"; text: string };
+
+// In many countries a comma is used: 1,5.
+const toNumber = (text: string) => (/^\s*\d+([.,]\d+)?\s*$/.test(text) ? Number(text.replace(",", ".")) : NaN);
+// Rounded up, so that the shown size is always big enough.
+const inKB = (bytes: number) => `${Math.ceil(bytes / 1024)} KB`;
+
+export default function CreateForm() {
+  const [format, setFormat] = useState<FileFormat>("jpg");
+  const [size, setSize] = useState("5");
+  const [unit, setUnit] = useState<SizeUnit>("MB");
+  const [width, setWidth] = useState("1920");
+  const [height, setHeight] = useState("1080");
+  const [isBusy, setBusy] = useState(false);
+  const [problem, setProblem] = useState<Problem | null>(null);
+  // The site keeps this list when the person opens another page and comes back.
+  const [files, setFiles] = useState<{ id: string; file: TestFile }[]>([]);
+  const form = useRef<HTMLFormElement>(null);
+
+  const kind = kindOf(format);
+  const minBytes = minBytesOf(format);
+
+  function chooseFormat(next: FileFormat) {
+    setFormat(next);
+    setProblem(null);
+  }
+
+  function check(request: FileRequest): Problem | null {
+    const bytes = bytesOf(request);
+    if (!(bytes > 0 && bytes >= minBytes && bytes <= MAX_CREATE_BYTES)) {
+      const from = minBytes ? `from ${inKB(minBytes)} to` : "up to";
+      return { field: "size", text: `Enter a size ${from} ${MAX_MB} MB.` };
+    }
+    if (kind !== "image") return null;
+    for (const side of ["width", "height"] as const) {
+      const pixels = request[side];
+      if (!(Number.isInteger(pixels) && pixels >= 1 && pixels <= MAX_SIDE)) {
+        return { field: side, text: `Enter a ${side} from 1 to ${MAX_SIDE} pixels, without a fraction.` };
+      }
+    }
+    return null;
+  }
+
+  function show(next: Problem) {
+    setProblem(next);
+    form.current?.querySelector<HTMLInputElement>(`input[name="${next.field}"]`)?.focus();
+  }
+
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    if (isBusy) return;
+    const request = { format, size: toNumber(size), unit, width: toNumber(width), height: toNumber(height) };
+    const wrong = check(request);
+    if (wrong) return show(wrong);
+
+    setProblem(null);
+    setBusy(true);
+    // Making a big file keeps the browser busy, so first let it draw "Creating…".
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    try {
+      const file = await createFile(request);
+      setFiles((current) => [{ id: crypto.randomUUID(), file }, ...current]);
+      void addToHistory("create", file.name);
+    } catch (error) {
+      if (error instanceof TooSmallError) {
+        show({
+          field: "size",
+          text: `A ${width} × ${height} ${format.toUpperCase()} weighs at least ${inKB(error.minBytes)}. Enter a bigger size, or a smaller width and height.`,
+        });
+      } else {
+        show({ field: "form", text: "The file could not be created. Check your connection and try again." });
+      }
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const fieldProps = (field: Problem["field"]) => ({
+    name: field,
+    className: styles.input,
+    autoComplete: "off",
+    "aria-invalid": problem?.field === field,
+    "aria-describedby": problem?.field === field ? "create-problem" : undefined,
+  });
+
+  return (
+    <>
+      <form ref={form} className={styles.form} onSubmit={submit} noValidate>
+        <fieldset className={styles.choice}>
+          <legend>Format</legend>
+          {KINDS.map((option) => (
+            <label key={option}>
+              <input
+                type="radio"
+                name="kind"
+                checked={kind === option}
+                onChange={() => chooseFormat(FILE_KINDS[option][0])}
+              />
+              <span>{KIND_LABELS[option]}</span>
+            </label>
+          ))}
+        </fieldset>
+
+        <fieldset className={styles.choice}>
+          <legend>Type</legend>
+          {FILE_KINDS[kind].map((option) => (
+            <label key={option}>
+              <input type="radio" name="format" checked={format === option} onChange={() => chooseFormat(option)} />
+              <span>{option.toUpperCase()}</span>
+            </label>
+          ))}
+        </fieldset>
+
+        <div className={styles.fields}>
+          <div className={styles.field}>
+            <label htmlFor="create-size">Size</label>
+            <div className={styles.sizeRow}>
+              <input
+                id="create-size"
+                inputMode="decimal"
+                value={size}
+                onChange={(event) => setSize(event.target.value)}
+                {...fieldProps("size")}
+              />
+              <select
+                aria-label="Size unit"
+                className={styles.input}
+                value={unit}
+                onChange={(event) => setUnit(event.target.value as SizeUnit)}
+              >
+                {Object.keys(SIZE_UNITS).map((option) => (
+                  <option key={option}>{option}</option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          {kind === "image" && (
+            <>
+              <div className={styles.field}>
+                <label htmlFor="create-width">Width, px</label>
+                <input
+                  id="create-width"
+                  inputMode="numeric"
+                  value={width}
+                  onChange={(event) => setWidth(event.target.value)}
+                  {...fieldProps("width")}
+                />
+              </div>
+              <div className={styles.field}>
+                <label htmlFor="create-height">Height, px</label>
+                <input
+                  id="create-height"
+                  inputMode="numeric"
+                  value={height}
+                  onChange={(event) => setHeight(event.target.value)}
+                  {...fieldProps("height")}
+                />
+              </div>
+            </>
+          )}
+        </div>
+
+        <p className={styles.hint}>
+          {kind === "image"
+            ? `Up to ${MAX_MB} MB and ${MAX_SIDE} × ${MAX_SIDE} pixels.`
+            : `${CONTENT[format]}. From ${inKB(minBytes)} to ${MAX_MB} MB.`}
+        </p>
+
+        {problem && (
+          <p id="create-problem" role="alert" className={styles.problem}>
+            {problem.text}
+          </p>
+        )}
+
+        {/* Not "disabled" while busy, because then the keyboard focus would be lost. */}
+        <button type="submit" className={styles.submit} aria-disabled={isBusy}>
+          {isBusy ? "Creating…" : "Create file"}
+        </button>
+
+        <p className={styles.hint}>
+          The file opens normally and has exactly the size you choose. To reach it, the site adds empty data that
+          programs skip, so the quality does not grow with the size.
+        </p>
+      </form>
+
+      <p role="status" className={searchStyles.count}>
+        {files.length > 0 && `${files[0].file.name} is ready. Files stay here until you close or refresh the site.`}
+      </p>
+      {files.length > 0 && (
+        <ul aria-label="Created files" className={searchStyles.results}>
+          {files.map(({ id, file }) => (
+            <FileRow key={id} file={file} />
+          ))}
+        </ul>
+      )}
+    </>
+  );
+}

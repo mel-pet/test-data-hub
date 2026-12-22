@@ -1,0 +1,187 @@
+import { readFile } from "node:fs/promises";
+import { test, expect, type Page } from "@playwright/test";
+import { FILE_KINDS, KIND_LABELS, type FileKind } from "../../src/lib/fileTypes";
+import { enlarge } from "../../src/lib/files/enlarge";
+import { logIn } from "./logIn";
+
+// Test cases: test-cases/create.md
+
+const MB = 1024 * 1024;
+const created = (page: Page) => page.getByRole("list", { name: "Created files" }).getByRole("listitem");
+const problem = (page: Page) => page.locator("form").getByRole("alert");
+
+async function openCreate(page: Page) {
+  await logIn(page);
+  await page.getByRole("link", { name: "Create", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Create your file" })).toBeVisible();
+}
+
+type Choice = { format?: string; type?: string; size?: string; unit?: "KB" | "MB"; width?: string; height?: string };
+
+async function create(page: Page, { format, type, size, unit, width, height }: Choice) {
+  if (format) await page.getByRole("radio", { name: format }).check();
+  if (type) await page.getByRole("radio", { name: type }).check();
+  if (size !== undefined) await page.getByRole("textbox", { name: "Size" }).fill(size);
+  if (unit) await page.getByLabel("Size unit").selectOption(unit);
+  if (width !== undefined) await page.getByLabel("Width, px").fill(width);
+  if (height !== undefined) await page.getByLabel("Height, px").fill(height);
+  await page.getByRole("button", { name: "Create file" }).click();
+}
+
+async function download(page: Page, name: string) {
+  const [file] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("button", { name: `Download ${name}`, exact: true }).click(),
+  ]);
+  expect(file.suggestedFilename()).toBe(name);
+  return readFile(await file.path());
+}
+
+for (const kind of Object.keys(FILE_KINDS) as FileKind[]) {
+  for (const format of FILE_KINDS[kind]) {
+    test(`TC-CRT-001: ${format.toUpperCase()} has the exact size and opens`, async ({ page }) => {
+      await openCreate(page);
+      await create(page, { format: KIND_LABELS[kind], type: format.toUpperCase(), size: "2" });
+      const name = kind === "image" ? `image-1920x1080-2mb.${format}` : `${kind}-2mb.${format}`;
+      const row = created(page).filter({ hasText: name });
+      await expect(row).toContainText(`${KIND_LABELS[kind]} · ${format.toUpperCase()}`);
+      await expect(row).toContainText("2 MB");
+      expect((await download(page, name)).length).toBe(2 * MB);
+
+      await page.getByRole("button", { name: `${kind === "image" ? "View" : "Play"} ${name}` }).click();
+      const dialog = page.getByRole("dialog", { name });
+      if (kind === "image") {
+        await expect(dialog.getByRole("img")).toHaveJSProperty("naturalWidth", 1920);
+        return;
+      }
+      // H.264 videos play only in browsers that have that codec; plain Chromium may not.
+      const canPlay = await page.evaluate(
+        () => document.createElement("video").canPlayType('video/mp4; codecs="avc1.64001f"') !== "",
+      );
+      if (!canPlay && ["mp4", "mov"].includes(format)) return;
+      await expect
+        .poll(() => dialog.locator("video, audio").evaluate((player: HTMLMediaElement) => player.currentTime))
+        .toBeGreaterThan(0);
+    });
+  }
+}
+
+test("TC-CRT-001: Every size can be reached exactly, byte by byte", async () => {
+  for (const file of ["melody.ogg", "bouncing-ball.gif", "shapes-transparent-800x600.png"]) {
+    const source = new Uint8Array(await readFile(`public/test-files/${file}`));
+    const format = file.split(".").pop() as "ogg" | "gif" | "png";
+    for (let extra = 64; extra < 700; extra++) {
+      expect(enlarge(source, format, source.length + extra).length).toBe(source.length + extra);
+    }
+  }
+});
+
+test("TC-CRT-002: An image has the chosen width and height, a GIF moves", async ({ page }) => {
+  await openCreate(page);
+  await create(page, { type: "PNG", size: "1", width: "300", height: "700" });
+  const picture = created(page).locator("img");
+  await expect(picture).toHaveJSProperty("naturalWidth", 300);
+  await expect(picture).toHaveJSProperty("naturalHeight", 700);
+
+  await create(page, { type: "GIF" });
+  const gif = await download(page, "image-300x700-1mb.gif");
+  // Each frame starts with a block that says how long to show it.
+  expect(gif.toString("latin1").split("\x21\xf9\x04").length - 1).toBe(12);
+});
+
+test("TC-CRT-003: Limits of size", async ({ page }) => {
+  await openCreate(page);
+  for (const size of ["50.1", "0", "-1", "abc", ""]) {
+    await create(page, { size });
+    await expect(problem(page)).toHaveText("Enter a size up to 50 MB.");
+    await expect(page.getByRole("textbox", { name: "Size" })).toBeFocused();
+  }
+  await create(page, { format: "Video", size: "100", unit: "KB" });
+  await expect(problem(page)).toHaveText("Enter a size from 927 KB to 50 MB.");
+  await expect(created(page)).toHaveCount(0);
+
+  await create(page, { format: "Image", size: "50", unit: "MB" });
+  await expect(problem(page)).toHaveCount(0);
+  expect((await download(page, "image-1920x1080-50mb.jpg")).length).toBe(50 * MB);
+});
+
+test("TC-CRT-004: Limits of width and height", async ({ page }) => {
+  await openCreate(page);
+  for (const width of ["4097", "0", "10.5", ""]) {
+    await create(page, { width });
+    await expect(problem(page)).toContainText("Enter a width from 1 to 4096 pixels");
+  }
+  await create(page, { width: "100", height: "4097" });
+  await expect(problem(page)).toContainText("Enter a height from 1 to 4096 pixels");
+  await expect(created(page)).toHaveCount(0);
+
+  for (const type of ["JPG", "PNG", "GIF"]) {
+    await create(page, { type, size: "1", width: "4096", height: "1" });
+    const picture = created(page).filter({ hasText: `4096x1-1mb.${type.toLowerCase()}` }).locator("img");
+    await expect(picture).toHaveJSProperty("naturalWidth", 4096);
+  }
+});
+
+test("TC-CRT-005: A size that is too small for the picture", async ({ page }) => {
+  await openCreate(page);
+  await create(page, { type: "PNG", size: "1", unit: "KB", width: "4096", height: "4096" });
+  await expect(problem(page)).toContainText(/A 4096 × 4096 PNG weighs at least \d+ KB\./, { timeout: 20_000 });
+  await expect(created(page)).toHaveCount(0);
+});
+
+test("TC-CRT-006: A fraction with a dot or a comma", async ({ page }) => {
+  await openCreate(page);
+  for (const [i, size] of ["1,5", "1.5"].entries()) {
+    await create(page, { size });
+    await expect(created(page)).toHaveCount(i + 1);
+    await expect(created(page).first()).toContainText("image-1920x1080-1.5mb.jpg");
+    await expect(created(page).first()).toContainText("1.5 MB");
+  }
+});
+
+test("TC-CRT-007: A created file is in History, but not on the site", async ({ page }) => {
+  await openCreate(page);
+  await create(page, { format: "Audio", type: "MP3", size: "1.25" });
+  await download(page, "audio-1.25mb.mp3");
+
+  await page.getByRole("button", { name: "Account" }).click();
+  const history = page.getByRole("list", { name: "History" }).getByRole("listitem");
+  await expect(history).toHaveCount(1);
+  await expect(history).toContainText("audio-1.25mb.mp3");
+  await expect(history).toContainText("Created · Audio · MP3");
+  await expect(page.getByText("Files you upload will appear here.")).toBeVisible();
+  await page.keyboard.press("Escape");
+
+  await page.getByRole("link", { name: "Search", exact: true }).click();
+  await expect(page.getByRole("list", { name: "Files", exact: true })).toContainText("melody.ogg");
+  await expect(page.getByRole("list", { name: "Files", exact: true })).not.toContainText("audio-1.25mb.mp3");
+
+  await page.getByRole("link", { name: "Create", exact: true }).click();
+  expect((await download(page, "audio-1.25mb.mp3")).length).toBe(1.25 * MB);
+});
+
+test("TC-CRT-008: A guest cannot create files", async ({ page, context, baseURL }) => {
+  await context.addCookies([{ name: "tdh_guest", value: "1", url: baseURL! }]);
+  await page.goto("/");
+  await expect(page.getByRole("link", { name: "Search", exact: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Create", exact: true })).toHaveCount(0);
+  await page.goto("/create");
+  await expect(page).toHaveURL("/login");
+});
+
+for (const width of [320, 375]) {
+  test(`TC-CRT-009: Create page fits on a phone screen (${width} px)`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 740 });
+    await openCreate(page);
+    await create(page, { size: "1" });
+    await expect(created(page)).toHaveCount(1);
+    const pageWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+    expect(pageWidth).toBeLessThanOrEqual(width);
+    for (const name of ["Search", "Upload", "Create"]) {
+      const box = (await page.getByRole("link", { name, exact: true }).boundingBox())!;
+      expect(box.height, `${name}: one line`).toBeLessThan(50);
+    }
+    const account = (await page.getByRole("button", { name: "Account" }).boundingBox())!;
+    expect(account.x + account.width).toBeLessThanOrEqual(width);
+  });
+}

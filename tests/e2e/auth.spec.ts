@@ -42,24 +42,27 @@ test("TC-AUTH-003: Empty fields are not submitted", async ({ page }) => {
   await expect(page.getByLabel("Email")).toHaveJSProperty("validity.valueMissing", true);
 });
 
-test("TC-AUTH-004: Guest sees Search but no Upload tab", async ({ page }) => {
+test("TC-AUTH-004: Guest sees Search but no Upload and Create tabs", async ({ page }) => {
   await page.goto("/login");
   await enterAsGuest(page);
   await expect(page).toHaveURL("/");
   await expect(page.getByRole("heading", { name: "Search" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Search" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Upload" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Create", exact: true })).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Log in" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Sign up" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Account" })).toHaveCount(0);
 });
 
-test("TC-AUTH-005: Guest cannot open the Upload page by its address", async ({ page }) => {
+test("TC-AUTH-005: Guest cannot open the Upload and Create pages by their addresses", async ({ page }) => {
   await page.goto("/login");
   await enterAsGuest(page);
   await expect(page).toHaveURL("/");
-  await page.goto("/upload");
-  await expect(page).toHaveURL("/login");
+  for (const address of ["/upload", "/create"]) {
+    await page.goto(address);
+    await expect(page).toHaveURL("/login");
+  }
 });
 
 test("TC-AUTH-006: Guest can go back to the login screen", async ({ page }) => {

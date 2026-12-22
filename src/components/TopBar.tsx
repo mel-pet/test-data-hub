@@ -9,6 +9,7 @@ import styles from "./TopBar.module.css";
 const allTabs = [
   { href: "/", label: "Search", guest: true },
   { href: "/upload", label: "Upload", guest: false },
+  { href: "/create", label: "Create", guest: false },
 ];
 
 // Guests see only Search, plus Log in and Sign up buttons instead of the account icon (AUTH-6, NAV-3).

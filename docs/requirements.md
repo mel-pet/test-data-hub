@@ -11,7 +11,7 @@ MediaNeed is a website with test data for testing. Anyone can find, download and
 | ID | Requirement |
 |----|-------------|
 | GEN-1 | The whole site interface is in English. |
-| GEN-2 | Logged-in users can search, download and upload. Guests can search and download, but not upload (see AUTH-5..AUTH-7). |
+| GEN-2 | Logged-in users can search, download, upload and create files. Guests can search and download, but not upload or create (see AUTH-5..AUTH-7). |
 | GEN-3 | Supported file formats (9 in total): **Image** — JPG, PNG, GIF; **Video** — MP4, WebM, MOV; **Audio** — MP3, WAV, OGG. |
 | GEN-4 | Only free tools and services are used (GitHub, Supabase free tier, Vercel free tier). |
 | GEN-5 | While the site is in development, it is hidden from search engines (robots.txt forbids indexing, every page has a "noindex" tag). |
@@ -43,19 +43,19 @@ MediaNeed is a website with test data for testing. Anyone can find, download and
 | AUTH-3 | **Log in** with email and password. A wrong email or password shows a clear error. |
 | AUTH-4 | **Sign up** link switches the same form to creating an account. The password must have at least 6 characters, one uppercase letter, one digit and one symbol; the rules are shown under the field and tick green as they are met, and Sign up is blocked until all are met. Log in does not check these rules. After sign up the user confirms the email by the link in the letter. |
 | AUTH-5 | **Continue as guest** button at the bottom opens the site without an account. |
-| AUTH-6 | A guest sees only the Search tab; the Upload tab is hidden. Instead of the account icon, the top bar shows **Log in** and **Sign up** buttons. |
-| AUTH-7 | A guest who opens the Upload or Account page by its address is sent to the login screen. |
+| AUTH-6 | A guest sees only the Search tab; the Upload and Create tabs are hidden. Instead of the account icon, the top bar shows **Log in** and **Sign up** buttons. |
+| AUTH-7 | A guest who opens the Upload, Create or Account page by its address is sent to the login screen. |
 | AUTH-8 | A logged-in user can log out in the Account panel. |
 | AUTH-9 | The Password field has an eye button that shows or hides the typed password. |
 | AUTH-10 | Guest mode is remembered for 7 days: a guest who comes back within 7 days goes straight to Search. After that, or after clearing cookies, the login screen shows again. |
-| AUTH-11 | After **Continue as guest** the Search page opens with a popup, "Guest access is limited": a guest can search and download; to upload files and get more features, create a free account. **Create account** opens the Sign up form; **Continue as guest** or Esc closes the popup. It is shown once per entry, not on every page load. |
+| AUTH-11 | After **Continue as guest** the Search page opens with a popup, "Guest access is limited": a guest can search and download; to upload files, create new ones and get more features, create a free account. **Create account** opens the Sign up form; **Continue as guest** or Esc closes the popup. It is shown once per entry, not on every page load. |
 
 ## 5. Top bar (on every page except the login screen)
 
 | ID | Requirement |
 |----|-------------|
 | NAV-1 | Logo on the left; clicking it opens the Search page. |
-| NAV-2 | Two tabs: **Search** and **Upload**. The active tab is highlighted. |
+| NAV-2 | Three tabs: **Search**, **Upload** and **Create**. The active tab is highlighted. |
 | NAV-3 | Account icon on the right; it opens the Account panel (ACC-4). Guests see Log in and Sign up buttons there instead (AUTH-6). |
 | NAV-4 | On a phone screen (from 320 px wide) the whole top bar fits on one line; the logo is shown without the site name next to it. |
 
@@ -91,16 +91,28 @@ MediaNeed is a website with test data for testing. Anyone can find, download and
 | UPL-9 | Each accepted file has a preview right away, the same as in Search: a picture, a video frame or a music note. Clicking it shows the image bigger or plays the video or audio. It uses the file on the device, so it does not spend internet traffic. A GIF moves in the preview; in Search this is so for GIFs up to 1 MB, for bigger ones only after a click. |
 | UPL-10 | Each uploaded file has a **Delete** button on the Upload page. It asks to confirm, then deletes the file for everyone, the same as in My files (ACC-1, ACC-2). |
 
-## 8. Account panel
+## 8. Create page
+
+| ID | Requirement |
+|----|-------------|
+| CRT-1 | The page "Create your file" makes a test file by the person's choice: Format (Image, Video, Audio), Type (one of the 9), Size, and for images also Width and Height in pixels. Only logged-in users can use it. |
+| CRT-2 | Size is a number in MB or KB, up to 50 MB. A fraction can be written with a dot or a comma (1.5 or 1,5). Width and height are whole numbers from 1 to 4096. A wrong value shows a clear error next to the form. |
+| CRT-3 | Video and audio have a fixed picture size and length, shown under the fields together with the smallest possible size. An image that cannot be as light as asked for its width and height shows how much it weighs at least. |
+| CRT-4 | The file has exactly the chosen size and opens normally. To reach the size, empty data that programs skip is added; the page says so. |
+| CRT-5 | An image shows a sky with clouds, with its width, height, type and size written on it. A GIF moves. |
+| CRT-6 | The created file appears under the form with a preview, type, size and a **Download** button, the same as in Search. Several files can be created; the list stays until the person closes or refreshes the site. The name says what is inside, e.g. `image-1920x1080-5mb.png`. |
+| CRT-7 | Files are made in the browser and are not saved on the site, so they take no storage and nobody else sees them. History gets the name of the file with "Created". |
+
+## 9. Account panel
 
 | ID | Requirement |
 |----|-------------|
 | ACC-1 | **My files**: a list of the files the user has uploaded, newest first, with type, size and a **Delete** button. The site asks to confirm before deleting. |
 | ACC-2 | Only the user who uploaded a file can delete it. Other users never see a Delete button for it. |
-| ACC-3 | **History**: what the user has uploaded and downloaded, with date and time, newest first (the last 50). It is kept in the database, only the user can see it, and it keeps files that were deleted later. Guests have no history. |
+| ACC-3 | **History**: what the user has uploaded, downloaded and created (CRT-7), with date and time, newest first (the last 50). It is kept in the database, only the user can see it, and it keeps files that were deleted later. Guests have no history. |
 | ACC-4 | The account opens as a narrow side panel on the right, over the current page, not as a separate page. It shows the user's email, My files (titled "Your files"), History and a **Log out** button that is always visible at the bottom. It closes with the X button, the Esc key or a click outside the panel. |
 | ACC-5 | A **Clear history** button deletes the user's whole history for good, after asking to confirm. The uploaded files stay. The button is hidden when History is empty. |
 
-## 9. Open questions
+## 10. Open questions
 
 - What to do when the free storage (1 GB for all files together) gets full.

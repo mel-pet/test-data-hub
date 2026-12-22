@@ -162,12 +162,12 @@ export async function deleteUpload(file: StoredFile) {
 
 export type HistoryEntry = {
   id: string;
-  action: "upload" | "download";
+  action: "upload" | "download" | "create";
   file_name: string;
   created_at: string;
 };
 
-/** Remembers an upload or a download of a logged-in user (ACC-3). Guests have no history. */
+/** Remembers an upload, a download or a created file of a logged-in user (ACC-3). Guests have no history. */
 export async function addToHistory(action: HistoryEntry["action"], fileName: string, uploadId?: string) {
   const supabase = createClient();
   const { data } = await supabase.auth.getSession();

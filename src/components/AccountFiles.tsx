@@ -23,7 +23,7 @@ const formatDate = (date: string) =>
 
 function historyLabel({ action, file_name }: HistoryEntry) {
   const format = formatFromName(file_name);
-  const done = action === "upload" ? "Uploaded" : "Downloaded";
+  const done = { upload: "Uploaded", download: "Downloaded", create: "Created" }[action];
   return format ? `${done} · ${typeLabel(kindOf(format), format)}` : done;
 }
 
@@ -86,7 +86,7 @@ export default function AccountFiles({ userId }: { userId: string }) {
         ) : history === "failed" ? (
           FAILED
         ) : history.length === 0 ? (
-          <p className="muted">Your uploads and downloads will appear here.</p>
+          <p className="muted">Files you upload, download or create will appear here.</p>
         ) : (
           <ul aria-label="History" className={styles.list}>
             {history.map((entry) => (

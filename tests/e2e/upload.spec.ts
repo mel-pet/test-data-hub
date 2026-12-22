@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { test, expect, type Locator, type Page } from "@playwright/test";
 import { TEST_FILES } from "../../src/lib/files/catalog";
+import { logIn } from "./logIn";
 
 // Test cases: test-cases/upload.md, test-cases/account.md
 // Supabase is replaced by tests/mock-supabase.mjs, so nothing is saved in the real one.
@@ -14,14 +15,6 @@ const ownFiles = (page: Page) => page.getByRole("list", { name: "Your files" }).
 const history = (page: Page) => page.getByRole("list", { name: "History" }).getByRole("listitem");
 // Tests run at the same time and see each other's uploads, so every file gets its own name.
 const unique = (ending: string) => `test-${randomUUID().slice(0, 8)}${ending}`;
-
-async function logIn(page: Page) {
-  await page.goto("/login");
-  await page.getByLabel("Email").fill(`${randomUUID()}@example.com`);
-  await page.getByRole("textbox", { name: "Password" }).fill("Test-1");
-  await page.getByRole("button", { name: "Log in", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "Search" })).toBeVisible();
-}
 
 async function openUpload(page: Page) {
   await logIn(page);
@@ -282,7 +275,7 @@ test("TC-ACC-003: Clear history deletes all own history, and the files stay", as
   await openUpload(page);
   const account = page.getByRole("button", { name: "Account" });
   const clear = page.getByRole("button", { name: "Clear history" });
-  const empty = page.getByText("Your uploads and downloads will appear here.");
+  const empty = page.getByText("Files you upload, download or create will appear here.");
   await account.click();
   await expect(empty).toBeVisible();
   await expect(clear).toHaveCount(0);
@@ -319,7 +312,7 @@ test("TC-ACC-004: A failed Clear history shows an error and keeps the list", asy
   await expect(history(page)).toHaveCount(1);
   await page.unroute("**/rest/v1/history*");
   await clear();
-  await expect(page.getByText("Your uploads and downloads will appear here.")).toBeVisible();
+  await expect(page.getByText("Files you upload, download or create will appear here.")).toBeVisible();
 });
 
 for (const width of [320, 375]) {

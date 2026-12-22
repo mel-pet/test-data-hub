@@ -4,7 +4,7 @@ import { GUEST_COOKIE } from "@/lib/auth/guest";
 
 // Runs before every page. Decides who may see what (requirements AUTH-1..AUTH-7):
 // - not logged in and not a guest -> only /login
-// - guest -> Search, but not Upload or Account
+// - guest -> Search, but not Upload, Create or Account
 // - logged in -> everything; /login sends them to Search
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
@@ -48,7 +48,7 @@ export async function proxy(request: NextRequest) {
 
   if (!isLoggedIn && !isGuest) return redirectTo("/login");
 
-  if (isGuest && (path.startsWith("/upload") || path.startsWith("/account"))) {
+  if (isGuest && ["/upload", "/create", "/account"].some((page) => path.startsWith(page))) {
     return redirectTo("/login");
   }
 

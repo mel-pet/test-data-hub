@@ -11,4 +11,5 @@ Case ID format: `TC-<AREA>-<NNN>`, e.g. `TC-NAV-001`.
 | [navigation.md](navigation.md) | Top bar and navigation |
 | [search.md](search.md) | Search, filters and download |
 | [upload.md](upload.md) | Upload page |
+| [create.md](create.md) | Create your file page |
 | [account.md](account.md) | Your files and History |
