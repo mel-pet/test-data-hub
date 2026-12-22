@@ -32,6 +32,7 @@ Test Data Hub is a website with test data for testing. Anyone can find, download
 | LOGO-2 | The folder sits on light-blue clouds of the classic cloud shape. |
 | LOGO-3 | Two small clouds float around the folder. |
 | LOGO-4 | One more cloud is in front, at the bottom right, partly covering the folder. |
+| LOGO-5 | The browser tab icon is a simplified logo: the lavender folder with a light-blue cloud in front and the two arrows on the cloud. It stays readable at 16 px. |
 
 ## 4. Login screen
 
