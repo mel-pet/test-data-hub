@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Browser tab icon: a simplified logo (src/components/Logo.tsx) that stays readable at 16 px. -->
+  <!-- favicon.ico and apple-icon.png are made from this file. -->
+  <path d="M3 11a4 4 0 0 1 4-4h15l6 6h25a4 4 0 0 1 4 4v33H3z" fill="#8468c4"/>
+  <path d="M3 21a4 4 0 0 1 4-4h46a4 4 0 0 1 4 4v28a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4z" fill="#a78fdb"/>
+  <g transform="translate(33 47) scale(1.72)" fill="#c6e2fb">
+    <circle cx="-9" cy="0" r="7"/>
+    <circle cx="0" cy="-5" r="10"/>
+    <circle cx="10" cy="-1" r="7.5"/>
+    <rect x="-16" y="0" width="33" height="7" rx="3.5"/>
+  </g>
+  <g stroke="#4b2a86" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M24 54V41m-6 6 6-6 6 6"/>
+    <path d="M42 41v13m-6-6 6 6 6-6"/>
+  </g>
+</svg>
