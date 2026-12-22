@@ -1,0 +1,123 @@
+.zone,
+.zoneOver {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 320px;
+  margin-top: 24px;
+  padding: 32px 20px;
+  font: inherit;
+  color: var(--purple-700);
+  background: var(--lavender-100);
+  border: 2px dashed var(--lavender-400);
+  border-radius: 24px;
+  cursor: pointer;
+}
+
+.zone:hover,
+.zoneOver {
+  background: var(--lavender-200);
+  border-color: var(--purple-700);
+}
+
+/* Otherwise moving over the text inside counts as leaving the zone, and it flickers. */
+.zone > *,
+.zoneOver > * {
+  pointer-events: none;
+}
+
+.zone:focus-visible {
+  outline: 2px solid var(--purple-700);
+  outline-offset: 3px;
+}
+
+.title {
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--purple-900);
+}
+
+.rules {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 20px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.items {
+  position: relative;
+  margin-top: 24px;
+  list-style: none;
+  background: #fff;
+  border: 1px solid var(--lavender-200);
+  border-radius: 16px;
+}
+
+.items li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 14px 16px;
+  font-size: 14px;
+}
+
+.items li + li {
+  border-top: 1px solid var(--lavender-100);
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
+}
+
+.name {
+  font-size: 16px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.status {
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--purple-700);
+  font-variant-numeric: tabular-nums;
+}
+
+.done {
+  color: #22704a;
+}
+
+.items progress {
+  width: 100%;
+  height: 8px;
+  accent-color: var(--purple-700);
+}
+
+.note,
+.message {
+  width: 100%;
+  color: var(--muted);
+}
+
+.error,
+.message {
+  color: #a3263d;
+}
+
+.next {
+  position: relative;
+  margin-top: 16px;
+}
+
+.next a {
+  font-weight: 600;
+  color: var(--purple-700);
+  text-decoration: underline;
+}

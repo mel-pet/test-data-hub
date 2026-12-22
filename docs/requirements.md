@@ -71,28 +71,32 @@ MediaNeed is a website with test data for testing. Anyone can find, download and
 | SRCH-6 | Large files are not stored, to stay within the free limits. On Download the browser makes them from a small file, exactly to the size shown; they open normally. |
 | SRCH-7 | The site has its own test files in all 9 types, made for this project (no third-party content). They are in `public/test-files`. |
 | SRCH-8 | If nothing matches, the page says "No files found". **Clear all** resets the name and all filters; it is shown only when something is set. |
-| SRCH-9 | Each row starts with a preview, so people see what they download: the picture itself for images, a frame for videos, a music note for audio. |
+| SRCH-9 | Each row starts with a preview, so people see what they download: the picture itself for images, a frame for videos, a music note for audio. A file without a picture shows an icon of its kind. |
 | SRCH-10 | Clicking the preview opens it over the page: a video or audio file starts playing with player controls, an image is shown bigger. It closes with the X button, the Esc key or a click outside. |
+| SRCH-11 | Files uploaded by users are listed too, newest first, above the site's own files, with the same previews, filters and Download. Guests see them as well. |
 
 ## 7. Upload page
 
 | ID | Requirement |
 |----|-------------|
-| UPL-1 | A large lavender drag-and-drop zone; clicking it also opens the file picker. |
+| UPL-1 | A large lavender drag-and-drop zone; clicking it also opens the file picker. Several files can be added at once; they are uploaded one after another. |
 | UPL-2 | Only logged-in users can upload. |
-| UPL-3 | The site detects the file's format and size automatically. |
+| UPL-3 | The site detects the file's format and size automatically. The format is taken from the content, not from the name. If the ending of the name is wrong (a JPG called `photo.png`), it is corrected and the page says so. |
 | UPL-4 | The site accepts only the 9 supported formats and shows a clear error for any other file. |
-| UPL-5 | The site rejects files over the size limit and shows a clear error. |
+| UPL-5 | The limit is 50 MB per file (50 MB exactly is allowed). The site rejects bigger files and empty files and shows a clear error. |
+| UPL-6 | Each file shows its progress in percent, then "Uploaded" or an error with a **Try again** button. If the connection breaks for a moment, the upload continues from the last finished part. |
+| UPL-7 | The browser makes a small preview picture of an image or video during the upload. If it cannot open the file, the list shows an icon instead. |
+| UPL-8 | The page warns that everyone can find and download uploaded files. |
 
 ## 8. Account panel
 
 | ID | Requirement |
 |----|-------------|
-| ACC-1 | **My files**: a list of the files the user has uploaded. |
+| ACC-1 | **My files**: a list of the files the user has uploaded, newest first, with type, size and a **Delete** button. The site asks to confirm before deleting. |
 | ACC-2 | Only the user who uploaded a file can delete it. Other users never see a Delete button for it. |
-| ACC-3 | **History**: what the user has uploaded and downloaded, with dates. |
+| ACC-3 | **History**: what the user has uploaded and downloaded, with date and time, newest first (the last 50). It is kept in the database, only the user can see it, and it keeps files that were deleted later. Guests have no history. |
 | ACC-4 | The account opens as a narrow side panel on the right, over the current page, not as a separate page. It shows the user's email, My files (titled "Your files"), History and a **Log out** button that is always visible at the bottom. It closes with the X button, the Esc key or a click outside the panel. |
 
 ## 9. Open questions
 
-- Exact upload size limit (Supabase free tier allows up to 50 MB per file).
+- What to do when the free storage (1 GB for all files together) gets full.

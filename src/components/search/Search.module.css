@@ -156,6 +156,12 @@
   color: var(--muted);
 }
 
+.uploadsError {
+  margin-bottom: 10px;
+  font-size: 14px;
+  color: #a3263d;
+}
+
 .results {
   list-style: none;
   background: #fff;

@@ -1,0 +1,96 @@
+# Upload
+
+Requirements: UPL-1..UPL-8, SRCH-11 in [docs/requirements.md](../docs/requirements.md).
+Automated in: [tests/e2e/upload.spec.ts](../tests/e2e/upload.spec.ts), with a
+[stand-in for Supabase](../tests/mock-supabase.mjs). So also check TC-UPL-001 and TC-UPL-007 by hand on the live site.
+
+Precondition for every case: you are logged in and the Upload page is open.
+
+## TC-UPL-001: All 9 types are accepted and recognised
+
+- **Requirement:** UPL-3, UPL-4
+- **Priority:** High
+- **Automated:** Yes
+
+| # | Step | Expected result |
+|---|------|-----------------|
+| 1 | Click the zone and choose a JPG, PNG, GIF, MP4, WebM, MOV, MP3, WAV and OGG file | Each file shows its name, kind and type (e.g. "Image · PNG"), size, then "✓ Uploaded" |
+
+## TC-UPL-002: Files dropped on the zone are uploaded
+
+- **Requirement:** UPL-1
+- **Priority:** High
+- **Automated:** Yes
+
+| # | Step | Expected result |
+|---|------|-----------------|
+| 1 | Drag two files over the zone | The zone gets darker |
+| 2 | Drop them | Both are uploaded |
+
+## TC-UPL-003: Other types are rejected, even with a changed name
+
+- **Requirement:** UPL-4, UPL-5
+- **Priority:** High
+- **Automated:** Yes
+
+| # | Step | Expected result |
+|---|------|-----------------|
+| 1 | Rename a PDF to `document.jpg` and choose it | "Not uploaded" and "This type is not supported" are shown |
+| 2 | Choose an empty file `empty.png` | "This file is empty" is shown |
+
+## TC-UPL-004: Size limit is 50 MB
+
+- **Requirement:** UPL-5
+- **Priority:** High
+- **Automated:** Yes
+
+| # | Step | Expected result |
+|---|------|-----------------|
+| 1 | Choose a file 1 byte bigger than 50 MB | "This file is too big. The limit is 50 MB." is shown |
+| 2 | Download `test-pattern-50mb.mp4` from Search and choose it (exactly 50 MB) | It is uploaded |
+
+## TC-UPL-005: A wrong ending in the name is corrected
+
+- **Requirement:** UPL-3
+- **Priority:** Medium
+- **Automated:** Yes
+
+| # | Step | Expected result |
+|---|------|-----------------|
+| 1 | Rename `photo.jpg` to `photo.png` and choose it | The name becomes `photo.jpg`; "Renamed from photo.png" is shown |
+
+## TC-UPL-006: Upload after a broken connection
+
+- **Requirement:** UPL-6
+- **Priority:** High
+- **Automated:** Partly (steps 3 and 4)
+
+| # | Step | Expected result |
+|---|------|-----------------|
+| 1 | Start uploading a big file | The percent grows |
+| 2 | Turn the internet off for a few seconds and on again | The upload continues, not from 0% |
+| 3 | Turn the internet off for a minute | "The file was not uploaded" and Try again are shown |
+| 4 | Turn the internet on, click Try again | The file is uploaded |
+
+## TC-UPL-007: A guest finds, sees and downloads an uploaded file
+
+- **Requirement:** SRCH-11, UPL-7, GEN-2
+- **Priority:** High
+- **Automated:** Yes
+
+| # | Step | Expected result |
+|---|------|-----------------|
+| 1 | Upload a picture, log out, click Continue as guest | Search is open |
+| 2 | Type the name of the file | The file is shown with its picture, type and size |
+| 3 | Click Download and open the file | It is the same picture |
+
+## TC-UPL-008: Upload page and account panel fit on a phone screen
+
+- **Requirement:** UPL-1, ACC-4
+- **Priority:** Medium
+- **Automated:** Yes (320 and 375 px wide)
+
+| # | Step | Expected result |
+|---|------|-----------------|
+| 1 | Open the page on a phone and upload a file | Everything is visible; the page does not scroll sideways |
+| 2 | Open the account panel | The Delete button is fully visible |

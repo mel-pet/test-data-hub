@@ -11,17 +11,25 @@ Supabase gives the site three things for free: **login** (Auth), a **database** 
 1. Open the Supabase project → **SQL Editor** → **New query**.
 2. Paste the whole [supabase/migrations/001_init.sql](../supabase/migrations/001_init.sql).
 3. Click **Run**. You should see `Success. No rows returned`.
-4. Check: **Table Editor** shows `files` and `downloads`; **Storage** shows the `files` bucket.
+4. Check: **Table Editor** shows `files` and `downloads` (002 renames it to `history`); **Storage** shows the `files` bucket.
+
+Then do the same with
+[002_upload_and_history.sql](../supabase/migrations/002_upload_and_history.sql). It is needed for the Upload
+page, uploaded files in Search, "Your files" and History. Each script is run only once.
 
 ## What the database holds
 
 | Table | What is inside | Who can see it |
 |-------|----------------|----------------|
-| `files` | Uploaded files: name, kind (image/video/audio), format, size, owner | Any logged-in user; only the owner can delete |
-| `downloads` | Who downloaded which file and when (for History) | Only the user themselves |
+| `files` | Uploaded files: name, kind (image/video/audio), format, size, owner | Everyone, also guests; only the owner can delete |
+| `history` | Who uploaded or downloaded which file and when | Only the user themselves |
 
-Files are stored in the private `files` bucket as `<user id>/<file name>`. The bucket accepts only
+Files are stored in the `files` bucket as `<user id>/<file id>.<type>`, with a small preview picture next to
+images and videos. The bucket is public: anyone can download, only logged-in users can upload. It accepts only
 the 9 supported formats and files up to 50 MB.
+
+Free plan limits: 1 GB for all files together (about 20 files of 50 MB) and 5 GB of downloads a month. A free
+project is paused after a week without use; it is started again in the Supabase dashboard.
 
 ## Run the site locally with Supabase
 

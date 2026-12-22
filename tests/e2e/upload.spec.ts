@@ -1,0 +1,211 @@
+import { randomUUID } from "node:crypto";
+import { readFile } from "node:fs/promises";
+import { test, expect, type Page } from "@playwright/test";
+import { TEST_FILES } from "../../src/lib/files/catalog";
+
+// Test cases: test-cases/upload.md, test-cases/account.md
+// Supabase is replaced by tests/mock-supabase.mjs, so nothing is saved in the real one.
+
+const MB = 1024 * 1024;
+const stored = (name: string) => readFile(`public/test-files/${name}`);
+const uploads = (page: Page) => page.getByRole("list", { name: "Uploads" }).getByRole("listitem");
+const results = (page: Page) => page.getByRole("list", { name: "Files", exact: true }).getByRole("listitem");
+const ownFiles = (page: Page) => page.getByRole("list", { name: "Your files" }).getByRole("listitem");
+const history = (page: Page) => page.getByRole("list", { name: "History" }).getByRole("listitem");
+// Tests run at the same time and see each other's uploads, so every file gets its own name.
+const unique = (ending: string) => `test-${randomUUID().slice(0, 8)}${ending}`;
+
+async function logIn(page: Page) {
+  await page.goto("/login");
+  await page.getByLabel("Email").fill(`${randomUUID()}@example.com`);
+  await page.getByRole("textbox", { name: "Password" }).fill("Test-1");
+  await page.getByRole("button", { name: "Log in", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Search" })).toBeVisible();
+}
+
+async function openUpload(page: Page) {
+  await logIn(page);
+  await page.getByRole("link", { name: "Upload", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Upload" })).toBeVisible();
+}
+
+const choose = (page: Page, name: string, buffer: Buffer) =>
+  page.getByTestId("file-picker").setInputFiles({ name, mimeType: "", buffer });
+
+async function uploadPicture(page: Page) {
+  const name = unique(".png");
+  await choose(page, name, await stored("shapes-transparent-800x600.png"));
+  await expect(uploads(page).filter({ hasText: name })).toContainText("✓ Uploaded");
+  return name;
+}
+
+async function enterAsGuest(page: Page, baseURL: string) {
+  await page.context().clearCookies();
+  await page.context().addCookies([{ name: "tdh_guest", value: "1", url: baseURL }]);
+  await page.goto("/");
+}
+
+test("TC-UPL-001: All 9 types are accepted and recognised", async ({ page }) => {
+  await openUpload(page);
+  for (const file of TEST_FILES.filter((file) => !file.generated)) {
+    const name = unique(`.${file.format}`);
+    await choose(page, name, await stored(file.name));
+    const row = uploads(page).filter({ hasText: name });
+    await expect(row).toContainText(`· ${file.format.toUpperCase()} ·`);
+    await expect(row).toContainText("✓ Uploaded", { timeout: 20_000 });
+  }
+});
+
+test("TC-UPL-002: Files dropped on the zone are uploaded", async ({ page }) => {
+  await openUpload(page);
+  const names = [unique(".gif"), unique(".gif")];
+  const content = [...(await stored("bouncing-ball.gif"))];
+  const data = await page.evaluateHandle(
+    ({ names, content }) => {
+      const transfer = new DataTransfer();
+      for (const name of names) transfer.items.add(new File([new Uint8Array(content)], name));
+      return transfer;
+    },
+    { names, content },
+  );
+  await page.getByRole("button", { name: "Drop files here" }).dispatchEvent("drop", { dataTransfer: data });
+  for (const name of names) await expect(uploads(page).filter({ hasText: name })).toContainText("✓ Uploaded");
+});
+
+test("TC-UPL-003: Other types are rejected, even with a changed name", async ({ page }) => {
+  await openUpload(page);
+  await choose(page, "document.jpg", Buffer.from("%PDF-1.7 not a picture"));
+  await expect(uploads(page)).toContainText("Not uploaded");
+  await expect(uploads(page).getByRole("alert")).toContainText("This type is not supported");
+  await choose(page, "empty.png", Buffer.alloc(0));
+  await expect(uploads(page).first().getByRole("alert")).toContainText("This file is empty");
+});
+
+test("TC-UPL-004: Size limit is 50 MB, exactly 50 MB is allowed", async ({ page }) => {
+  test.setTimeout(90_000);
+  await openUpload(page);
+  // Playwright passes at most 50 MB this way, so the big files are made in the browser.
+  const add = (name: string, size: number) =>
+    page.evaluate(
+      ({ name, size }) => {
+        const content = new Uint8Array(size);
+        content.set([0xff, 0xd8, 0xff, 0xe0]);
+        const transfer = new DataTransfer();
+        transfer.items.add(new File([content], name));
+        const input = document.querySelector<HTMLInputElement>("[data-testid=file-picker]")!;
+        input.files = transfer.files;
+        input.dispatchEvent(new Event("change", { bubbles: true }));
+      },
+      { name, size },
+    );
+  await add("over.jpg", 50 * MB + 1);
+  await expect(uploads(page).getByRole("alert")).toContainText("The limit is 50 MB");
+  const name = unique(".jpg");
+  await add(name, 50 * MB);
+  await expect(uploads(page).filter({ hasText: name })).toContainText("✓ Uploaded", { timeout: 60_000 });
+});
+
+test("TC-UPL-005: A wrong ending in the name is corrected", async ({ page }) => {
+  await openUpload(page);
+  const name = unique("");
+  await choose(page, `${name}.png`, await stored("landscape-1920x1080.jpg"));
+  await expect(uploads(page).getByText(`${name}.jpg`, { exact: true })).toBeVisible();
+  await expect(uploads(page)).toContainText(`Renamed from ${name}.png`);
+});
+
+test("TC-UPL-006: After a failure, Try again finishes the upload", async ({ page }) => {
+  await openUpload(page);
+  await page.route("**/rest/v1/files*", (route) => route.abort());
+  const name = unique(".wav");
+  await choose(page, name, await stored("melody.wav"));
+  // supabase-js may repeat a failed request by itself first.
+  await expect(uploads(page).getByRole("alert")).toContainText("The file was not uploaded", { timeout: 20_000 });
+  await page.unroute("**/rest/v1/files*");
+  await page.getByRole("button", { name: "Try again" }).click();
+  await expect(uploads(page)).toContainText("✓ Uploaded");
+  await expect(uploads(page).getByRole("alert")).toHaveCount(0);
+});
+
+test("TC-UPL-007: A guest finds, sees and downloads an uploaded file", async ({ page, baseURL }) => {
+  await openUpload(page);
+  const name = await uploadPicture(page);
+
+  await enterAsGuest(page, baseURL!);
+  await page.getByRole("searchbox", { name: "File name" }).fill(name);
+  await expect(results(page)).toHaveCount(1);
+  await expect(results(page)).toContainText("Image · PNG");
+  await expect(results(page).locator("img")).not.toHaveJSProperty("naturalWidth", 0);
+
+  const [download] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("button", { name: `Download ${name}` }).click(),
+  ]);
+  expect(download.suggestedFilename()).toBe(name);
+  const original = await stored("shapes-transparent-800x600.png");
+  expect((await readFile(await download.path())).equals(original)).toBe(true);
+});
+
+test("TC-ACC-001: Your files lists only own files, and they can be deleted", async ({ page, browser, baseURL }) => {
+  await openUpload(page);
+  const name = await uploadPicture(page);
+
+  const other = await (await browser.newContext({ baseURL })).newPage();
+  await logIn(other);
+  await other.getByRole("button", { name: "Account" }).click();
+  await expect(other.getByText("Files you upload will appear here.")).toBeVisible();
+  await other.close();
+
+  await page.getByRole("navigation").getByRole("link", { name: "Search" }).click();
+  const found = results(page).filter({ hasText: name });
+  await expect(found).toHaveCount(1);
+
+  await page.getByRole("button", { name: "Account" }).click();
+  await expect(ownFiles(page)).toHaveCount(1);
+  await page.getByRole("button", { name: `Delete ${name}` }).click();
+  await page.getByRole("button", { name: "Cancel" }).click();
+  await expect(ownFiles(page)).toHaveCount(1);
+  await page.getByRole("button", { name: `Delete ${name}` }).click();
+  await page.getByRole("button", { name: "Yes, delete" }).click();
+  await expect(page.getByText("Files you upload will appear here.")).toBeVisible();
+  await expect(history(page).filter({ hasText: name })).toHaveCount(1);
+  await page.keyboard.press("Escape");
+  await expect(found).toHaveCount(0);
+});
+
+test("TC-ACC-002: History shows uploads and downloads, newest first", async ({ page }) => {
+  await openUpload(page);
+  const name = await uploadPicture(page);
+  await page.getByRole("navigation").getByRole("link", { name: "Search" }).click();
+  await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("button", { name: "Download melody.ogg" }).click(),
+  ]);
+
+  await page.getByRole("button", { name: "Account" }).click();
+  await expect(history(page)).toHaveCount(2);
+  await expect(history(page).nth(0)).toContainText("melody.ogg");
+  await expect(history(page).nth(0)).toContainText("Downloaded · Audio · OGG");
+  await expect(history(page).nth(1)).toContainText(name);
+  await expect(history(page).nth(1)).toContainText("Uploaded · Image · PNG");
+  await expect(history(page).nth(1)).toContainText(/\d{1,2} \w+ \d{4}, \d{2}:\d{2}/);
+});
+
+for (const width of [320, 375]) {
+  test(`TC-UPL-008: Upload page and account panel fit on a phone screen (${width} px)`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 740 });
+    await openUpload(page);
+    await uploadPicture(page);
+    const pageWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+    expect(pageWidth).toBeLessThanOrEqual(width);
+
+    await page.getByRole("button", { name: "Account" }).click();
+    const button = page.getByRole("button", { name: /^Delete test-/ });
+    // Wait until the panel has finished sliding in.
+    await expect
+      .poll(async () => {
+        const box = await button.boundingBox();
+        return box ? box.x + box.width : Infinity;
+      })
+      .toBeLessThanOrEqual(width);
+  });
+}

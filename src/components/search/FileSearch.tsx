@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { FILE_KINDS, KIND_LABELS, type FileFormat, type FileKind } from "@/lib/fileTypes";
-import { TEST_FILES } from "@/lib/files/catalog";
+import { TEST_FILES, type TestFile } from "@/lib/files/catalog";
 import { NO_FILTERS, SIZE_STEPS, searchFiles, sizeStepLabel, type Filters, type SizeStep } from "@/lib/files/search";
+import { FILES_CHANGED, listUploads } from "@/lib/files/uploads";
 import FileRow from "./FileRow";
 import FilterDropdown from "./FilterDropdown";
 import styles from "./Search.module.css";
@@ -14,7 +15,30 @@ export default function FileSearch() {
   const [filters, setFilters] = useState<Filters>(NO_FILTERS);
   const update = (change: Partial<Filters>) => setFilters((current) => ({ ...current, ...change }));
 
-  const results = searchFiles(TEST_FILES, filters);
+  const [uploads, setUploads] = useState<TestFile[]>([]);
+  const [uploadsFailed, setUploadsFailed] = useState(false);
+
+  // Files uploaded by users are loaded when the page opens, and again when one is deleted.
+  useEffect(() => {
+    let isCurrent = true;
+    const load = () =>
+      listUploads().then(
+        (files) => {
+          if (!isCurrent) return;
+          setUploads(files);
+          setUploadsFailed(false);
+        },
+        () => isCurrent && setUploadsFailed(true),
+      );
+    load();
+    window.addEventListener(FILES_CHANGED, load);
+    return () => {
+      isCurrent = false;
+      window.removeEventListener(FILES_CHANGED, load);
+    };
+  }, []);
+
+  const results = searchFiles([...uploads, ...TEST_FILES], filters);
   const isFiltered =
     !!filters.name || filters.kinds.length > 0 || filters.formats.length > 0 || filters.sizes.length > 0;
 
@@ -79,10 +103,16 @@ export default function FileSearch() {
           : `${results.length} ${results.length === 1 ? "file" : "files"}`}
       </p>
 
+      {uploadsFailed && (
+        <p role="alert" className={styles.uploadsError}>
+          Files uploaded by users could not be loaded. Check your connection and refresh the page.
+        </p>
+      )}
+
       {results.length > 0 && (
         <ul aria-label="Files" className={styles.results}>
           {results.map((file) => (
-            <FileRow key={file.name} file={file} />
+            <FileRow key={file.uploadId ?? file.name} file={file} />
           ))}
         </ul>
       )}

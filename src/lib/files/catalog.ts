@@ -1,13 +1,15 @@
 import type { FileFormat, FileKind } from "@/lib/fileTypes";
 
 export type TestFile = {
+  /** Only for files uploaded by users: the id in the "files" table. */
+  uploadId?: string;
   name: string;
   kind: FileKind;
   format: FileFormat;
   sizeBytes: number;
   /** Address of the stored file. */
   url: string;
-  /** Picture shown in the results: the image itself or a frame of the video. Audio has none. */
+  /** Picture shown in the results: the image itself or a frame of the video. Without it an icon is shown. */
   preview?: string;
   /** The stored file is smaller, and the browser enlarges it to sizeBytes on download (SRCH-6). */
   generated?: boolean;
@@ -22,7 +24,7 @@ const MOV = at("test-pattern-480p.mov");
 const WAV = at("melody.wav");
 
 // The site's own test files (SRCH-7). The files themselves are in public/test-files.
-// Files uploaded by users will be added to the search results together with the Upload page.
+// Files uploaded by users come from Supabase, see uploads.ts.
 export const TEST_FILES: TestFile[] = [
   { name: "landscape-1920x1080.jpg", kind: "image", format: "jpg", sizeBytes: 68720, url: JPG, preview: JPG },
   { name: "landscape-1mb.jpg", kind: "image", format: "jpg", sizeBytes: 1 * MB, url: JPG, preview: JPG, generated: true },

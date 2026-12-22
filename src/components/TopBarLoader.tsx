@@ -9,5 +9,5 @@ export default async function TopBarLoader() {
   const { data } = await supabase.auth.getClaims();
   const isGuest = !data?.claims && (await cookies()).get(GUEST_COOKIE)?.value === "1";
 
-  return <TopBar isGuest={isGuest} email={data?.claims?.email} />;
+  return <TopBar isGuest={isGuest} email={data?.claims?.email} userId={data?.claims?.sub} />;
 }

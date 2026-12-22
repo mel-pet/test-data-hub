@@ -23,6 +23,8 @@ async function expectFiles(page: Page, names: string[]) {
 
 test.beforeEach(async ({ context, page, baseURL }) => {
   await context.addCookies([{ name: "tdh_guest", value: "1", url: baseURL! }]);
+  // Only the site's own files here; files uploaded by users are checked in upload.spec.ts.
+  await page.route("**/rest/v1/files*", (route) => route.fulfill({ json: [] }));
   await page.goto("/");
 });
 

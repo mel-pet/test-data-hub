@@ -12,4 +12,19 @@ export type FileFormat = (typeof FILE_KINDS)[FileKind][number];
 
 export const KIND_LABELS: Record<FileKind, string> = { image: "Image", video: "Video", audio: "Audio" };
 
+export const MIME_TYPES: Record<FileFormat, string> = {
+  jpg: "image/jpeg",
+  png: "image/png",
+  gif: "image/gif",
+  mp4: "video/mp4",
+  webm: "video/webm",
+  mov: "video/quicktime",
+  mp3: "audio/mpeg",
+  wav: "audio/wav",
+  ogg: "audio/ogg",
+};
+
+export const typeLabel = (kind: FileKind, format: FileFormat) =>
+  `${KIND_LABELS[kind]} · ${format.toUpperCase()}`;
+
 export const MAX_UPLOAD_BYTES = 50 * 1024 * 1024; // 50 MB, Supabase free tier limit per file
