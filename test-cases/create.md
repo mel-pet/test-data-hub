@@ -1,6 +1,6 @@
 # Create your file
 
-Requirements: CRT-1..CRT-7 in [docs/requirements.md](../docs/requirements.md).
+Requirements: CRT-1..CRT-9 in [docs/requirements.md](../docs/requirements.md).
 Automated in: [tests/e2e/create.spec.ts](../tests/e2e/create.spec.ts), with a
 [stand-in for Supabase](../tests/mock-supabase.mjs). So also check TC-CRT-007 by hand on the live site.
 
@@ -106,3 +106,30 @@ Precondition for every case, except TC-CRT-008: you are logged in and the Create
 | # | Step | Expected result |
 |---|------|-----------------|
 | 1 | Open the page on a phone and create a file | Everything is visible, the top bar is on one line, the page does not scroll sideways |
+
+## TC-CRT-010: A created file can be deleted
+
+- **Requirement:** CRT-8
+- **Priority:** High
+- **Automated:** Yes
+
+| # | Step | Expected result |
+|---|------|-----------------|
+| 1 | Create two files, click Delete next to one of them | It disappears at once; "... is deleted." is shown; the other file stays and can be downloaded |
+| 2 | Delete the other one | The list is gone |
+| 3 | Open the account panel | Both files are still in History |
+
+## TC-CRT-011: Arrows make a number bigger or smaller
+
+- **Requirement:** CRT-9
+- **Priority:** Medium
+- **Automated:** Yes
+
+| # | Step | Expected result |
+|---|------|-----------------|
+| 1 | Click the up arrow in Size, then the down arrow twice | 5 becomes 6, then 5 and 4 |
+| 2 | Do the same in Width and Height | They change by 1 |
+| 3 | Hold the up arrow in Width for two seconds, let go | The number keeps growing, then faster; it stops when you let go |
+| 4 | Click into Height, press the up and down keys | The number changes by 1 |
+| 5 | Enter size 50 and press up; enter 1 and press down | The number stays |
+| 6 | Enter width 4096 and press up; enter 1 and press down | The number stays |

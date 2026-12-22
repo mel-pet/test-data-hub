@@ -85,8 +85,8 @@
 }
 
 .input {
-  width: 110px;
-  height: 46px; /* otherwise the list of units is a little taller than the fields */
+  width: 118px;
+  height: 50px; /* otherwise the list of units is a little taller than the fields */
   padding: 0 14px;
   font: inherit;
   color: var(--text);
@@ -97,6 +97,49 @@
 
 select.input {
   width: 84px;
+}
+
+.number {
+  position: relative;
+}
+
+.number .input {
+  padding-right: 40px;
+}
+
+.arrows {
+  position: absolute;
+  inset: 1px 1px 1px auto;
+  display: flex;
+  flex-direction: column;
+  width: 34px;
+  overflow: hidden;
+  border-left: 1px solid var(--lavender-200);
+  border-radius: 0 11px 11px 0;
+}
+
+.arrows button {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  color: var(--purple-700);
+  background: var(--lavender-50);
+  border: 0;
+  cursor: pointer;
+  /* So that holding or tapping quickly on a phone does not select text or zoom the page. */
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.arrows button + button {
+  border-top: 1px solid var(--lavender-200);
+}
+
+.arrows button:hover {
+  background: var(--lavender-200);
 }
 
 .input[aria-invalid="true"] {
@@ -145,10 +188,19 @@ select.input {
   }
 }
 
-/* The narrowest phones: three choices in one line. */
+/* The narrowest phones: three choices in one line, smaller fields. */
 @media (max-width: 374px) {
   .choice span {
     min-width: 0;
     padding: 10px 14px;
+  }
+
+  /* Width and Height next to each other */
+  .fields {
+    gap: 16px 10px;
+  }
+
+  .number .input {
+    width: 112px;
   }
 }

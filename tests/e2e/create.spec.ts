@@ -185,3 +185,72 @@ for (const width of [320, 375]) {
     expect(account.x + account.width).toBeLessThanOrEqual(width);
   });
 }
+
+test("TC-CRT-010: A created file can be deleted", async ({ page }) => {
+  await openCreate(page);
+  await create(page, { size: "1" });
+  await expect(created(page)).toHaveCount(1);
+  await create(page, { type: "GIF" });
+  await expect(created(page)).toHaveCount(2);
+
+  await page.getByRole("button", { name: "Delete image-1920x1080-1mb.jpg" }).click();
+  await expect(created(page)).toHaveCount(1);
+  await expect(page.getByText("image-1920x1080-1mb.jpg is deleted.")).toBeFocused();
+  expect((await download(page, "image-1920x1080-1mb.gif")).length).toBe(MB);
+
+  await page.getByRole("button", { name: "Delete image-1920x1080-1mb.gif" }).click();
+  await expect(created(page)).toHaveCount(0);
+
+  await page.getByRole("button", { name: "Account" }).click();
+  await expect(page.getByRole("list", { name: "History" }).getByRole("listitem")).toHaveCount(2);
+});
+
+test("TC-CRT-011: Arrows make a number bigger or smaller", async ({ page }) => {
+  await openCreate(page);
+  const field = (name: string) => page.getByRole("textbox", { name });
+  const arrow = (name: string) => page.getByRole("button", { name, exact: true });
+
+  for (const [name, start] of [["Size", 5], ["Width", 1920], ["Height", 1080]] as const) {
+    await arrow(`Increase ${name.toLowerCase()}`).click();
+    await expect(field(name)).toHaveValue(String(start + 1));
+    await arrow(`Decrease ${name.toLowerCase()}`).click();
+    await arrow(`Decrease ${name.toLowerCase()}`).click();
+    await expect(field(name)).toHaveValue(String(start - 1));
+    await field(name).press("ArrowUp");
+    await expect(field(name)).toHaveValue(String(start));
+    await field(name).press("ArrowDown");
+    await expect(field(name)).toHaveValue(String(start - 1));
+  }
+
+  // Holding
+  await arrow("Increase width").hover();
+  await page.mouse.down();
+  await expect.poll(async () => Number(await field("Width").inputValue())).toBeGreaterThan(1960);
+  await page.mouse.up();
+  const width = await field("Width").inputValue();
+  await page.waitForTimeout(500);
+  await expect(field("Width")).toHaveValue(width);
+
+  // Limits
+  const limits = [["Size", "1", "50"], ["Width", "1", "4096"], ["Height", "1", "4096"]];
+  for (const [name, min, max] of limits) {
+    await field(name).fill(max);
+    await arrow(`Increase ${name.toLowerCase()}`).click();
+    await expect(field(name)).toHaveValue(max);
+    await field(name).fill(min);
+    await arrow(`Decrease ${name.toLowerCase()}`).click();
+    await expect(field(name)).toHaveValue(min);
+  }
+
+  await field("Size").fill("1,5");
+  await arrow("Increase size").click();
+  await expect(field("Size")).toHaveValue("2.5");
+
+  // The smallest MP4 is 927 KB.
+  await page.getByRole("radio", { name: "Video" }).check();
+  await page.getByLabel("Size unit").selectOption("KB");
+  await field("Size").fill("928");
+  await arrow("Decrease size").click();
+  await arrow("Decrease size").click();
+  await expect(field("Size")).toHaveValue("927");
+});
