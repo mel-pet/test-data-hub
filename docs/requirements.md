@@ -46,7 +46,7 @@ MediaNeed is a website with test data for testing. Anyone can find, download and
 | AUTH-6 | A guest sees only the Search tab; the Upload and Create tabs are hidden. Instead of the account icon, the top bar shows **Log in** and **Sign up** buttons. |
 | AUTH-7 | A guest who opens the Upload, Create or Account page by its address is sent to the login screen. |
 | AUTH-8 | A logged-in user can log out in the Account panel. |
-| AUTH-9 | The Password field has an eye button that shows or hides the typed password. |
+| AUTH-9 | The Password field has an eye button that shows or hides the typed password. After leaving the login screen (Log in, Continue as guest) and coming back, for example by Log out, the password is hidden again and the typed one is cleared. The browser may fill in a password it has saved. |
 | AUTH-10 | Guest mode is remembered for 7 days: a guest who comes back within 7 days goes straight to Search. After that, or after clearing cookies, the login screen shows again. |
 | AUTH-11 | After **Continue as guest** the Search page opens with a popup, "Guest access is limited": a guest can search and download; to upload files, create new ones and get more features, create a free account. **Create account** opens the Sign up form; **Continue as guest** or Esc closes the popup. It is shown once per entry, not on every page load. |
 
