@@ -1,6 +1,6 @@
 # Upload
 
-Requirements: UPL-1..UPL-8, SRCH-11 in [docs/requirements.md](../docs/requirements.md).
+Requirements: UPL-1..UPL-9, SRCH-11 in [docs/requirements.md](../docs/requirements.md).
 Automated in: [tests/e2e/upload.spec.ts](../tests/e2e/upload.spec.ts), with a
 [stand-in for Supabase](../tests/mock-supabase.mjs). So also check TC-UPL-001 and TC-UPL-007 by hand on the live site.
 
@@ -94,3 +94,18 @@ Precondition for every case: you are logged in and the Upload page is open.
 |---|------|-----------------|
 | 1 | Open the page on a phone and upload a file | Everything is visible; the page does not scroll sideways |
 | 2 | Open the account panel | The Delete button is fully visible |
+
+## TC-UPL-009: An uploaded file can be viewed on the Upload page
+
+- **Requirement:** UPL-9
+- **Priority:** High
+- **Automated:** Yes
+
+| # | Step | Expected result |
+|---|------|-----------------|
+| 1 | Choose an image, a video and an audio file | The image row shows the picture, the video row a frame, the audio row a music note |
+| 2 | Click the picture | The image opens bigger over the page |
+| 3 | Close it, click the video | The video plays |
+| 4 | Close it, click the audio file | The sound plays |
+| 5 | Close it, choose an animated GIF | It moves in its row; after a click it moves in the big view |
+| 6 | Find the GIF in Search (up to 1 MB) | It moves in the list too |

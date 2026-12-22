@@ -88,6 +88,7 @@ MediaNeed is a website with test data for testing. Anyone can find, download and
 | UPL-6 | Each file shows its progress in percent, then "Uploaded" or an error with a **Try again** button. If the connection breaks for a moment, the upload continues from the last finished part. |
 | UPL-7 | The browser makes a small preview picture of an image or video during the upload. If it cannot open the file, the list shows an icon instead. |
 | UPL-8 | The page warns that everyone can find and download uploaded files. |
+| UPL-9 | Each accepted file has a preview right away, the same as in Search: a picture, a video frame or a music note. Clicking it shows the image bigger or plays the video or audio. It uses the file on the device, so it does not spend internet traffic. A GIF moves in the preview; in Search this is so for GIFs up to 1 MB, for bigger ones only after a click. |
 
 ## 8. Account panel
 

@@ -2,11 +2,13 @@
 
 import Link from "next/link";
 import { useRef, useState, type DragEvent } from "react";
-import { FILE_KINDS, MAX_UPLOAD_BYTES, MIME_TYPES, typeLabel } from "@/lib/fileTypes";
+import { FILE_KINDS, MAX_UPLOAD_BYTES, MIME_TYPES, typeLabel, type FileKind } from "@/lib/fileTypes";
 import { correctName, detectFormat, kindOf } from "@/lib/files/detect";
-import { MB } from "@/lib/files/catalog";
+import { MB, type TestFile } from "@/lib/files/catalog";
+import { makePreview } from "@/lib/files/preview";
 import { formatSize } from "@/lib/files/search";
 import { LoggedOutError, uploadFile, type UploadJob } from "@/lib/files/uploads";
+import FilePreview from "@/components/search/FilePreview";
 import styles from "./UploadZone.module.css";
 
 type Item = {
@@ -19,6 +21,8 @@ type Item = {
   message?: string;
   /** Missing if the file was not accepted. */
   job?: UploadJob;
+  /** The file on this device, so looking at it does not use the internet (UPL-9). */
+  local?: TestFile;
 };
 
 const MAX_MB = MAX_UPLOAD_BYTES / MB;
@@ -31,7 +35,7 @@ const WRONG_TYPE =
   "This type is not supported. Choose an image (JPG, PNG, GIF), a video (MP4, WebM, MOV) or an audio file (MP3, WAV, OGG).";
 
 // Checks a chosen file: what it really is and how big (UPL-3..UPL-5).
-async function checkFile(file: File): Promise<Item> {
+async function checkFile(file: File, drawPreview: (file: File, kind: FileKind) => Promise<Blob | null>): Promise<Item> {
   const id = crypto.randomUUID();
   const size = formatSize(file.size);
   const reject = (message: string): Item => ({
@@ -55,14 +59,16 @@ async function checkFile(file: File): Promise<Item> {
   if (file.size > MAX_UPLOAD_BYTES) return reject(`This file is too big. The limit is ${MAX_MB} MB.`);
 
   const name = correctName(file.name, format);
+  const kind = kindOf(format);
   return {
     id,
     name,
-    details: `${typeLabel(kindOf(format), format)} · ${size}`,
+    details: `${typeLabel(kind, format)} · ${size}`,
     status: "waiting",
     percent: 0,
     message: name === file.name ? undefined : `Renamed from ${file.name}, because it is a ${format.toUpperCase()} file.`,
-    job: { id, file, name, format },
+    job: { id, file, name, format, preview: drawPreview(file, kind) },
+    local: { name, kind, format, sizeBytes: file.size, url: URL.createObjectURL(file) },
   };
 }
 
@@ -72,6 +78,14 @@ export default function UploadZone() {
   const picker = useRef<HTMLInputElement>(null);
   // Files are sent one after another, so that a slow connection is not split between them.
   const queue = useRef(Promise.resolve());
+  // Pictures are also drawn one after another: opening many big videos at once is too much for a phone.
+  const drawing = useRef<Promise<unknown>>(Promise.resolve());
+
+  function drawPreview(file: File, kind: FileKind) {
+    const preview = drawing.current.then(() => makePreview(file, kind));
+    drawing.current = preview;
+    return preview;
+  }
 
   const change = (id: string, update: Partial<Item>) =>
     setItems((current) => current.map((item) => (item.id === id ? { ...item, ...update } : item)));
@@ -95,9 +109,18 @@ export default function UploadZone() {
   }
 
   async function addFiles(files: File[]) {
-    const checked = await Promise.all(files.map(checkFile));
+    const checked = await Promise.all(files.map((file) => checkFile(file, drawPreview)));
     setItems((current) => [...checked, ...current]);
-    checked.forEach((item) => item.job && enqueue(item.job));
+    for (const { id, job, local } of checked) {
+      if (!job) continue;
+      enqueue(job);
+      void job.preview.then((picture) => {
+        if (!picture) return;
+        // A GIF is shown itself, because the small picture does not move.
+        const preview = job.format === "gif" ? local!.url : URL.createObjectURL(picture);
+        change(id, { local: { ...local!, preview } });
+      });
+    }
   }
 
   function drop(event: DragEvent) {
@@ -160,6 +183,7 @@ export default function UploadZone() {
         <ul aria-label="Uploads" className={styles.items}>
           {items.map((item) => (
             <li key={item.id}>
+              {item.local && <FilePreview file={item.local} />}
               <div className={styles.text}>
                 <p className={styles.name}>{item.name}</p>
                 <p className="muted">{item.details}</p>
