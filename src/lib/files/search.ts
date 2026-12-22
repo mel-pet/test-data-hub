@@ -1,4 +1,4 @@
-import type { FileFormat, FileKind } from "@/lib/fileTypes";
+import { KIND_LABELS, kindOf, type FileFormat, type FileKind } from "@/lib/fileTypes";
 import { MB, type TestFile } from "./catalog";
 
 // Size steps in MB (SRCH-4). A step means "bigger than the previous step, up to this one",
@@ -37,6 +37,18 @@ export function searchFiles(files: TestFile[], { name, kinds, formats, sizes }: 
       (formats.length === 0 || formats.includes(file.format)) &&
       (sizes.length === 0 || sizes.some((step) => isInStep(file.sizeBytes, step))),
   );
+}
+
+// Ticked types that cannot match any ticked Format, e.g. PNG when only Video is ticked (SRCH-12).
+export const mismatchedFormats = ({ kinds, formats }: Filters) =>
+  kinds.length === 0 ? [] : formats.filter((format) => !kinds.includes(kindOf(format)));
+
+// "PNG is not a video type.", "PNG and GIF are not video or audio types."
+export function mismatchText(formats: FileFormat[], kinds: FileKind[]) {
+  const types = new Intl.ListFormat("en").format(formats.map((format) => format.toUpperCase()));
+  const kindNames = kinds.map((kind) => KIND_LABELS[kind].toLowerCase()).join(" or ");
+  if (formats.length > 1) return `${types} are not ${kindNames} types.`;
+  return `${types} is not ${/^[aeiou]/.test(kindNames) ? "an" : "a"} ${kindNames} type.`;
 }
 
 export function formatSize(bytes: number) {

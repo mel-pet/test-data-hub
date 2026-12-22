@@ -1,6 +1,6 @@
 # Search
 
-Requirements: SRCH-1..SRCH-10 in [docs/requirements.md](../docs/requirements.md).
+Requirements: SRCH-1..SRCH-12 in [docs/requirements.md](../docs/requirements.md).
 Automated in: [tests/e2e/search.spec.ts](../tests/e2e/search.spec.ts) (as a guest).
 
 Precondition for every case: the Search page `/` is open as a guest, the popup is closed.
@@ -36,9 +36,9 @@ Precondition for every case: the Search page `/` is open as a guest, the popup i
 |---|------|-----------------|
 | 1 | Open Type | All 9 types are listed under the headings Image (JPG, PNG, GIF), Video (MP4, WEBM, MOV) and Audio (MP3, WAV, OGG) |
 | 2 | Tick PNG and MP4 | Only PNG and MP4 files are shown |
-| 3 | Tick Format: Image | MP4 is no longer ticked; only the PNG file is shown |
+| 3 | Untick both, tick Format: Image | Only image files are shown |
 | 4 | Open Type | Only the Image heading with JPG, PNG and GIF is listed |
-| 5 | Untick PNG, tick Format: Audio as well | Image and audio files are shown, no videos |
+| 5 | Tick Format: Audio as well | Image and audio files are shown, no videos |
 | 6 | Open Type | The Image and Audio headings are listed |
 
 ## TC-SRCH-004: Size filter and its limits
@@ -148,3 +148,30 @@ Precondition for every case: the Search page `/` is open as a guest, the popup i
 |---|------|-----------------|
 | 1 | Open Format, Type and Size one by one | Each list starts and ends exactly under its button |
 | 2 | Tick an option in each list and look again | The list and the button still have the same width |
+
+## TC-SRCH-013: Type does not fit the Format
+
+- **Requirement:** SRCH-3, SRCH-12
+- **Priority:** High
+- **Automated:** Yes
+
+| # | Step | Expected result |
+|---|------|-----------------|
+| 1 | Tick Type: PNG, then Format: Video | Type still says PNG and is highlighted; instead of a list there is "PNG is not a video type." and a Reset Type button |
+| 2 | Open Type | PNG is ticked, under the Image heading; the video types are listed too |
+| 3 | Click Reset Type | Type is Any and not highlighted; the message is gone; all video files are shown |
+| 4 | Click Clear all, tick Type: PNG and MP4, then Format: Video | Only MP4 files are shown; Type is highlighted; "PNG is not a video type." with a Remove PNG button |
+| 5 | Click Remove PNG | Type is MP4 and not highlighted; the same MP4 files are shown |
+| 6 | Tick Format: Image as well, then untick Format: Video | "MP4 is not an image type."; no files are shown |
+| 7 | Tick Format: Video again | The message is gone; Type is still MP4; the MP4 files are shown |
+
+## TC-SRCH-014: Every Type and Format mismatch is explained
+
+- **Requirement:** SRCH-12
+- **Priority:** Medium
+- **Automated:** Yes (all 18 combinations)
+
+| # | Step | Expected result |
+|---|------|-----------------|
+| 1 | Tick one Type, then a Format it does not belong to | The Type stays ticked; the message names that Type and Format |
+| 2 | Repeat for every Type with both other Formats | The same each time |

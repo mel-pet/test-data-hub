@@ -65,7 +65,7 @@ MediaNeed is a website with test data for testing. Anyone can find, download and
 |----|-------------|
 | SRCH-1 | Search field: search by file name, or a part of it. Upper and lower case do not matter. With several words, a file must contain all of them. Results change while typing. |
 | SRCH-2 | **Format** dropdown, multiple choice: Image, Video, Audio. With several ticked, files of any of them are shown. |
-| SRCH-3 | **Type** dropdown, multiple choice. It lists only the types of the selected Formats (e.g. Image → JPG, PNG, GIF). With no Format selected it lists all 9. The types are grouped under the headings Image, Video and Audio, so people who do not know the types see what each one is. Changing the Format unticks types that do not belong to it. |
+| SRCH-3 | **Type** dropdown, multiple choice. It lists only the types of the selected Formats (e.g. Image → JPG, PNG, GIF). With no Format selected it lists all 9. The types are grouped under the headings Image, Video and Audio, so people who do not know the types see what each one is. Changing the Format never changes the ticked types (see SRCH-12). |
 | SRCH-4 | **Size** dropdown, multiple choice, steps of 1, 5, 10, 25 and 50 MB: Up to 1 MB, 1–5 MB, 5–10 MB, 10–25 MB, 25–50 MB. The upper limit is included: a file of exactly 5 MB is in 1–5 MB. With several sizes ticked, files of any of them are shown. 1 MB = 1,048,576 bytes. |
 | SRCH-5 | Results appear as rows right under the search field. Each row shows: file name, what it is together with its type (e.g. "Image · PNG", "Video · MP4"), size and a **Download** button. All files are listed until a filter is used. |
 | SRCH-6 | Large files are not stored, to stay within the free limits. On Download the browser makes them from a small file, exactly to the size shown; they open normally. |
@@ -74,6 +74,7 @@ MediaNeed is a website with test data for testing. Anyone can find, download and
 | SRCH-9 | Each row starts with a preview, so people see what they download: the picture itself for images, a frame for videos, a music note for audio. A file without a picture shows an icon of its kind. |
 | SRCH-10 | Clicking the preview opens it over the page: a video or audio file starts playing with player controls, an image is shown bigger. It closes with the X button, the Esc key or a click outside. |
 | SRCH-11 | Files uploaded by users are listed too, newest first, above the site's own files, with the same previews, filters and Download. Guests see them as well. |
+| SRCH-12 | If ticked types do not fit the selected Formats, they stay ticked and listed, **Type** is highlighted, and a message explains why, e.g. "PNG is not a video type." If no ticked type fits, the message replaces the empty list, with a **Reset Type** button. If only some do not fit, files of the other types are still shown, and the button removes only the ones that do not fit. |
 
 ## 7. Upload page
 

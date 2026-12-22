@@ -16,6 +16,13 @@ async function tick(page: Page, name: string, option: string) {
   await expect(options(page, name)).toBeHidden();
 }
 
+async function untick(page: Page, name: string, option: string) {
+  await filter(page, name).click();
+  await options(page, name).getByLabel(option, { exact: true }).uncheck();
+  await page.keyboard.press("Escape");
+  await expect(options(page, name)).toBeHidden();
+}
+
 async function expectFiles(page: Page, names: string[]) {
   await expect(rows(page)).toHaveCount(names.length);
   for (const name of names) await expect(rows(page).filter({ hasText: name })).toHaveCount(1);
@@ -68,16 +75,17 @@ test("TC-SRCH-003: Format filter limits the Type list", async ({ page }) => {
   await types.getByLabel("MP4").check();
   await expect(rows(page)).toHaveCount(4);
 
+  await types.getByLabel("PNG").uncheck();
+  await types.getByLabel("MP4").uncheck();
+
   await tick(page, "Format", "Image");
-  await expect(filter(page, "Type")).toHaveText("Type:PNG");
-  await expectFiles(page, ["shapes-transparent-800x600.png"]);
+  await expect(rows(page)).toHaveCount(5);
 
   await filter(page, "Type").click();
   await expect(types.locator("label")).toHaveText(["JPG", "PNG", "GIF"]);
   await expect(types.getByRole("group")).toHaveCount(1);
 
   // Several formats at once
-  await types.getByLabel("PNG").uncheck();
   await tick(page, "Format", "Audio");
   await expect(filter(page, "Format")).toHaveText("Format:Image, Audio");
   await expect(rows(page)).toHaveCount(9);
@@ -265,3 +273,78 @@ for (const width of [320, 390, 1280]) {
     }
   });
 }
+
+test("TC-SRCH-013: Type does not fit the Format", async ({ page }) => {
+  const type = filter(page, "Type");
+  const types = options(page, "Type");
+  const message = page.getByText(/not an? .* type\./);
+  const mp4Names = TEST_FILES.filter((file) => file.format === "mp4").map((file) => file.name);
+
+  await tick(page, "Type", "PNG");
+  await tick(page, "Format", "Video");
+  await expect(type).toHaveText("Type:PNG");
+  await expect(type).toHaveAccessibleDescription("PNG is not a video type.");
+  await expect(message).toBeVisible();
+  await expect(rows(page)).toHaveCount(0);
+  await expect(page.getByText("No files found")).toHaveCount(0);
+  await type.click();
+  await expect(types.locator("label")).toHaveText(["PNG", "MP4", "WEBM", "MOV"]);
+  await expect(types.getByLabel("PNG")).toBeChecked();
+
+  // PNG leaves the list when it is unticked; the keyboard still works in the dropdown.
+  await types.getByLabel("PNG").focus();
+  await page.keyboard.press("Space");
+  await expect(types.locator("label")).toHaveText(["MP4", "WEBM", "MOV"]);
+  await expect(type).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(types).toBeHidden();
+
+  await page.getByRole("button", { name: "Clear all" }).click();
+  await tick(page, "Type", "PNG");
+  await tick(page, "Format", "Video");
+  await page.getByRole("button", { name: "Reset Type" }).click();
+  await expect(type).toHaveText("Type:Any");
+  await expect(message).toHaveCount(0);
+  await expect(type).toHaveAccessibleDescription("");
+  await expect(rows(page)).toHaveCount(TEST_FILES.filter((file) => file.kind === "video").length);
+
+  // Only some of the types do not fit
+  await page.getByRole("button", { name: "Clear all" }).click();
+  await tick(page, "Type", "PNG");
+  await tick(page, "Type", "MP4");
+  await tick(page, "Format", "Video");
+  await expect(type).toHaveText("Type:PNG, MP4");
+  await expect(message).toHaveText("PNG is not a video type.");
+  await expectFiles(page, mp4Names);
+  await page.getByRole("button", { name: "Remove PNG" }).click();
+  await expect(type).toHaveText("Type:MP4");
+  await expect(message).toHaveCount(0);
+  await expectFiles(page, mp4Names);
+
+  await tick(page, "Format", "Image");
+  await untick(page, "Format", "Video");
+  await expect(message).toHaveText("MP4 is not an image type.");
+  await expect(rows(page)).toHaveCount(0);
+  await tick(page, "Format", "Video");
+  await expect(message).toHaveCount(0);
+  await expect(type).toHaveText("Type:MP4");
+  await expectFiles(page, mp4Names);
+});
+
+test("TC-SRCH-014: Every Type and Format mismatch is explained", async ({ page }) => {
+  const kinds = { Image: ["JPG", "PNG", "GIF"], Video: ["MP4", "WEBM", "MOV"], Audio: ["MP3", "WAV", "OGG"] };
+  const articles: Record<string, string> = { Image: "an image", Video: "a video", Audio: "an audio" };
+  for (const [ownKind, types] of Object.entries(kinds)) {
+    for (const type of types) {
+      await tick(page, "Type", type);
+      for (const kind of Object.keys(kinds).filter((kind) => kind !== ownKind)) {
+        await tick(page, "Format", kind);
+        await expect(filter(page, "Type")).toHaveText(`Type:${type}`);
+        await expect(page.getByText(`${type} is not ${articles[kind]} type.`, { exact: true })).toBeVisible();
+        await expect(rows(page)).toHaveCount(0);
+        await untick(page, "Format", kind);
+      }
+      await page.getByRole("button", { name: "Clear all" }).click();
+    }
+  }
+});

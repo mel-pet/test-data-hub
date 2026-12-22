@@ -17,10 +17,12 @@ type Props = {
   onChange: (selected: string[]) => void;
   /** For options longer than the button's own text. */
   wide?: boolean;
+  /** Id of a message about a problem with this choice. While it is set, the button is highlighted. */
+  problemId?: string;
 };
 
 // A dropdown where several options can be ticked. With none ticked it shows "Any".
-export default function FilterDropdown({ label, options, selected, onChange, wide }: Props) {
+export default function FilterDropdown({ label, options, selected, onChange, wide, problemId }: Props) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
@@ -34,6 +36,11 @@ export default function FilterDropdown({ label, options, selected, onChange, wid
     document.addEventListener("pointerdown", closeOutside);
     return () => document.removeEventListener("pointerdown", closeOutside);
   }, [open]);
+
+  // An option can leave the list when it is unticked. Keep the keyboard focus in the dropdown then.
+  useEffect(() => {
+    if (open && document.activeElement === document.body) button.current?.focus();
+  }, [open, options.length]);
 
   function close() {
     setOpen(false);
@@ -67,6 +74,8 @@ export default function FilterDropdown({ label, options, selected, onChange, wid
     </label>
   );
 
+  const buttonStyle = chosen.length ? styles.filterButtonActive : styles.filterButton;
+
   return (
     <div
       ref={root}
@@ -82,7 +91,8 @@ export default function FilterDropdown({ label, options, selected, onChange, wid
       <button
         ref={button}
         type="button"
-        className={chosen.length ? styles.filterButtonActive : styles.filterButton}
+        className={problemId ? styles.filterButtonProblem : buttonStyle}
+        aria-describedby={problemId}
         aria-expanded={open}
         aria-controls={id}
         onClick={() => setOpen(!open)}
