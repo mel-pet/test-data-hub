@@ -160,6 +160,31 @@
   min-width: 0;
 }
 
+/* With two buttons: they go under the text, otherwise the name has too little space. */
+.wideFileText {
+  width: 100%;
+}
+
+.download {
+  padding: 7px 12px;
+  font: inherit;
+  font-weight: 600;
+  color: #fff;
+  background: var(--purple-700);
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.download:hover {
+  background: var(--purple-900);
+}
+
+.download:disabled {
+  background: var(--muted);
+  cursor: progress;
+}
+
 .fileName {
   font-weight: 600;
   overflow-wrap: anywhere;

@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type FormEvent } from "react";
+import { useCallback, useRef, useState, type FormEvent } from "react";
 import { FILE_KINDS, KIND_LABELS, kindOf, type FileFormat, type FileKind } from "@/lib/fileTypes";
 import { MB, type TestFile } from "@/lib/files/catalog";
 import {
@@ -14,6 +14,8 @@ import {
   type FileRequest,
   type SizeUnit,
 } from "@/lib/files/create";
+import { deleteCreated, saveCreated } from "@/lib/files/createdFiles";
+import { useDeletedFiles } from "@/lib/files/deletedFiles";
 import { addToHistory } from "@/lib/files/uploads";
 import FileRow from "@/components/search/FileRow";
 import searchStyles from "@/components/search/Search.module.css";
@@ -31,6 +33,13 @@ const CONTENT: Partial<Record<FileFormat, string>> = {
   mp3: "5 seconds of sound",
   wav: "3 seconds of sound",
   ogg: "3 seconds of sound",
+};
+
+type Item = {
+  id: string;
+  file: TestFile;
+  /** Finished when the file is in "Your files", or could not be added there. */
+  saving: Promise<void>;
 };
 
 type Problem = { field: "size" | "width" | "height" | "form"; text: string };
@@ -58,7 +67,7 @@ export default function CreateForm() {
   const [isBusy, setBusy] = useState(false);
   const [problem, setProblem] = useState<Problem | null>(null);
   // The site keeps this list when the person opens another page and comes back.
-  const [files, setFiles] = useState<{ id: string; file: TestFile }[]>([]);
+  const [files, setFiles] = useState<Item[]>([]);
   const [message, setMessage] = useState("");
   const form = useRef<HTMLFormElement>(null);
   const status = useRef<HTMLParagraphElement>(null);
@@ -110,8 +119,12 @@ export default function CreateForm() {
     await new Promise((resolve) => setTimeout(resolve, 50));
     try {
       const file = await createFile(request);
-      setFiles((current) => [{ id: crypto.randomUUID(), file }, ...current]);
-      setMessage(`${file.name} is ready. Files stay here until you close or refresh the site.`);
+      const id = crypto.randomUUID();
+      const saving = saveCreated(id, request).catch(() =>
+        setMessage(`${file.name} is ready, but it could not be added to Your files. Download it before you leave.`),
+      );
+      setFiles((current) => [{ id, file, saving }, ...current]);
+      setMessage(`${file.name} is ready. You can also find it in your account, in Your files.`);
       void addToHistory("create", file.name);
     } catch (error) {
       if (error instanceof TooSmallError) {
@@ -127,10 +140,21 @@ export default function CreateForm() {
     }
   }
 
-  // Without a question, because the file is only in this browser and can be made again (CRT-8).
-  function remove(id: string, file: TestFile) {
+  // A file deleted here or in the account panel leaves the list.
+  useDeletedFiles(
+    useCallback((isDeleted) => setFiles((current) => current.filter(({ id }) => !isDeleted(id))), []),
+  );
+
+  // Without a question, because nobody else has the file and it can be made again (CRT-8).
+  async function remove({ id, file, saving }: Item) {
+    try {
+      await saving;
+      await deleteCreated(id);
+    } catch {
+      setMessage(`${file.name} could not be deleted. Check your connection and try again.`);
+      return;
+    }
     URL.revokeObjectURL(file.url);
-    setFiles((current) => current.filter((other) => other.id !== id));
     setMessage(`${file.name} is deleted.`);
     // The pressed button is gone, so the keyboard focus needs a new place.
     status.current?.focus();
@@ -254,8 +278,8 @@ export default function CreateForm() {
       </p>
       {files.length > 0 && (
         <ul aria-label="Created files" className={searchStyles.results}>
-          {files.map(({ id, file }) => (
-            <FileRow key={id} file={file} onDelete={() => remove(id, file)} />
+          {files.map((item) => (
+            <FileRow key={item.id} file={item.file} onDelete={() => remove(item)} />
           ))}
         </ul>
       )}

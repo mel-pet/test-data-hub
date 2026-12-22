@@ -233,7 +233,7 @@ test("TC-ACC-001: Your files lists only own files, and they can be deleted", asy
   const other = await (await browser.newContext({ baseURL })).newPage();
   await logIn(other);
   await other.getByRole("button", { name: "Account" }).click();
-  await expect(other.getByText("Files you upload will appear here.")).toBeVisible();
+  await expect(other.getByText("Files you upload or create will appear here.")).toBeVisible();
   await other.close();
 
   await page.getByRole("navigation").getByRole("link", { name: "Search" }).click();
@@ -247,7 +247,7 @@ test("TC-ACC-001: Your files lists only own files, and they can be deleted", asy
   await expect(ownFiles(page)).toHaveCount(1);
   await page.getByRole("button", { name: `Delete ${name}` }).click();
   await page.getByRole("button", { name: "Yes, delete" }).click();
-  await expect(page.getByText("Files you upload will appear here.")).toBeVisible();
+  await expect(page.getByText("Files you upload or create will appear here.")).toBeVisible();
   await expect(history(page).filter({ hasText: name })).toHaveCount(1);
   await page.keyboard.press("Escape");
   await expect(found).toHaveCount(0);

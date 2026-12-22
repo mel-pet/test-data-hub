@@ -38,8 +38,14 @@ export const minBytesOf = (format: FileFormat) =>
 // An even number, because some types (WAV) require it.
 export const bytesOf = ({ size, unit }: FileRequest) => Math.round((size * SIZE_UNITS[unit]) / 2) * 2;
 
+export function nameOf({ format, size, unit, width, height }: FileRequest) {
+  const kind = kindOf(format);
+  const dimensions = kind === "image" ? `-${width}x${height}` : "";
+  return `${KIND_LABELS[kind].toLowerCase()}${dimensions}-${size}${unit.toLowerCase()}.${format}`;
+}
+
 export async function createFile(request: FileRequest): Promise<TestFile> {
-  const { format, size, unit, width, height } = request;
+  const { format } = request;
   const kind = kindOf(format);
   const targetBytes = bytesOf(request);
 
@@ -50,9 +56,8 @@ export async function createFile(request: FileRequest): Promise<TestFile> {
 
   const content = enlarge(source, format, targetBytes);
   const url = URL.createObjectURL(new Blob([content], { type: MIME_TYPES[format] }));
-  const dimensions = kind === "image" ? `-${width}x${height}` : "";
   return {
-    name: `${KIND_LABELS[kind].toLowerCase()}${dimensions}-${size}${unit.toLowerCase()}.${format}`,
+    name: nameOf(request),
     kind,
     format,
     sizeBytes: content.length,

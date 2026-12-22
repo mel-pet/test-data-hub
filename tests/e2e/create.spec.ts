@@ -8,6 +8,7 @@ import { logIn } from "./logIn";
 
 const MB = 1024 * 1024;
 const created = (page: Page) => page.getByRole("list", { name: "Created files" }).getByRole("listitem");
+const ownFiles = (page: Page) => page.getByRole("list", { name: "Your files" }).getByRole("listitem");
 const problem = (page: Page) => page.locator("form").getByRole("alert");
 
 async function openCreate(page: Page) {
@@ -139,7 +140,7 @@ test("TC-CRT-006: A fraction with a dot or a comma", async ({ page }) => {
   }
 });
 
-test("TC-CRT-007: A created file is in History, but not on the site", async ({ page }) => {
+test("TC-CRT-007: A created file is in History, but not in Search", async ({ page }) => {
   await openCreate(page);
   await create(page, { format: "Audio", type: "MP3", size: "1.25" });
   await download(page, "audio-1.25mb.mp3");
@@ -149,7 +150,6 @@ test("TC-CRT-007: A created file is in History, but not on the site", async ({ p
   await expect(history).toHaveCount(1);
   await expect(history).toContainText("audio-1.25mb.mp3");
   await expect(history).toContainText("Created · Audio · MP3");
-  await expect(page.getByText("Files you upload will appear here.")).toBeVisible();
   await page.keyboard.press("Escape");
 
   await page.getByRole("link", { name: "Search", exact: true }).click();
@@ -203,6 +203,7 @@ test("TC-CRT-010: A created file can be deleted", async ({ page }) => {
 
   await page.getByRole("button", { name: "Account" }).click();
   await expect(page.getByRole("list", { name: "History" }).getByRole("listitem")).toHaveCount(2);
+  await expect(page.getByText("Files you upload or create will appear here.")).toBeVisible();
 });
 
 test("TC-CRT-011: Arrows make a number bigger or smaller", async ({ page }) => {
@@ -253,4 +254,61 @@ test("TC-CRT-011: Arrows make a number bigger or smaller", async ({ page }) => {
   await arrow("Decrease size").click();
   await arrow("Decrease size").click();
   await expect(field("Size")).toHaveValue("927");
+});
+
+test("TC-CRT-012: Created files are in Your files", async ({ page, browser }) => {
+  await openCreate(page);
+  await create(page, { type: "PNG", size: "1.5", width: "300", height: "700" });
+  await expect(created(page)).toHaveCount(1);
+  const original = await download(page, "image-300x700-1.5mb.png");
+  await create(page, { format: "Audio", type: "MP3", size: "200", unit: "KB" });
+  await expect(created(page)).toHaveCount(2);
+
+  await page.reload();
+  await expect(created(page)).toHaveCount(0);
+  await page.getByRole("button", { name: "Account" }).click();
+  await expect(ownFiles(page)).toHaveCount(2);
+  await expect(ownFiles(page).nth(0)).toContainText("audio-200kb.mp3");
+  await expect(ownFiles(page).nth(0)).toContainText("Created · Audio · MP3 · 200 KB");
+  await expect(ownFiles(page).nth(1)).toContainText("Created · Image · PNG · 1.5 MB");
+  const again = await download(page, "image-300x700-1.5mb.png");
+  expect(again.equals(original)).toBe(true);
+  expect((await download(page, "audio-200kb.mp3")).length).toBe(200 * 1024);
+
+  const other = await browser.newPage();
+  await logIn(other);
+  await other.getByRole("button", { name: "Account" }).click();
+  await expect(other.getByText("Files you upload or create will appear here.")).toBeVisible();
+  await other.close();
+});
+
+test("TC-CRT-013: A created file is deleted in Your files", async ({ page }) => {
+  await openCreate(page);
+  await create(page, { size: "1" });
+  await expect(created(page)).toHaveCount(1);
+  await page.getByRole("link", { name: "Search", exact: true }).click();
+  await page.getByRole("button", { name: "Account" }).click();
+  await ownFiles(page).getByRole("button", { name: /^Delete image/ }).click();
+  await page.getByRole("button", { name: "Yes, delete" }).click();
+  await expect(page.getByText("Files you upload or create will appear here.")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.getByRole("link", { name: "Create", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Create your file" })).toBeVisible();
+  await expect(created(page)).toHaveCount(0);
+});
+
+test("TC-CRT-014: A created file that could not be added to Your files", async ({ page }) => {
+  await openCreate(page);
+  await page.route("**/rest/v1/created_files*", (route) => route.abort());
+  await create(page, { size: "1" });
+  await expect(page.getByText("could not be added to Your files")).toBeVisible();
+  expect((await download(page, "image-1920x1080-1mb.jpg")).length).toBe(MB);
+
+  const remove = page.getByRole("button", { name: "Delete image-1920x1080-1mb.jpg" });
+  await remove.click();
+  await expect(page.getByText("could not be deleted")).toBeVisible();
+  await expect(created(page)).toHaveCount(1);
+  await page.unroute("**/rest/v1/created_files*");
+  await remove.click();
+  await expect(created(page)).toHaveCount(0);
 });

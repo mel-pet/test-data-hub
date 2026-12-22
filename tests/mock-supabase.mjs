@@ -1,4 +1,4 @@
-// A small stand-in for Supabase for the automated tests: login, the tables "files" and "history",
+// A small stand-in for Supabase for the automated tests: login, the tables "files", "history" and "created_files",
 // and file storage, all kept in memory. It answers only the requests this site makes.
 // Any email logs in with the password "Test-1". It repeats the main access rules from
 // supabase/migrations, but the real rules live in Supabase.
@@ -8,7 +8,7 @@ import { createHash, generateKeyPairSync, randomUUID, sign } from "node:crypto";
 const { privateKey, publicKey } = generateKeyPairSync("ec", { namedCurve: "P-256" });
 const KEY_ID = "test-key";
 const users = new Map(); // email -> user
-const tables = { files: [], history: [] };
+const tables = { files: [], history: [], created_files: [] };
 const objects = new Map(); // path -> { type, content }
 const unfinished = new Map(); // resumable upload id -> { path, type, length, content }
 
@@ -84,10 +84,10 @@ const server = createServer(async (request, response) => {
   if (path === "/auth/v1/logout") return send(204);
 
   // Tables
-  if (path === "/rest/v1/files" || path === "/rest/v1/history") {
-    const name = path.split("/").pop();
-    const owner = name === "files" ? "owner_id" : "user_id";
-    if (name === "history" && !userId) return refuse();
+  const name = path.replace("/rest/v1/", "");
+  if (name in tables) {
+    const owner = name === "history" ? "user_id" : "owner_id";
+    if (name !== "files" && !userId) return refuse();
     const filters = [...url.searchParams].filter(([, value]) => value.startsWith("eq."));
     const matches = (row) =>
       filters.every(([column, value]) => row[column] === value.slice(3)) &&
