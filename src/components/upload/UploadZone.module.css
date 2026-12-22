@@ -122,16 +122,18 @@
   text-decoration: underline;
 }
 
+/* Phones: the status and Delete go under the name, so that the name has enough space. */
 @media (max-width: 600px) {
   .items li {
     gap: 8px 10px;
     padding: 12px;
   }
-}
 
-/* The narrowest phones: the status goes on its own line, so that the name has enough space. */
-@media (max-width: 360px) {
+  .text {
+    flex-basis: calc(100% - 74px); /* the preview is 64 px wide, the gap is 10 px */
+  }
+
   .status {
-    width: 100%;
+    flex: 1;
   }
 }

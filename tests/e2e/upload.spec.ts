@@ -193,6 +193,46 @@ test("TC-UPL-009: An uploaded file can be viewed on the Upload page", async ({ p
   await expectMoving(results(page).filter({ hasText: gif }).locator("img"));
 });
 
+test("TC-UPL-010: An uploaded file can be deleted on the Upload page", async ({ page }) => {
+  await openUpload(page);
+  const kept = await uploadPicture(page);
+  const name = await uploadPicture(page);
+  const row = uploads(page).filter({ hasText: name });
+
+  await row.getByRole("button", { name: `Delete ${name}` }).click();
+  await expect(row).toContainText("Delete this file for everyone?");
+  await row.getByRole("button", { name: "Cancel" }).click();
+  await expect(row).toContainText("✓ Uploaded");
+
+  await page.route("**/storage/v1/object/files", (route) => route.abort());
+  await row.getByRole("button", { name: `Delete ${name}` }).click();
+  await row.getByRole("button", { name: "Yes, delete" }).click();
+  await expect(row.getByRole("alert")).toContainText("could not be deleted");
+  await page.unroute("**/storage/v1/object/files");
+
+  await row.getByRole("button", { name: `Delete ${name}` }).click();
+  await row.getByRole("button", { name: "Yes, delete" }).click();
+  await expect(row).toHaveCount(0);
+  await expect(uploads(page)).toHaveCount(1);
+
+  await page.getByRole("navigation").getByRole("link", { name: "Search" }).click();
+  await expect(results(page).filter({ hasText: kept })).toHaveCount(1);
+  await expect(results(page).filter({ hasText: name })).toHaveCount(0);
+  await page.getByRole("button", { name: "Account" }).click();
+  await expect(ownFiles(page)).toHaveCount(1);
+  await expect(history(page).filter({ hasText: name })).toHaveCount(1);
+  await page.keyboard.press("Escape");
+
+  // Deleted in the account panel over the Upload page: it leaves the Upload list as well.
+  await page.getByRole("link", { name: "Upload", exact: true }).click();
+  await expect(uploads(page)).toHaveCount(1);
+  await page.getByRole("button", { name: "Account" }).click();
+  await ownFiles(page).getByRole("button", { name: `Delete ${kept}` }).click();
+  await page.getByRole("button", { name: "Yes, delete" }).click();
+  await page.keyboard.press("Escape");
+  await expect(uploads(page)).toHaveCount(0);
+});
+
 test("TC-ACC-001: Your files lists only own files, and they can be deleted", async ({ page, browser, baseURL }) => {
   await openUpload(page);
   const name = await uploadPicture(page);
@@ -291,7 +331,7 @@ for (const width of [320, 375]) {
     expect(pageWidth).toBeLessThanOrEqual(width);
 
     await page.getByRole("button", { name: "Account" }).click();
-    const button = page.getByRole("button", { name: /^Delete test-/ });
+    const button = ownFiles(page).getByRole("button", { name: /^Delete test-/ });
     // Wait until the panel has finished sliding in.
     await expect
       .poll(async () => {

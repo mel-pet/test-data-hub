@@ -1,13 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState, type DragEvent } from "react";
+import { useEffect, useRef, useState, type DragEvent } from "react";
 import { FILE_KINDS, MAX_UPLOAD_BYTES, MIME_TYPES, typeLabel, type FileKind } from "@/lib/fileTypes";
 import { correctName, detectFormat, kindOf } from "@/lib/files/detect";
 import { MB, type TestFile } from "@/lib/files/catalog";
 import { makePreview } from "@/lib/files/preview";
 import { formatSize } from "@/lib/files/search";
-import { LoggedOutError, uploadFile, type UploadJob } from "@/lib/files/uploads";
+import { FILES_CHANGED, LoggedOutError, uploadFile, type StoredFile, type UploadJob } from "@/lib/files/uploads";
+import DeleteFileButton from "@/components/DeleteFileButton";
 import FilePreview from "@/components/search/FilePreview";
 import styles from "./UploadZone.module.css";
 
@@ -23,6 +24,8 @@ type Item = {
   job?: UploadJob;
   /** The file on this device, so looking at it does not use the internet (UPL-9). */
   local?: TestFile;
+  /** Set when the file is on the site, so it can be deleted (UPL-10). */
+  stored?: StoredFile;
 };
 
 const MAX_MB = MAX_UPLOAD_BYTES / MB;
@@ -87,6 +90,14 @@ export default function UploadZone() {
     return preview;
   }
 
+  // A file deleted here or in the account panel, which opens over this page, leaves the list.
+  useEffect(() => {
+    const remove = (event: Event) =>
+      setItems((current) => current.filter((item) => item.id !== (event as CustomEvent<string>).detail));
+    window.addEventListener(FILES_CHANGED, remove);
+    return () => window.removeEventListener(FILES_CHANGED, remove);
+  }, []);
+
   const change = (id: string, update: Partial<Item>) =>
     setItems((current) => current.map((item) => (item.id === id ? { ...item, ...update } : item)));
 
@@ -94,8 +105,8 @@ export default function UploadZone() {
     queue.current = queue.current.then(async () => {
       change(job.id, { status: "uploading" });
       try {
-        await uploadFile(job, (percent) => change(job.id, { percent }));
-        change(job.id, { status: "done", percent: 100 });
+        const stored = await uploadFile(job, (percent) => change(job.id, { percent }));
+        change(job.id, { status: "done", percent: 100, stored });
       } catch (error) {
         change(job.id, {
           status: "failed",
@@ -194,6 +205,12 @@ export default function UploadZone() {
                 {item.status === "done" && <span className={styles.done}>✓ Uploaded</span>}
                 {item.status === "rejected" && <span className={styles.error}>Not uploaded</span>}
               </div>
+              {item.stored && (
+                <DeleteFileButton
+                  name={item.name}
+                  file={item.stored}
+                />
+              )}
               {item.status === "failed" && (
                 <button type="button" className="button-secondary" onClick={() => retry(item)}>
                   Try again
@@ -217,7 +234,7 @@ export default function UploadZone() {
 
       {items.some((item) => item.status === "done") && (
         <p className={styles.next}>
-          Your files are now in <Link href="/">Search</Link>. To delete them, open your account at the top right.
+          Your files are now in <Link href="/">Search</Link>. You can delete them here, or later in your account at the top right.
         </p>
       )}
     </>
