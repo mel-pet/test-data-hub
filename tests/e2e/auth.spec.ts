@@ -193,3 +193,14 @@ test("TC-AUTH-019: Guest popup is shown once per entry", async ({ page }) => {
   await expect(page).toHaveURL("/");
   await expect(guestPopup(page)).toBeVisible();
 });
+
+for (const width of [320, 375]) {
+  test(`TC-AUTH-020: Login form fits on a phone screen (${width} px)`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 740 });
+    await page.goto("/login");
+    const email = (await page.getByLabel("Email").boundingBox())!;
+    const password = (await page.getByRole("textbox", { name: "Password" }).boundingBox())!;
+    expect(password.x).toBeCloseTo(email.x, 0);
+    expect(password.width).toBeCloseTo(email.width, 0);
+  });
+}

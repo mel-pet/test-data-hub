@@ -1,0 +1,85 @@
+/* Always behind the content, never catch clicks. */
+.clouds {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  color: #dcebfb;
+  pointer-events: none;
+}
+
+.clouds svg {
+  position: absolute;
+}
+
+/* ---- Every page: stays in place while the page scrolls ---- */
+.sky {
+  position: fixed;
+}
+
+/* Left side */
+.sky svg:nth-child(1) { top: 13%; left: -3%; width: 12vw; }
+.sky svg:nth-child(2) { top: 35%; left: 8%; width: 3.4vw; color: #e6e0f8; }
+.sky svg:nth-child(3) { top: 47%; left: 2%; width: 6vw; }
+.sky svg:nth-child(4) { top: 64%; left: 9%; width: 2.2vw; }
+.sky svg:nth-child(5) { top: 74%; left: 0.5%; width: 10.5vw; }
+.sky svg:nth-child(6) { top: 93%; left: 9%; width: 3vw; color: #e6e0f8; }
+
+/* Right side */
+.sky svg:nth-child(7) { top: 11%; right: 8%; width: 2.4vw; }
+.sky svg:nth-child(8) { top: 21%; right: 1.5%; width: 7vw; color: #e6e0f8; }
+.sky svg:nth-child(9) { top: 41%; right: 8.5%; width: 2.8vw; }
+.sky svg:nth-child(10) { top: 50%; right: -3%; width: 12.5vw; }
+.sky svg:nth-child(11) { top: 74%; right: 7%; width: 4.2vw; color: #e6e0f8; }
+.sky svg:nth-child(12) { top: 87%; right: 1%; width: 7.5vw; }
+
+/* Middle: seen on pages with little content */
+.sky svg:nth-child(13) { top: 71%; left: 26%; width: 4.5vw; color: #e6e0f8; }
+.sky svg:nth-child(14) { top: 85%; left: 17%; width: 9vw; }
+.sky svg:nth-child(15) { top: 72%; left: 48%; width: 7vw; }
+.sky svg:nth-child(16) { top: 91%; left: 41%; width: 2.6vw; }
+.sky svg:nth-child(17) { top: 91%; left: 56%; width: 4vw; color: #e6e0f8; }
+.sky svg:nth-child(18) { top: 77%; left: 70%; width: 9.5vw; }
+
+/* ---- Search: around the heading, the search field and the filters, above the list ---- */
+.search svg:nth-child(1) { top: 26px; left: 190px; width: 58px; color: #e6e0f8; }
+.search svg:nth-child(2) { top: 44px; left: 390px; width: 34px; }
+.search svg:nth-child(3) { top: 8px; right: 230px; width: 150px; }
+.search svg:nth-child(4) { top: 20px; right: 130px; width: 32px; color: #e6e0f8; }
+.search svg:nth-child(5) { top: 56px; right: 28px; width: 76px; }
+.search svg:nth-child(6) { top: 242px; left: 360px; width: 32px; }
+.search svg:nth-child(7) { top: 214px; right: 330px; width: 76px; }
+.search svg:nth-child(8) { top: 198px; right: 235px; width: 38px; color: #e6e0f8; }
+.search svg:nth-child(9) { top: 188px; right: 50px; width: 126px; }
+
+/* ---- Login: on both sides of the form ---- */
+.login svg:nth-child(1) { top: 8%; left: 24%; width: 8vw; }
+.login svg:nth-child(2) { top: 32%; left: 19%; width: 3vw; color: #e6e0f8; }
+.login svg:nth-child(3) { top: 50%; left: 22%; width: 6vw; }
+.login svg:nth-child(4) { top: 10%; right: 25%; width: 3.5vw; color: #e6e0f8; }
+.login svg:nth-child(5) { top: 28%; right: 20%; width: 9vw; }
+.login svg:nth-child(6) { top: 55%; right: 24%; width: 2.6vw; }
+
+/* No free space around the content (tablets, phones): only a few clouds, away from the text.
+   They scroll away with the page, so text never moves over them. */
+@media (max-width: 1199px) {
+  .search,
+  .login,
+  .sky svg:nth-child(n) {
+    display: none;
+  }
+
+  .sky {
+    position: absolute;
+  }
+
+  /* To the right of the page heading */
+  .sky svg:nth-child(7) { display: block; top: 96px; right: 5%; width: 62px; }
+  .sky svg:nth-child(8) { display: block; top: 74px; right: 25%; width: 36px; }
+
+  /* At the bottom of the screen */
+  .sky svg:nth-child(5) { display: block; top: 82%; left: 7%; width: 88px; }
+  .sky svg:nth-child(12) { display: block; top: 86%; right: 3%; width: 70px; }
+  .sky svg:nth-child(13) { display: block; top: 74%; left: 33%; width: 48px; }
+  .sky svg:nth-child(14) { display: block; top: 88%; left: 46%; width: 64px; }
+}
