@@ -17,6 +17,7 @@ import {
 import { addToHistory } from "@/lib/files/uploads";
 import FileRow from "@/components/search/FileRow";
 import searchStyles from "@/components/search/Search.module.css";
+import NumberField from "./NumberField";
 import styles from "./CreateForm.module.css";
 
 const KINDS = Object.keys(FILE_KINDS) as FileKind[];
@@ -36,6 +37,15 @@ type Problem = { field: "size" | "width" | "height" | "form"; text: string };
 
 // In many countries a comma is used: 1,5.
 const toNumber = (text: string) => (/^\s*\d+([.,]\d+)?\s*$/.test(text) ? Number(text.replace(",", ".")) : NaN);
+
+// The next number after an arrow is pressed. It stays inside the limits; rounding removes 1.2000000000000002.
+function step(text: string, change: number, min: number, max: number) {
+  const current = toNumber(text);
+  if (Number.isNaN(current)) return String(min);
+  if (change < 0 && current <= min) return text;
+  return String(Math.min(max, Math.max(min, Number((current + change).toFixed(3)))));
+}
+
 // Rounded up, so that the shown size is always big enough.
 const inKB = (bytes: number) => `${Math.ceil(bytes / 1024)} KB`;
 
@@ -55,6 +65,11 @@ export default function CreateForm() {
 
   const kind = kindOf(format);
   const minBytes = minBytesOf(format);
+
+  function stepSize(change: number) {
+    const min = Math.max(1, Math.ceil(minBytes / SIZE_UNITS[unit]));
+    setSize((current) => step(current, change, min, MAX_CREATE_BYTES / SIZE_UNITS[unit]));
+  }
 
   function chooseFormat(next: FileFormat) {
     setFormat(next);
@@ -123,8 +138,6 @@ export default function CreateForm() {
 
   const fieldProps = (field: Problem["field"]) => ({
     name: field,
-    className: styles.input,
-    autoComplete: "off",
     "aria-invalid": problem?.field === field,
     "aria-describedby": problem?.field === field ? "create-problem" : undefined,
   });
@@ -161,11 +174,13 @@ export default function CreateForm() {
           <div className={styles.field}>
             <label htmlFor="create-size">Size</label>
             <div className={styles.sizeRow}>
-              <input
+              <NumberField
                 id="create-size"
+                what="size"
                 inputMode="decimal"
                 value={size}
-                onChange={(event) => setSize(event.target.value)}
+                onChange={setSize}
+                onStep={stepSize}
                 {...fieldProps("size")}
               />
               <select
@@ -185,21 +200,25 @@ export default function CreateForm() {
             <>
               <div className={styles.field}>
                 <label htmlFor="create-width">Width, px</label>
-                <input
+                <NumberField
                   id="create-width"
+                  what="width"
                   inputMode="numeric"
                   value={width}
-                  onChange={(event) => setWidth(event.target.value)}
+                  onChange={setWidth}
+                  onStep={(change) => setWidth((current) => step(current, change, 1, MAX_SIDE))}
                   {...fieldProps("width")}
                 />
               </div>
               <div className={styles.field}>
                 <label htmlFor="create-height">Height, px</label>
-                <input
+                <NumberField
                   id="create-height"
+                  what="height"
                   inputMode="numeric"
                   value={height}
-                  onChange={(event) => setHeight(event.target.value)}
+                  onChange={setHeight}
+                  onStep={(change) => setHeight((current) => step(current, change, 1, MAX_SIDE))}
                   {...fieldProps("height")}
                 />
               </div>

@@ -103,6 +103,7 @@ MediaNeed is a website with test data for testing. Anyone can find, download and
 | CRT-6 | The created file appears under the form with a preview, type, size and a **Download** button, the same as in Search. Several files can be created; the list stays until the person closes or refreshes the site. The name says what is inside, e.g. `image-1920x1080-5mb.png`. |
 | CRT-7 | Files are made in the browser and are not saved on the site, so they take no storage and nobody else sees them. History gets the name of the file with "Created". |
 | CRT-8 | Each created file has a **Delete** button. It removes the file from the list at once, without a question, because the file is only in this browser and can be made again. History keeps the "Created" entry. |
+| CRT-9 | Size, Width and Height have arrows on the right: up makes the number bigger by 1, down smaller by 1. Holding an arrow keeps changing it, after about a second by 10. The up and down keys of the keyboard work too. The arrows stop at the limits (CRT-2, CRT-3). |
 
 ## 9. Account panel
 
