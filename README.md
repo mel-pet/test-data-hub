@@ -31,7 +31,7 @@ You need [Node.js](https://nodejs.org) 22 or newer.
 npm install                        # install dependencies (once)
 npx playwright install chromium    # download the test browser (once)
 npm run dev                        # start the site at http://localhost:3000
-npm test                           # run all automated tests
+npm test                           # run all automated tests (they use a stand-in for Supabase)
 npm run test:ui                    # run tests in Playwright's visual mode
 npm run test:report                # open the last test report
 ```

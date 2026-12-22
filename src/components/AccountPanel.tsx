@@ -1,8 +1,9 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import AccountFiles from "./AccountFiles";
 import styles from "./AccountPanel.module.css";
 
 function PersonIcon() {
@@ -16,8 +17,9 @@ function PersonIcon() {
 
 // Account icon in the top bar and the side panel it opens (NAV-3, ACC-4).
 // The browser's own <dialog> closes on Esc and keeps the keyboard focus inside.
-export default function AccountPanel({ email }: { email?: string }) {
+export default function AccountPanel({ email, userId }: { email?: string; userId?: string }) {
   const panel = useRef<HTMLDialogElement>(null);
+  const [isOpen, setOpen] = useState(false);
   const router = useRouter();
 
   async function logOut() {
@@ -33,7 +35,10 @@ export default function AccountPanel({ email }: { email?: string }) {
         className={styles.icon}
         aria-label="Account"
         aria-haspopup="dialog"
-        onClick={() => panel.current?.showModal()}
+        onClick={() => {
+          panel.current?.showModal();
+          setOpen(true);
+        }}
       >
         <PersonIcon />
       </button>
@@ -42,6 +47,7 @@ export default function AccountPanel({ email }: { email?: string }) {
         ref={panel}
         className={styles.panel}
         aria-labelledby="account-title"
+        onClose={() => setOpen(false)}
         // The content fills the whole panel, so a click on the dialog itself is a click outside it.
         onClick={(event) => {
           if (event.target === event.currentTarget) panel.current?.close();
@@ -73,14 +79,8 @@ export default function AccountPanel({ email }: { email?: string }) {
           </div>
 
           <div className={styles.sections}>
-            <section>
-              <h3>Your files</h3>
-              <p className="muted">Files you upload will appear here.</p>
-            </section>
-            <section>
-              <h3>History</h3>
-              <p className="muted">Your uploads and downloads will appear here.</p>
-            </section>
+            {/* Drawn only while the panel is open, so the lists are loaded fresh every time. */}
+            {isOpen && userId && <AccountFiles userId={userId} />}
           </div>
 
           <div className={styles.footer}>

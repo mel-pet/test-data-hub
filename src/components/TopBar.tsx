@@ -12,7 +12,7 @@ const allTabs = [
 ];
 
 // Guests see only Search, plus Log in and Sign up buttons instead of the account icon (AUTH-6, NAV-3).
-export default function TopBar({ isGuest, email }: { isGuest: boolean; email?: string }) {
+export default function TopBar({ isGuest, email, userId }: { isGuest: boolean; email?: string; userId?: string }) {
   const pathname = usePathname();
 
   // The login screen shows only the logo and the form (AUTH-1).
@@ -50,7 +50,7 @@ export default function TopBar({ isGuest, email }: { isGuest: boolean; email?: s
           </Link>
         </div>
       ) : (
-        <AccountPanel email={email} />
+        <AccountPanel email={email} userId={userId} />
       )}
     </header>
   );

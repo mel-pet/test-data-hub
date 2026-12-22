@@ -1,6 +1,8 @@
 import { defineConfig, devices } from "@playwright/test";
 
-const PORT = 3000;
+// Not 3000, so that the tests never use a site started with "npm run dev", which is connected to the real Supabase.
+const PORT = 3100;
+const SUPABASE_PORT = 54321;
 
 export default defineConfig({
   testDir: "./tests/e2e",
@@ -23,10 +25,23 @@ export default defineConfig({
       },
     },
   ],
-  webServer: {
-    command: "npm run build && npm run start",
-    url: `http://localhost:${PORT}`,
-    reuseExistingServer: !process.env.CI,
-    timeout: 180_000,
-  },
+  webServer: [
+    {
+      // A small stand-in for Supabase, so the tests can log in and upload without touching the real data.
+      command: "node tests/mock-supabase.mjs",
+      url: `http://127.0.0.1:${SUPABASE_PORT}/health`,
+      env: { PORT: String(SUPABASE_PORT) },
+      reuseExistingServer: !process.env.CI,
+    },
+    {
+      command: `npm run build && npm run start -- -p ${PORT}`,
+      url: `http://localhost:${PORT}`,
+      env: {
+        NEXT_PUBLIC_SUPABASE_URL: `http://127.0.0.1:${SUPABASE_PORT}`,
+        NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "test-key",
+      },
+      reuseExistingServer: !process.env.CI,
+      timeout: 180_000,
+    },
+  ],
 });

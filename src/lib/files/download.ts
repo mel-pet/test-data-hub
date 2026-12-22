@@ -1,17 +1,6 @@
+import { MIME_TYPES } from "@/lib/fileTypes";
 import type { TestFile } from "./catalog";
 import { enlarge } from "./enlarge";
-
-const MIME_TYPES: Record<TestFile["format"], string> = {
-  jpg: "image/jpeg",
-  png: "image/png",
-  gif: "image/gif",
-  mp4: "video/mp4",
-  webm: "video/webm",
-  mov: "video/quicktime",
-  mp3: "audio/mpeg",
-  wav: "audio/wav",
-  ogg: "audio/ogg",
-};
 
 export async function downloadFile(file: TestFile) {
   const response = await fetch(file.url);

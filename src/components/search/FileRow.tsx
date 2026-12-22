@@ -2,10 +2,12 @@
 
 import Image from "next/image";
 import { useState } from "react";
-import { KIND_LABELS } from "@/lib/fileTypes";
+import { typeLabel } from "@/lib/fileTypes";
 import type { TestFile } from "@/lib/files/catalog";
 import { downloadFile } from "@/lib/files/download";
 import { formatSize } from "@/lib/files/search";
+import { addToHistory } from "@/lib/files/uploads";
+import FileIcon from "./FileIcon";
 import PreviewDialog from "./PreviewDialog";
 import styles from "./Search.module.css";
 
@@ -18,6 +20,7 @@ export default function FileRow({ file }: { file: TestFile }) {
     try {
       await downloadFile(file);
       setState("ready");
+      void addToHistory("download", file.name, file.uploadId);
     } catch {
       setState("failed");
     }
@@ -36,11 +39,7 @@ export default function FileRow({ file }: { file: TestFile }) {
           // Already small, so Vercel does not need to resize it (its free plan limits that).
           <Image src={file.preview} alt="" fill unoptimized />
         ) : (
-          <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M9 18V6l10-2v12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
-            <circle cx="6.5" cy="18" r="2.5" fill="currentColor" />
-            <circle cx="16.5" cy="16" r="2.5" fill="currentColor" />
-          </svg>
+          <FileIcon kind={file.kind} />
         )}
         {file.kind !== "image" && (
           <span className={styles.play}>
@@ -52,7 +51,7 @@ export default function FileRow({ file }: { file: TestFile }) {
       </button>
       <span className={styles.name}>{file.name}</span>
       <span className={styles[file.kind]}>
-        {`${KIND_LABELS[file.kind]} · ${file.format.toUpperCase()}`}
+        {typeLabel(file.kind, file.format)}
       </span>
       <span className={styles.size}>{formatSize(file.sizeBytes)}</span>
       <button
