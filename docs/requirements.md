@@ -69,6 +69,8 @@ Test Data Hub is a website with test data for testing. Anyone can find, download
 | SRCH-6 | Large files are not stored, to stay within the free limits. On Download the browser makes them from a small file, exactly to the size shown; they open normally. |
 | SRCH-7 | The site has its own test files in all 9 types, made for this project (no third-party content). They are in `public/test-files`. |
 | SRCH-8 | If nothing matches, the page says "No files found". **Clear all** resets the name and all filters; it is shown only when something is set. |
+| SRCH-9 | Each row starts with a preview, so people see what they download: the picture itself for images, a frame for videos, a music note for audio. |
+| SRCH-10 | Clicking the preview opens it over the page: a video or audio file starts playing with player controls, an image is shown bigger. It closes with the X button, the Esc key or a click outside. |
 
 ## 7. Upload page
 

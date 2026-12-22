@@ -1,6 +1,6 @@
 # Search
 
-Requirements: SRCH-1..SRCH-8 in [docs/requirements.md](../docs/requirements.md).
+Requirements: SRCH-1..SRCH-10 in [docs/requirements.md](../docs/requirements.md).
 Automated in: [tests/e2e/search.spec.ts](../tests/e2e/search.spec.ts) (as a guest).
 
 Precondition for every case: the Search page `/` is open as a guest, the popup is closed.
@@ -109,3 +109,28 @@ Precondition for every case: the Search page `/` is open as a guest, the popup i
 | # | Step | Expected result |
 |---|------|-----------------|
 | 1 | Open the page on a phone and open each dropdown | Everything is fully visible; the page does not scroll sideways |
+
+## TC-SRCH-010: Each file has a preview
+
+- **Requirement:** SRCH-9
+- **Priority:** Medium
+- **Automated:** Yes
+
+| # | Step | Expected result |
+|---|------|-----------------|
+| 1 | Look at the image files | Each row shows the picture itself |
+| 2 | Look at the video files | Each row shows a frame of the video |
+| 3 | Look at the audio files | Each row shows a music note |
+
+## TC-SRCH-011: Files play and open on the site
+
+- **Requirement:** SRCH-10
+- **Priority:** High
+- **Automated:** Yes (step 4: Esc and X only)
+
+| # | Step | Expected result |
+|---|------|-----------------|
+| 1 | Click the preview of a video | A window opens with the file name; the video plays |
+| 2 | Click the preview of an audio file | A window opens with a player; the sound plays |
+| 3 | Click the preview of an image | The image is shown bigger |
+| 4 | Close with X, Esc, or a click outside | The window closes, the sound stops |

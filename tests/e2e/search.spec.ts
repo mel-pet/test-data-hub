@@ -155,7 +155,49 @@ for (const width of [320, 375]) {
       expect(box.x, `${name}: left edge`).toBeGreaterThanOrEqual(0);
       expect(box.x + box.width, `${name}: right edge`).toBeLessThanOrEqual(width);
     }
+    for (const row of await rows(page).all()) {
+      const size = (await row.getByText(/^[\d.]+ (KB|MB)$/).boundingBox())!;
+      expect(size.height, "size is on one line").toBeLessThan(30);
+      const card = (await row.boundingBox())!;
+      const button = (await row.getByRole("button", { name: /^Download / }).boundingBox())!;
+      expect(button.x + button.width, "Download is inside the row").toBeLessThan(card.x + card.width);
+    }
     const pageWidth = await page.evaluate(() => document.documentElement.scrollWidth);
     expect(pageWidth).toBeLessThanOrEqual(width);
   });
 }
+
+test("TC-SRCH-010: Each file has a preview", async ({ page }) => {
+  for (const file of TEST_FILES) {
+    const row = rows(page).filter({ hasText: file.name });
+    const picture = row.locator("img");
+    if (file.kind === "audio") {
+      await expect(row.locator("svg").first()).toBeVisible();
+      await expect(picture).toHaveCount(0);
+    } else {
+      await picture.scrollIntoViewIfNeeded();
+      // A broken picture has no natural size.
+      await expect(picture).not.toHaveJSProperty("naturalWidth", 0);
+    }
+  }
+});
+
+test("TC-SRCH-011: Files play and open on the site", async ({ page }) => {
+  // WebM and audio play in every Chromium; MP4 and MOV depend on the browser's codecs.
+  for (const name of ["test-pattern-360p.webm", "melody.wav", "tone-440hz.mp3", "melody.ogg"]) {
+    await page.getByRole("button", { name: `Play ${name}`, exact: true }).click();
+    const dialog = page.getByRole("dialog", { name });
+    const player = dialog.locator("video, audio");
+    await expect
+      .poll(() => player.evaluate((element: HTMLMediaElement) => element.currentTime))
+      .toBeGreaterThan(0);
+    await dialog.getByRole("button", { name: "Close" }).click();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+  }
+
+  await page.getByRole("button", { name: "View landscape-5mb.jpg" }).click();
+  const picture = page.getByRole("dialog").getByRole("img", { name: "landscape-5mb.jpg" });
+  await expect(picture).not.toHaveJSProperty("naturalWidth", 0);
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+});
