@@ -1,0 +1,161 @@
+import { readFile } from "node:fs/promises";
+import { test, expect, type Page } from "@playwright/test";
+import { TEST_FILES } from "../../src/lib/files/catalog";
+
+// Test cases: test-cases/search.md
+
+const rows = (page: Page) => page.getByRole("list", { name: "Files" }).getByRole("listitem");
+const filter = (page: Page, name: string) => page.getByRole("button", { name: `${name}:` });
+const options = (page: Page, name: string) => page.getByRole("group", { name });
+const nameField = (page: Page) => page.getByRole("searchbox", { name: "File name" });
+
+async function choose(page: Page, name: string, option: string) {
+  await filter(page, name).click();
+  await options(page, name).getByText(option, { exact: true }).click();
+  await expect(options(page, name)).toBeHidden();
+}
+
+async function expectFiles(page: Page, names: string[]) {
+  await expect(rows(page)).toHaveCount(names.length);
+  for (const name of names) await expect(rows(page).filter({ hasText: name })).toHaveCount(1);
+}
+
+test.beforeEach(async ({ context, page, baseURL }) => {
+  await context.addCookies([{ name: "tdh_guest", value: "1", url: baseURL! }]);
+  await page.goto("/");
+});
+
+test("TC-SRCH-001: All files are listed at first", async ({ page }) => {
+  await expect(rows(page)).toHaveCount(15);
+  for (const type of ["JPG", "PNG", "GIF", "MP4", "WEBM", "MOV", "MP3", "WAV", "OGG"]) {
+    await expect(rows(page).getByText(type, { exact: true }).first()).toBeVisible();
+  }
+  for (const row of await rows(page).all()) {
+    await expect(row.getByText(/^[\d.]+ (KB|MB)$/)).toBeVisible();
+    await expect(row.getByRole("button", { name: /^Download / })).toBeVisible();
+  }
+});
+
+test("TC-SRCH-002: Search by name", async ({ page }) => {
+  await nameField(page).fill("MELODY");
+  await expectFiles(page, ["melody.wav", "melody-10mb.wav", "melody.ogg"]);
+  await nameField(page).fill("landscape 5mb");
+  await expectFiles(page, ["landscape-5mb.jpg"]);
+});
+
+test("TC-SRCH-003: Format filter limits the Type list", async ({ page }) => {
+  const types = options(page, "Type");
+  await filter(page, "Type").click();
+  await expect(types.getByRole("checkbox")).toHaveCount(9);
+  await types.getByLabel("PNG").check();
+  await types.getByLabel("MP4").check();
+  await expect(rows(page)).toHaveCount(4);
+
+  await choose(page, "Format", "Image");
+  await expect(filter(page, "Type")).toHaveText("Type:PNG");
+  await expectFiles(page, ["shapes-transparent-800x600.png"]);
+
+  await filter(page, "Type").click();
+  await expect(types.locator("label")).toHaveText(["JPG", "PNG", "GIF"]);
+});
+
+test("TC-SRCH-004: Size filter and its limits", async ({ page }) => {
+  await choose(page, "Size", "Up to 1 MB");
+  await expect(rows(page)).toHaveCount(10);
+  await expect(rows(page).filter({ hasText: "landscape-1mb.jpg" })).toBeVisible();
+  await choose(page, "Size", "1–5 MB");
+  await expectFiles(page, ["landscape-5mb.jpg"]);
+  await choose(page, "Size", "5–10 MB");
+  await expectFiles(page, ["test-pattern-10mb.mov", "melody-10mb.wav"]);
+  await choose(page, "Size", "10–25 MB");
+  await expectFiles(page, ["test-pattern-25mb.mp4"]);
+  await choose(page, "Size", "25–50 MB");
+  await expectFiles(page, ["test-pattern-50mb.mp4"]);
+});
+
+test("TC-SRCH-005: Nothing found, Clear all", async ({ page }) => {
+  const clear = page.getByRole("button", { name: "Clear all" });
+  await expect(rows(page)).toHaveCount(15);
+  await expect(clear).toHaveCount(0);
+  await choose(page, "Format", "Audio");
+  await nameField(page).fill("landscape");
+  await expect(page.getByText("No files found")).toBeVisible();
+  await expect(rows(page)).toHaveCount(0);
+  await clear.click();
+  await expect(nameField(page)).toHaveValue("");
+  await expect(filter(page, "Format")).toHaveText("Format:Any");
+  await expect(rows(page)).toHaveCount(15);
+});
+
+for (const file of TEST_FILES) {
+  test(`TC-SRCH-006: Download ${file.name}`, async ({ page }) => {
+    const [download] = await Promise.all([
+      page.waitForEvent("download"),
+      page.getByRole("button", { name: `Download ${file.name}`, exact: true }).click(),
+    ]);
+    expect(download.suggestedFilename()).toBe(file.name);
+    const path = await download.path();
+    expect((await readFile(path)).length).toBe(file.sizeBytes);
+
+    // Open the downloaded file in the browser: a broken file fires "error" instead of loading.
+    await page.evaluate(() => {
+      const input = document.createElement("input");
+      input.type = "file";
+      input.id = "downloaded";
+      document.body.append(input);
+    });
+    await page.locator("#downloaded").setInputFiles(path);
+    const opens = await page.evaluate((kind) => {
+      const url = URL.createObjectURL(document.querySelector<HTMLInputElement>("#downloaded")!.files![0]);
+      const element = document.createElement(kind === "image" ? "img" : kind);
+      return new Promise<boolean>((resolve) => {
+        element.addEventListener(kind === "image" ? "load" : "loadeddata", () => resolve(true));
+        element.addEventListener("error", () => resolve(false));
+        element.src = url;
+      });
+    }, file.kind);
+    // H.264 videos open only in browsers that have that codec; plain Chromium may not.
+    const canPlay = await page.evaluate(
+      () => document.createElement("video").canPlayType('video/mp4; codecs="avc1.64001f"') !== "",
+    );
+    if (canPlay || !["mp4", "mov"].includes(file.format)) expect(opens).toBe(true);
+  });
+}
+
+test("TC-SRCH-007: Failed download shows an error", async ({ page }) => {
+  const button = page.getByRole("button", { name: "Download melody.ogg" });
+  const error = rows(page).getByRole("alert");
+  await page.route("**/test-files/**", (route) => route.abort());
+  await button.click();
+  await expect(error).toContainText("could not be downloaded");
+  await page.unroute("**/test-files/**");
+  await Promise.all([page.waitForEvent("download"), button.click()]);
+  await expect(error).toHaveCount(0);
+});
+
+test("TC-SRCH-008: Dropdowns work with the keyboard", async ({ page }) => {
+  await filter(page, "Format").focus();
+  await page.keyboard.press("Enter");
+  await expect(options(page, "Format")).toBeVisible();
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("ArrowDown");
+  await expect(filter(page, "Format")).toHaveText("Format:Image");
+  await expect(options(page, "Format")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(options(page, "Format")).toBeHidden();
+  await expect(rows(page)).toHaveCount(5);
+});
+
+for (const width of [320, 375]) {
+  test(`TC-SRCH-009: Search page fits on a phone screen (${width} px)`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 740 });
+    for (const name of ["Format", "Type", "Size"]) {
+      await filter(page, name).click();
+      const box = (await options(page, name).boundingBox())!;
+      expect(box.x, `${name}: left edge`).toBeGreaterThanOrEqual(0);
+      expect(box.x + box.width, `${name}: right edge`).toBeLessThanOrEqual(width);
+    }
+    const pageWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+    expect(pageWidth).toBeLessThanOrEqual(width);
+  });
+}

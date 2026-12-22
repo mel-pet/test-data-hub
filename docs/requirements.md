@@ -61,12 +61,14 @@ Test Data Hub is a website with test data for testing. Anyone can find, download
 
 | ID | Requirement |
 |----|-------------|
-| SRCH-1 | Search field: search by file name. |
+| SRCH-1 | Search field: search by file name, or a part of it. Upper and lower case do not matter. With several words, a file must contain all of them. Results change while typing. |
 | SRCH-2 | **Format** dropdown, single choice: Image, Video, Audio. |
-| SRCH-3 | **Type** dropdown, multiple choice. It lists only the types of the selected Format (e.g. Image → JPG, PNG, GIF). |
-| SRCH-4 | **Size** filter: 1 MB, 5 MB, 10 MB, 25 MB, 50 MB. |
-| SRCH-5 | Results appear as rows right under the search field. Each row shows: file name, format, size and a **Download** button. |
-| SRCH-6 | Large files should ideally be generated in the browser instead of being stored, to stay within the free storage limit. |
+| SRCH-3 | **Type** dropdown, multiple choice. It lists only the types of the selected Format (e.g. Image → JPG, PNG, GIF). With no Format selected it lists all 9. Changing the Format unticks types that do not belong to it. |
+| SRCH-4 | **Size** dropdown, single choice, steps of 1, 5, 10, 25 and 50 MB: Up to 1 MB, 1–5 MB, 5–10 MB, 10–25 MB, 25–50 MB. The upper limit is included: a file of exactly 5 MB is in 1–5 MB. 1 MB = 1,048,576 bytes. |
+| SRCH-5 | Results appear as rows right under the search field. Each row shows: file name, format, size and a **Download** button. All files are listed until a filter is used. |
+| SRCH-6 | Large files are not stored, to stay within the free limits. On Download the browser makes them from a small file, exactly to the size shown; they open normally. |
+| SRCH-7 | The site has its own test files in all 9 types, made for this project (no third-party content). They are in `public/test-files`. |
+| SRCH-8 | If nothing matches, the page says "No files found". **Clear all** resets the name and all filters; it is shown only when something is set. |
 
 ## 7. Upload page
 
@@ -90,4 +92,3 @@ Test Data Hub is a website with test data for testing. Anyone can find, download
 ## 9. Open questions
 
 - Exact upload size limit (Supabase free tier allows up to 50 MB per file).
-- Which large sizes are generated in the browser and which are stored.

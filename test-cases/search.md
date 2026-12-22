@@ -1,0 +1,111 @@
+# Search
+
+Requirements: SRCH-1..SRCH-8 in [docs/requirements.md](../docs/requirements.md).
+Automated in: [tests/e2e/search.spec.ts](../tests/e2e/search.spec.ts) (as a guest).
+
+Precondition for every case: the Search page `/` is open as a guest, the popup is closed.
+
+## TC-SRCH-001: All files are listed at first
+
+- **Requirement:** SRCH-5, SRCH-7
+- **Priority:** High
+- **Automated:** Yes
+
+| # | Step | Expected result |
+|---|------|-----------------|
+| 1 | Look at the list | 15 files; every row has a name, format, size and Download button; all 9 types are present |
+
+## TC-SRCH-002: Search by name
+
+- **Requirement:** SRCH-1
+- **Priority:** High
+- **Automated:** Yes
+
+| # | Step | Expected result |
+|---|------|-----------------|
+| 1 | Type `MELODY` | Only the 3 "melody" files are shown |
+| 2 | Type `landscape 5mb` | Only `landscape-5mb.jpg` is shown |
+
+## TC-SRCH-003: Format filter limits the Type list
+
+- **Requirement:** SRCH-2, SRCH-3
+- **Priority:** High
+- **Automated:** Yes
+
+| # | Step | Expected result |
+|---|------|-----------------|
+| 1 | Open Type | All 9 types are listed |
+| 2 | Tick PNG and MP4 | Only PNG and MP4 files are shown |
+| 3 | Choose Format: Image | MP4 is no longer ticked; only the PNG file is shown |
+| 4 | Open Type | Only JPG, PNG and GIF are listed |
+
+## TC-SRCH-004: Size filter and its limits
+
+- **Requirement:** SRCH-4
+- **Priority:** High
+- **Automated:** Yes
+
+| # | Step | Expected result |
+|---|------|-----------------|
+| 1 | Choose Up to 1 MB | `landscape-1mb.jpg` (exactly 1 MB) is shown |
+| 2 | Choose 1–5 MB | Only `landscape-5mb.jpg` is shown; the 1 MB file is not |
+| 3 | Choose 5–10 MB | The two 10 MB files are shown |
+| 4 | Choose 10–25 MB | Only the 25 MB file is shown |
+| 5 | Choose 25–50 MB | Only the 50 MB file is shown |
+
+## TC-SRCH-005: Nothing found, Clear all
+
+- **Requirement:** SRCH-8
+- **Priority:** Medium
+- **Automated:** Yes
+
+| # | Step | Expected result |
+|---|------|-----------------|
+| 1 | Look at the filters | There is no Clear all button |
+| 2 | Choose Format: Audio and type `landscape` | "No files found" is shown |
+| 3 | Click Clear all | The field is empty, Format is Any, all 15 files are shown |
+
+## TC-SRCH-006: Downloaded files have the right name, size and content
+
+- **Requirement:** SRCH-5, SRCH-6
+- **Priority:** High
+- **Automated:** Yes (every file: name, exact size, opens in the browser)
+
+| # | Step | Expected result |
+|---|------|-----------------|
+| 1 | Click Download on each file | The file is saved under the name shown in the row |
+| 2 | Check the file size | It is the size shown in the row |
+| 3 | Open the file | The picture is shown, or the video or audio plays |
+
+## TC-SRCH-007: Failed download shows an error
+
+- **Requirement:** SRCH-5
+- **Priority:** Medium
+- **Automated:** Yes
+
+| # | Step | Expected result |
+|---|------|-----------------|
+| 1 | Turn the internet off and click Download | "The file could not be downloaded" is shown under the row |
+| 2 | Turn the internet on and click Download again | The error disappears, the file is saved |
+
+## TC-SRCH-008: Dropdowns work with the keyboard
+
+- **Requirement:** SRCH-2
+- **Priority:** Medium
+- **Automated:** Yes
+
+| # | Step | Expected result |
+|---|------|-----------------|
+| 1 | Move to Format with Tab, press Enter | The list opens |
+| 2 | Press Tab, then the down arrow | Image is chosen; the list stays open |
+| 3 | Press Esc | The list closes, the choice stays |
+
+## TC-SRCH-009: Search page fits on a phone screen
+
+- **Requirement:** SRCH-5
+- **Priority:** Medium
+- **Automated:** Yes (320 and 375 px wide)
+
+| # | Step | Expected result |
+|---|------|-----------------|
+| 1 | Open the page on a phone and open each dropdown | Everything is fully visible; the page does not scroll sideways |
