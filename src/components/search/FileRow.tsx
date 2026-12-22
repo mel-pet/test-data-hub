@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { typeLabel } from "@/lib/fileTypes";
 import type { TestFile } from "@/lib/files/catalog";
 import { downloadFile } from "@/lib/files/download";
@@ -12,10 +12,10 @@ import styles from "./Search.module.css";
 type Props = {
   file: TestFile;
   /** Adds a Delete button (only on the Create page). */
-  onDelete?: () => void;
+  deleteButton?: ReactNode;
 };
 
-export default function FileRow({ file, onDelete }: Props) {
+export default function FileRow({ file, deleteButton }: Props) {
   const [state, setState] = useState<"ready" | "loading" | "failed">("ready");
 
   async function download() {
@@ -30,7 +30,7 @@ export default function FileRow({ file, onDelete }: Props) {
   }
 
   return (
-    <li className={onDelete ? styles.rowWithDelete : styles.row}>
+    <li className={deleteButton ? styles.rowWithDelete : styles.row}>
       <FilePreview file={file} />
       <span className={styles.name}>{file.name}</span>
       <span className={styles[file.kind]}>
@@ -46,11 +46,7 @@ export default function FileRow({ file, onDelete }: Props) {
       >
         {state === "loading" ? "Preparing…" : "Download"}
       </button>
-      {onDelete && (
-        <button type="button" className={styles.delete} aria-label={`Delete ${file.name}`} onClick={onDelete}>
-          Delete
-        </button>
-      )}
+      {deleteButton && <div className={styles.delete}>{deleteButton}</div>}
       {state === "failed" && (
         <p role="alert" className={styles.error}>
           The file could not be downloaded. Check your connection and try again.

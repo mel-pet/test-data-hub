@@ -148,25 +148,39 @@
   border-top: 1px solid var(--lavender-100);
 }
 
-.fileRow {
-  display: flex;
-  flex-wrap: wrap;
+/* The text on the left, the buttons on the right, one under the other. */
+.fileRow,
+.createdRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 92px;
   align-items: center;
   gap: 8px 12px;
 }
 
-.fileText {
-  flex: 1;
-  min-width: 0;
+.createdRow .fileText {
+  grid-row: 1 / span 2;
 }
 
-/* With two buttons: they go under the text, otherwise the name has too little space. */
-.wideFileText {
-  width: 100%;
+.createdRow .download {
+  grid-area: 1 / 2;
+}
+
+/* The button, the question and the error stand in the grid by themselves. */
+.delete {
+  display: contents;
+}
+
+.createdRow .delete > button {
+  grid-area: 2 / 2;
+}
+
+.delete > :not(button),
+.createdRow > .error {
+  grid-column: 1 / -1;
 }
 
 .download {
-  padding: 7px 12px;
+  padding: 7px 4px;
   font: inherit;
   font-weight: 600;
   color: #fff;
@@ -192,4 +206,9 @@
 
 .error {
   color: #a3263d;
+}
+
+/* So that "5" and "MB" stay on one line. */
+.fileSize {
+  white-space: nowrap;
 }

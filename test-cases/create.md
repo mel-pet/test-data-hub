@@ -115,9 +115,11 @@ Precondition for every case, except TC-CRT-008: you are logged in and the Create
 
 | # | Step | Expected result |
 |---|------|-----------------|
-| 1 | Create two files, click Delete next to one of them | It disappears at once; "... is deleted." is shown; the other file stays and can be downloaded |
-| 2 | Delete the other one | The list is gone |
-| 3 | Open the account panel | Both files are still in History, but not in "Your files" |
+| 1 | Create two files, click Delete next to one of them | "Delete this file?" is shown |
+| 2 | Click Cancel | The file stays |
+| 3 | Click Delete, then Yes, delete | The file disappears; "... is deleted." is shown; the other file stays and can be downloaded |
+| 4 | Delete the other one | The list is gone |
+| 5 | Open the account panel | Both files are still in History, but not in "Your files" |
 
 ## TC-CRT-011: Arrows make a number bigger or smaller
 
@@ -167,5 +169,16 @@ Precondition for every case, except TC-CRT-008: you are logged in and the Create
 |---|------|-----------------|
 | 1 | Open Create, turn the internet off, create an image | The file is ready, and the page says it could not be added to Your files |
 | 2 | Click Download | The file is saved |
-| 3 | Click Delete | "could not be deleted" is shown; the file stays |
-| 4 | Turn the internet on, click Delete | The file disappears |
+| 3 | Click Delete, then Yes, delete | "could not be deleted" is shown; the file stays |
+| 4 | Turn the internet on, click Delete, then Yes, delete | The file disappears |
+
+## TC-CRT-015: Buttons in Your files stand in one column on the right
+
+- **Requirement:** CRT-10, ACC-1
+- **Priority:** Low
+- **Automated:** Yes (320, 375 and 1280 px wide)
+- **Found as a bug:** the buttons of created files were on the left, and of uploaded files on the right.
+
+| # | Step | Expected result |
+|---|------|-----------------|
+| 1 | Upload a file, create a file, open the account panel | All Download and Delete buttons are at the right edge and equally wide |

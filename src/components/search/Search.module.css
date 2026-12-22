@@ -20,7 +20,6 @@
 .filterButtonActive:focus-visible,
 .filterButtonProblem:focus-visible,
 .download:focus-visible,
-.delete:focus-visible,
 .clear:focus-visible {
   outline: 2px solid var(--purple-700);
   outline-offset: 2px;
@@ -202,7 +201,7 @@
 
 .rowWithDelete {
   composes: row;
-  grid-template-columns: 96px minmax(0, 1fr) 116px 72px 124px auto;
+  grid-template-columns: 96px minmax(0, 1fr) 116px 72px 124px 78px;
 }
 
 .row + .row {
@@ -293,20 +292,20 @@
   cursor: pointer;
 }
 
+/* The button, the question and the error stand in the grid by themselves. */
 .delete {
-  padding: 9px 12px;
-  font: inherit;
+  display: contents;
   font-size: 15px;
-  font-weight: 600;
-  color: var(--purple-700);
-  background: var(--lavender-100);
-  border: 0;
-  border-radius: 10px;
-  cursor: pointer;
 }
 
-.delete:hover {
-  background: var(--lavender-200);
+.delete > button {
+  padding: 9px 12px;
+  border-radius: 10px;
+}
+
+/* The question about deleting, or an error, goes under the file. */
+.delete > :not(button) {
+  grid-column: 1 / -1;
 }
 
 .download:hover {
@@ -426,10 +425,12 @@
   }
 
   .delete {
+    font-size: 14px;
+  }
+
+  .delete > button {
     grid-column: 3;
     grid-row: 3;
-    padding: 9px 10px;
-    font-size: 14px;
   }
 
   .name {
@@ -454,7 +455,7 @@
 
   .download,
   .rowWithDelete .download,
-  .delete {
+  .delete > button {
     grid-column: 2 / -1;
     grid-row: auto;
   }

@@ -5,10 +5,11 @@ import { typeLabel } from "@/lib/fileTypes";
 import { formatFromName, kindOf } from "@/lib/files/detect";
 import { formatSize } from "@/lib/files/search";
 import { bytesOf, createFile } from "@/lib/files/create";
-import { deleteCreated, listCreated, type CreatedFile } from "@/lib/files/createdFiles";
+import { listCreated, type CreatedFile } from "@/lib/files/createdFiles";
 import { downloadFile } from "@/lib/files/download";
 import { clearHistory, listHistory, listUploads, type HistoryEntry, type UploadedFile } from "@/lib/files/uploads";
 import ConfirmButton from "./ConfirmButton";
+import DeleteCreatedButton from "./DeleteCreatedButton";
 import DeleteFileButton from "./DeleteFileButton";
 import styles from "./AccountPanel.module.css";
 
@@ -42,9 +43,14 @@ function UploadedRow({ file, onDeleted }: { file: UploadedFile; onDeleted: () =>
     <li className={styles.fileRow}>
       <div className={styles.fileText}>
         <p className={styles.fileName}>{file.name}</p>
-        <p className="muted">{`Uploaded · ${typeLabel(file.kind, file.format)} · ${formatSize(file.sizeBytes)}`}</p>
+        <p className="muted">
+          {`Uploaded · ${typeLabel(file.kind, file.format)} · `}
+          <span className={styles.fileSize}>{formatSize(file.sizeBytes)}</span>
+        </p>
       </div>
-      <DeleteFileButton name={file.name} file={file} onDeleted={onDeleted} />
+      <div className={styles.delete}>
+        <DeleteFileButton name={file.name} file={file} onDeleted={onDeleted} />
+      </div>
     </li>
   );
 }
@@ -69,11 +75,12 @@ function CreatedRow({ file, onDeleted }: { file: CreatedFile; onDeleted: () => v
   }
 
   return (
-    <li className={styles.fileRow}>
-      <div className={styles.wideFileText}>
+    <li className={styles.createdRow}>
+      <div className={styles.fileText}>
         <p className={styles.fileName}>{file.name}</p>
         <p className="muted">
-          {`Created · ${typeLabel(kindOf(format), format)} · ${formatSize(bytesOf(file.request))}`}
+          {`Created · ${typeLabel(kindOf(format), format)} · `}
+          <span className={styles.fileSize}>{formatSize(bytesOf(file.request))}</span>
         </p>
       </div>
       <button
@@ -85,18 +92,9 @@ function CreatedRow({ file, onDeleted }: { file: CreatedFile; onDeleted: () => v
       >
         {state === "busy" ? "Preparing…" : "Download"}
       </button>
-      <ConfirmButton
-        label="Delete"
-        name={`Delete ${file.name}`}
-        question="Delete this file?"
-        confirmLabel="Yes, delete"
-        busyLabel="Deleting…"
-        errorText="The file could not be deleted. Check your connection and try again."
-        action={async () => {
-          await deleteCreated(file.id);
-          onDeleted();
-        }}
-      />
+      <div className={styles.delete}>
+        <DeleteCreatedButton id={file.id} name={file.name} onDeleted={onDeleted} />
+      </div>
       {state === "failed" && (
         <p role="alert" className={styles.error}>
           The file could not be downloaded. Check your connection and try again.
