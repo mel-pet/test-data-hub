@@ -1,6 +1,6 @@
 # Login screen and guest mode
 
-Requirements: AUTH-1..AUTH-11 in [docs/requirements.md](../docs/requirements.md).
+Requirements: AUTH-1..AUTH-15 in [docs/requirements.md](../docs/requirements.md).
 Automated in: [tests/e2e/auth.spec.ts](../tests/e2e/auth.spec.ts).
 
 ## TC-AUTH-001: Opening the site shows only the login screen
@@ -251,3 +251,73 @@ Automated in: [tests/e2e/auth.spec.ts](../tests/e2e/auth.spec.ts).
 |---|------|-----------------|
 | 1 | Open `/login`, type a password, click the eye button | The password is shown as text |
 | 2 | Click "Continue as guest", close the popup, click "Log in" in the top bar | Login screen opens. The typed password is gone and the eye button is off |
+
+## TC-AUTH-023: Try demo opens the whole site without email and password
+
+- **Requirement:** AUTH-12, AUTH-13
+- **Priority:** High
+- **Automated:** Yes
+
+| # | Step | Expected result |
+|---|------|-----------------|
+| 1 | Open `/login`, click "Try demo" | Search page opens with the popup "Welcome to the demo" |
+| 2 | Click "Start exploring", then reload the page | The popup closes and does not come back |
+| 3 | Open the Upload and Create tabs | Both pages open |
+| 4 | Open the account panel | "Demo account" is shown instead of an email, with Your files and History |
+
+## TC-AUTH-024: A guest can switch to the demo
+
+- **Requirement:** AUTH-12
+- **Priority:** Medium
+- **Automated:** Yes
+
+| # | Step | Expected result |
+|---|------|-----------------|
+| 1 | Continue as guest, click "Log in" in the top bar | Login screen opens |
+| 2 | Click "Try demo", then "Start exploring" | Upload tab is visible; the guest popup is not shown |
+
+## TC-AUTH-025: If the demo does not work, the login screen explains it
+
+- **Requirement:** AUTH-12
+- **Priority:** High
+- **Automated:** Yes
+
+| # | Step | Expected result |
+|---|------|-----------------|
+| 1 | Open `/login`, turn the internet off, click "Try demo" | "The demo is not available right now…" is shown |
+| 2 | Turn the internet on, click "Continue as guest" | Search page opens |
+
+## TC-AUTH-026: Log out in the demo does not log out other visitors
+
+- **Requirement:** AUTH-14
+- **Priority:** High
+- **Automated:** Yes (checks the request; two browsers are manual)
+
+| # | Step | Expected result |
+|---|------|-----------------|
+| 1 | Click "Try demo" in two different browsers | Both are in the demo |
+| 2 | Log out in the first browser | Login screen opens there |
+| 3 | Use the site in the second browser for more than an hour | It is still in the demo |
+
+## TC-AUTH-027: A full demo account explains why a file is not uploaded
+
+- **Requirement:** AUTH-15
+- **Priority:** Medium
+- **Automated:** Yes (with a pretended list of 10 files)
+
+| # | Step | Expected result |
+|---|------|-----------------|
+| 1 | In the demo, upload files until there are 10 | All are uploaded |
+| 2 | Upload one more | "The demo account is full…" is shown |
+| 3 | Delete a file, click "Try again" | The file is uploaded |
+
+## TC-AUTH-028: Demo visitors cannot change the password
+
+- **Requirement:** AUTH-14
+- **Priority:** High
+- **Automated:** No (needs the real Supabase)
+
+| # | Step | Expected result |
+|---|------|-----------------|
+| 1 | In Supabase, SQL Editor, run `update auth.users set encrypted_password = 'x' where email = 'demo@example.com';` | Error "The demo account cannot be changed" |
+| 2 | Click "Try demo" on the site | The demo opens |

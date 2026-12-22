@@ -4,14 +4,17 @@ import { useLayoutEffect, useState, type FormEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { GUEST_COOKIE, GUEST_MAX_AGE_SECONDS, GUEST_POPUP_KEY } from "@/lib/auth/guest";
+import { DEMO_POPUP_KEY } from "@/lib/auth/demo";
 import { PASSWORD_RULES, isPasswordValid } from "@/lib/auth/passwordRules";
+import { logInToDemo } from "./actions";
 import styles from "./login.module.css";
 
 type Mode = "login" | "signup";
 
 const CONFIRM_ERROR = "The confirmation link is invalid or expired. Please try again.";
+const DEMO_ERROR = "The demo is not available right now. Try again later or continue as guest.";
 
-export default function LoginForm() {
+export default function LoginForm({ hasDemo }: { hasDemo: boolean }) {
   const router = useRouter();
   const params = useSearchParams();
   const initialError = params.get("error") === "confirm" ? CONFIRM_ERROR : "";
@@ -74,6 +77,21 @@ export default function LoginForm() {
       else setInfo("Almost done! Check your email and click the link to confirm your account.");
     }
 
+    setBusy(false);
+  }
+
+  async function tryDemo() {
+    setBusy(true);
+    setError("");
+    setInfo("");
+    // Also false if the request itself fails, e.g. without internet.
+    const isIn = await logInToDemo().catch(() => false);
+    if (isIn) {
+      sessionStorage.setItem(DEMO_POPUP_KEY, "1");
+      goToSite();
+    } else {
+      setError(DEMO_ERROR);
+    }
     setBusy(false);
   }
 
@@ -166,10 +184,19 @@ export default function LoginForm() {
 
       <div className={styles.divider}>or</div>
 
+      {hasDemo && (
+        <div className={styles.demo}>
+          <button type="button" onClick={tryDemo} disabled={busy} className={styles.guest}>
+            Try demo
+          </button>
+          <p className={styles.hint}>Everything is open, no sign-up needed.</p>
+        </div>
+      )}
+
       <button type="button" onClick={continueAsGuest} className={styles.guest}>
         Continue as guest
       </button>
-      <p className={styles.hint}>Guests can search and download, but not upload.</p>
+      <p className={styles.hint}>Only search and download.</p>
     </div>
   );
 }

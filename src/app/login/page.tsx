@@ -15,7 +15,8 @@ export default function LoginPage() {
         <Logo size={180} />
       </div>
       <Suspense>
-        <LoginForm />
+        {/* Without the password the demo is not set up yet, so there is no button (AUTH-12). */}
+        <LoginForm hasDemo={Boolean(process.env.DEMO_PASSWORD)} />
       </Suspense>
     </main>
   );

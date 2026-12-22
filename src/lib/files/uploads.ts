@@ -1,5 +1,6 @@
 import { Upload } from "tus-js-client";
 import { MIME_TYPES, type FileFormat } from "@/lib/fileTypes";
+import { DEMO_EMAIL, DEMO_MAX_FILES } from "@/lib/auth/demo";
 import { createClient } from "@/lib/supabase/client";
 import { MB, type TestFile } from "./catalog";
 import { announceDeleted } from "./deletedFiles";
@@ -71,6 +72,7 @@ export type UploadJob = {
 };
 
 export class LoggedOutError extends Error {}
+export class DemoFullError extends Error {}
 
 async function getSession() {
   const { data } = await createClient().auth.getSession();
@@ -80,11 +82,14 @@ async function getSession() {
 
 export async function uploadFile(job: UploadJob, onProgress: (percent: number) => void): Promise<StoredFile> {
   const supabase = createClient();
-  const userId = (await getSession()).user.id;
+  const { user } = await getSession();
+  const userId = user.id;
   const kind = kindOf(job.format);
   const path = `${userId}/${job.id}.${job.format}`;
 
   if (!job.isStored) {
+    // The database refuses too; this check is here to explain why (AUTH-15).
+    if (user.email === DEMO_EMAIL && (await listUploads(userId)).length >= DEMO_MAX_FILES) throw new DemoFullError();
     await sendFile(job, path, onProgress);
     job.isStored = true;
   }

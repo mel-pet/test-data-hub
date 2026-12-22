@@ -39,6 +39,7 @@ export default defineConfig({
       env: {
         NEXT_PUBLIC_SUPABASE_URL: `http://127.0.0.1:${SUPABASE_PORT}`,
         NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "test-key",
+        DEMO_PASSWORD: "Test-1",
       },
       reuseExistingServer: !process.env.CI,
       timeout: 180_000,
