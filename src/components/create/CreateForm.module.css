@@ -180,44 +180,76 @@ select.input {
 
 @media (max-width: 600px) {
   .form {
-    gap: 16px;
-    margin-top: 16px;
-    padding: 16px;
+    gap: 12px;
+    margin-top: 12px;
+    padding: 14px;
+    border-radius: 16px;
   }
 
   .choice legend,
   .field label {
-    margin-bottom: 6px;
+    margin-bottom: 4px;
+    font-size: 13px;
   }
 
   .choice span {
-    min-width: 72px;
-    padding: 9px 16px;
+    min-width: 62px;
+    padding: 7px 12px;
+    font-size: 14px;
+    border-radius: 10px;
   }
 
+  /* The buttons look smaller, but a tap a little above or below still counts (STY-4). */
+  .choice input {
+    inset: -4px 0;
+  }
+
+  .fields {
+    gap: 12px;
+  }
+
+  /* Size on its own line, Width and Height next to each other under it */
+  .field:first-child {
+    flex-basis: 100%;
+  }
+
+  /* The text stays 16 px, otherwise iPhone zooms the page in when the field is tapped. */
   .input {
-    height: 44px;
+    width: 100px;
+    height: 40px;
+    padding: 0 12px;
+    border-radius: 10px;
+  }
+
+  select.input {
+    width: 74px;
+  }
+
+  .number .input {
+    padding-right: 36px;
+  }
+
+  .arrows {
+    width: 32px;
+    border-radius: 0 9px 9px 0;
+  }
+
+  .hint,
+  .problem {
+    font-size: 13px;
   }
 
   .submit {
     width: 100%;
-    padding: 11px 24px;
+    padding: 10px 24px;
+    font-size: 15px;
+    border-radius: 10px;
   }
 }
 
-/* The narrowest phones: three choices in one line, smaller fields. */
+/* The narrowest phones: three choices in one line. */
 @media (max-width: 374px) {
   .choice span {
     min-width: 0;
-    padding: 10px 14px;
-  }
-
-  /* Width and Height next to each other */
-  .fields {
-    gap: 16px 10px;
-  }
-
-  .number .input {
-    width: 112px;
   }
 }

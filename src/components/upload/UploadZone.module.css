@@ -137,6 +137,13 @@
     font-size: 18px;
   }
 
+  /* On its own line with a gap above, so that it does not look like one more type of files. */
+  .limit {
+    flex-basis: 100%;
+    margin-top: 8px;
+    text-align: center;
+  }
+
   .items {
     margin-top: 16px;
   }

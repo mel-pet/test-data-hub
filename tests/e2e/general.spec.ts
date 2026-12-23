@@ -36,7 +36,12 @@ test("TC-GEN-005: Search, Upload and Create are a little smaller on a phone", as
   await page.setViewportSize({ width: 390, height: 650 });
   await logIn(page);
   await expect(page.getByRole("heading", { name: "Search" })).toHaveCSS("font-size", "24px");
-  await expect(page.getByRole("button", { name: "Download" }).nth(2)).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole("button", { name: "Download" }).nth(3)).toBeInViewport({ ratio: 1 });
+  const filterTops = await page
+    .getByRole("button", { name: /^(Format|Type|Size)/ })
+    .evaluateAll((buttons) => buttons.map((button) => button.getBoundingClientRect().top));
+  expect(filterTops).toHaveLength(3);
+  expect(new Set(filterTops).size, "all filters are on one line").toBe(1);
   // iPhone zooms the page in when the text of a tapped field is smaller than 16 px.
   await expect(page.getByPlaceholder("Search by file name")).toHaveCSS("font-size", "16px");
 
@@ -46,9 +51,14 @@ test("TC-GEN-005: Search, Upload and Create are a little smaller on a phone", as
   await page.mouse.click(tab.x + tab.width / 2, tab.y + tab.height + 6);
   await expect(page).toHaveURL("/upload");
   await expect(page.getByRole("button", { name: /Drop files here/ })).toBeInViewport({ ratio: 1 });
+  // The size limit is under all the types, not in a line with them.
+  const audio = (await page.getByText("Audio: MP3, WAV, OGG").boundingBox())!;
+  const limit = (await page.getByText("Up to 50 MB each").boundingBox())!;
+  expect(limit.y).toBeGreaterThan(audio.y + audio.height);
 
   await page.getByRole("link", { name: "Create" }).click();
   await expect(page.getByRole("button", { name: "Create file" })).toBeInViewport({ ratio: 1 });
+  await expect(page.getByText(/^The file opens normally/)).toBeInViewport({ ratio: 1 });
   await expect(page.getByRole("spinbutton").or(page.getByRole("textbox")).first()).toHaveCSS("font-size", "16px");
 });
 

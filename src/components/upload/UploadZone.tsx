@@ -175,7 +175,7 @@ export default function UploadZone() {
           <span>Images: JPG, PNG, GIF</span>
           <span>Videos: MP4, WebM, MOV</span>
           <span>Audio: MP3, WAV, OGG</span>
-          <span>Up to {MAX_MB} MB each</span>
+          <span className={styles.limit}>Up to {MAX_MB} MB each</span>
         </span>
       </button>
       <input
