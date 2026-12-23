@@ -73,3 +73,17 @@ TC-NAV-003 and TC-NAV-004 need a logged-in test user, so for now they are checke
 | # | Step | Expected result |
 |---|------|-----------------|
 | 1 | Open `/` as a guest on a phone (or make the window 375 px wide) | Logo picture, Search tab, Log in and Sign up are on one line and fully visible |
+
+## TC-NAV-007: Logo on the login screen takes a guest back to Search
+
+- **Requirement:** NAV-1, AUTH-1
+- **Priority:** Medium
+- **Automated:** Yes (computer and phone 375 px)
+- **Found as a bug:** a guest who opened Log in or Sign up could not go back by the logo.
+
+| # | Step | Expected result |
+|---|------|-----------------|
+| 1 | Continue as guest, close the popup, click "Log in" in the top bar | Login screen opens |
+| 2 | Click the large logo | Search page opens, without the guest popup |
+| 3 | Click "Sign up" in the top bar, then the large logo | Search page opens |
+| 4 | Clear the site cookies, open the site and click the large logo | Nothing happens: the login screen stays, the logo is not a link |

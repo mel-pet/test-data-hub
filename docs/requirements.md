@@ -59,7 +59,7 @@ MediaNeed is a website with test data for testing. Anyone can find, download and
 
 | ID | Requirement |
 |----|-------------|
-| NAV-1 | Logo on the left; clicking it opens the Search page. |
+| NAV-1 | Logo on the left; clicking it opens the Search page. On the login screen, which has no top bar, the large logo does the same for a guest who opened Log in or Sign up. For a visitor who has not entered yet it is only a picture. |
 | NAV-2 | Three tabs: **Search**, **Upload** and **Create**. The active tab is highlighted. |
 | NAV-3 | Account icon on the right; it opens the Account panel (ACC-4). Guests see Log in and Sign up buttons there instead (AUTH-6). |
 | NAV-4 | On a phone screen (from 320 px wide) the whole top bar fits on one line; the logo is shown without the site name next to it. |
