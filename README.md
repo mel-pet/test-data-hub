@@ -50,9 +50,9 @@ As of 23 December 2026:
 
 | How many | What | Where |
 |----------|------|-------|
-| **27** | bugs found and described, 26 of them already fixed | [Issues with the label "bug"](https://github.com/mel-pet/test-data-hub/issues?q=is%3Aissue%20label%3Abug) |
-| **117** | test cases linked to the requirements, 102 of them automated fully or partly | [test-cases/](test-cases) |
-| **147** | automated tests in Playwright, run on every pull request | [tests/e2e/](tests/e2e) |
+| **27** | bugs found, described and fixed | [Issues with the label "bug"](https://github.com/mel-pet/test-data-hub/issues?q=is%3Aissue%20label%3Abug) |
+| **118** | test cases linked to the requirements, 103 of them automated fully or partly | [test-cases/](test-cases) |
+| **153** | automated tests in Playwright, run on every pull request | [tests/e2e/](tests/e2e) |
 
 There are also separate [security](test-cases/security.md) and [accessibility](test-cases/accessibility.md) checks.
 
