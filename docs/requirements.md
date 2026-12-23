@@ -26,7 +26,7 @@ MediaNeed is a website with test data for testing. Anyone can find, download and
 | STY-1 | Main colors: soft lavender details with restrained deep purple accents. |
 | STY-2 | The look is gentle and calm, but not "girly" (no glitter, no hearts, no excessive pink). |
 | STY-3 | Every page has pale clouds in the background, small and large, spread evenly like in the sky, in the same shape as in the logo. They stay behind the content, do not make text harder to read and do not block clicks. On the Search page there are also some around the heading, the search field and the filters, above the list. On tablets and phones there are fewer of them, away from the text. |
-| STY-4 | On a phone (up to 600 px wide) the content of the Search, Upload and Create pages is a little smaller than on a computer, so that more fits on the screen. The tabs in the top bar are not made smaller: their text is as big as on a computer (a little smaller only on the narrowest phones, under 375 px). Create and Search are the most compact, for example all three filters of Search are on one line on a common phone (from 390 px wide). On Upload the size limit is on its own line under the types, so that it does not look like one more type. The text stays readable, buttons and fields stay easy to tap, and tapping a field does not zoom the page in. |
+| STY-4 | On a phone (up to 600 px wide) the content of the Search, Upload and Create pages is a little smaller than on a computer, so that more fits on the screen. The tabs in the top bar are not made smaller: their text is as big as on a computer (a little smaller only on the narrowest phones, under 375 px). Create and Search are the most compact, for example all three filters of Search are on one line on a common phone (from 390 px wide). The text stays readable, buttons and fields stay easy to tap, and tapping a field does not zoom the page in. |
 | STY-5 | Contrast follows WCAG 2.2 AA: at least 4.5:1 for text, on lavender backgrounds too, and at least 3:1 for the borders of text fields. The active field has a dark purple border or outline. |
 
 ### Logo
@@ -96,7 +96,7 @@ MediaNeed is a website with test data for testing. Anyone can find, download and
 
 | ID | Requirement |
 |----|-------------|
-| UPL-1 | A large lavender drag-and-drop zone; clicking it also opens the file picker. Several files can be added at once; they are uploaded one after another. |
+| UPL-1 | A large lavender drag-and-drop zone; clicking it also opens the file picker. Several files can be added at once; they are uploaded one after another. The zone is low enough that the first uploaded files are visible under it on a laptop without scrolling. The size limit is on its own line under the types, so that it does not look like one more type. |
 | UPL-2 | Only logged-in users can upload. |
 | UPL-3 | The site detects the file's format and size automatically. The format is taken from the content, not from the name. If the ending of the name is wrong (a JPG called `photo.png`), it is corrected and the page says so. |
 | UPL-4 | The site accepts only the 9 supported formats and shows a clear error for any other file. |
