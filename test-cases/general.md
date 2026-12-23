@@ -48,4 +48,5 @@ Automated in: [tests/e2e/general.spec.ts](../tests/e2e/general.spec.ts).
 |---|------|-----------------|
 | 1 | Log in on a phone (or make the window 390 x 650 px) and open Search, Upload and Create | The headings are smaller than on a computer, the text is easy to read and the clouds are not behind it |
 | 2 | Look at the bottom of each page without scrolling | Search shows at least 3 files, Upload the whole upload zone, Create the **Create file** button |
-| 3 | On an iPhone tap the search field and the **Size** field | The page does not zoom in |
+| 3 | Tap each tab, also a little above and below its text | The page of that tab opens |
+| 4 | On an iPhone tap the search field and the **Size** field | The page does not zoom in |

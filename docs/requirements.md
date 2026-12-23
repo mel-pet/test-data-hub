@@ -23,7 +23,7 @@ MediaNeed is a website with test data for testing. Anyone can find, download and
 | STY-1 | Main colors: soft lavender details with restrained deep purple accents. |
 | STY-2 | The look is gentle and calm, but not "girly" (no glitter, no hearts, no excessive pink). |
 | STY-3 | Every page has pale clouds in the background, small and large, spread evenly like in the sky, in the same shape as in the logo. They stay behind the content, do not make text harder to read and do not block clicks. On the Search page there are also some around the heading, the search field and the filters, above the list. On tablets and phones there are fewer of them, away from the text. |
-| STY-4 | On a phone (up to 600 px wide) the content of the Search, Upload and Create pages is a little smaller than on a computer, so that more fits on the screen. The text stays readable, buttons and fields stay easy to tap, and tapping a field does not zoom the page in. |
+| STY-4 | On a phone (up to 600 px wide) the top bar and the content of the Search, Upload and Create pages are a little smaller than on a computer, so that more fits on the screen. The text stays readable, buttons and fields stay easy to tap, and tapping a field does not zoom the page in. |
 
 ### Logo
 

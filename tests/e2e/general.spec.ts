@@ -61,7 +61,11 @@ test("TC-GEN-004: Search, Upload and Create are a little smaller on a phone", as
   // iPhone zooms the page in when the text of a tapped field is smaller than 16 px.
   await expect(page.getByPlaceholder("Search by file name")).toHaveCSS("font-size", "16px");
 
-  await page.getByRole("link", { name: "Upload" }).click();
+  // The tabs look small, but a tap a little above or below them counts too.
+  const tab = (await page.getByRole("link", { name: "Upload" }).boundingBox())!;
+  expect(tab.height).toBeLessThan(32);
+  await page.mouse.click(tab.x + tab.width / 2, tab.y + tab.height + 6);
+  await expect(page).toHaveURL("/upload");
   await expect(page.getByRole("button", { name: /Drop files here/ })).toBeInViewport({ ratio: 1 });
 
   await page.getByRole("link", { name: "Create" }).click();
