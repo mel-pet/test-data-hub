@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { logIn } from "./logIn";
 
 // Test cases: test-cases/navigation.md
 // These run as a guest. Upload and Account tabs need a logged-in test user (not automated yet).
@@ -66,3 +67,35 @@ test("TC-NAV-007: Logo on the login screen is not a link before entering the sit
   await expect(page).toHaveURL("/login");
   await expect(page.getByRole("link")).toHaveCount(0);
 });
+
+for (const width of [320, 375, 1280]) {
+  for (const user of ["guest", "logged-in user"]) {
+    test(`TC-NAV-008: Page does not jump down when the top bar appears (${user}, ${width} px)`, async ({ page, browser, baseURL }) => {
+      const viewport = { width, height: 740 };
+      await page.setViewportSize(viewport);
+      if (user === "guest") await page.goto("/");
+      else await logIn(page);
+      await expect(page.getByTestId("logo")).toBeVisible();
+
+      // Without JavaScript the page stays as it is before the top bar comes from the server.
+      const early = await browser.newContext({
+        baseURL,
+        viewport,
+        javaScriptEnabled: false,
+        storageState: await page.context().storageState(),
+      });
+      const earlyPage = await early.newPage();
+      for (const path of user === "guest" ? ["/"] : ["/", "/upload", "/create"]) {
+        await page.goto(path);
+        await expect(page.getByTestId("logo")).toBeVisible();
+        await earlyPage.goto(path);
+        await expect(earlyPage.getByTestId("logo")).toBeHidden();
+
+        const heading = (await page.getByRole("heading", { level: 1 }).boundingBox())!;
+        const earlyHeading = (await earlyPage.getByRole("heading", { level: 1 }).boundingBox())!;
+        expect(earlyHeading.y).toBeCloseTo(heading.y, 0);
+      }
+      await early.close();
+    });
+  }
+}

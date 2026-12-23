@@ -69,6 +69,7 @@ MediaNeed is a website with test data for testing. Anyone can find, download and
 | NAV-2 | Three tabs: **Search**, **Upload** and **Create**. The active tab is highlighted. |
 | NAV-3 | Account icon on the right; it opens the Account panel (ACC-4). Guests see Log in and Sign up buttons there instead (AUTH-6). |
 | NAV-4 | On a phone screen (from 320 px wide) the whole top bar fits on one line; the logo is shown without the site name next to it. |
+| NAV-5 | The page does not move while it opens: the place of the top bar is kept from the start, even if its tabs and buttons appear a moment later. |
 
 ## 6. Search page
 

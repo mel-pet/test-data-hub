@@ -2,6 +2,8 @@
   display: flex;
   align-items: center;
   gap: 32px;
+  /* The same for guests, logged-in users and the empty bar shown at first, so that the page does not move (NAV-5). */
+  min-height: 63px;
   padding: 12px 24px;
   background: #fff;
   border-bottom: 1px solid var(--lavender-200);
@@ -72,6 +74,7 @@
 @media (max-width: 600px) {
   .bar {
     gap: 10px;
+    min-height: 48px;
     padding: 6px 12px;
   }
 

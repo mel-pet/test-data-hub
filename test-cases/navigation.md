@@ -87,3 +87,16 @@ TC-NAV-003 and TC-NAV-004 need a logged-in test user, so for now they are checke
 | 2 | Click the large logo | Search page opens, without the guest popup |
 | 3 | Click "Sign up" in the top bar, then the large logo | Search page opens |
 | 4 | Clear the site cookies, open the site and click the large logo | Nothing happens: the login screen stays, the logo is not a link |
+
+## TC-NAV-008: Page does not jump down when the top bar appears
+
+- **Requirement:** NAV-5
+- **Priority:** Medium
+- **Automated:** Yes (phone 320 and 375 px, computer 1280 px; guest and logged-in user)
+- **Found as a bug:** the page moved down when the top bar appeared a moment later than the page; found by unstable automated tests.
+
+| # | Step | Expected result |
+|---|------|-----------------|
+| 1 | Open `/` as a guest on a slow connection (DevTools > Network > Slow 4G) and watch the heading "Search" | An empty white bar is at the top at first; when the tabs and buttons appear in it, the heading and the filters stay in place |
+| 2 | Repeat as a logged-in user on Search, Upload and Create | The same |
+| 3 | Log out and open `/login` on the slow connection | No white bar appears at the top |

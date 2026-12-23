@@ -12,6 +12,23 @@ const allTabs = [
   { href: "/create", label: "Create", guest: false },
 ];
 
+// Keeps the place of the top bar until it comes from the server, so that the page under it does not jump down (NAV-5).
+export function TopBarPlaceholder() {
+  // The login screen has no top bar (AUTH-1).
+  if (usePathname() === "/login") return null;
+
+  return (
+    <div className={styles.bar} aria-hidden="true">
+      <span className={styles.brand}>
+        <Logo />
+        <span>MediaNeed</span>
+      </span>
+      {/* An empty tab: it makes the line as high as the real tabs do. */}
+      <span className={styles.tab}>&nbsp;</span>
+    </div>
+  );
+}
+
 // Guests see only Search, plus Log in and Sign up buttons instead of the account icon (AUTH-6, NAV-3).
 export default function TopBar({ isGuest, email, userId }: { isGuest: boolean; email?: string; userId?: string }) {
   const pathname = usePathname();
