@@ -41,3 +41,28 @@ for (const width of [320, 375]) {
     }
   });
 }
+
+for (const width of [1280, 375]) {
+  test(`TC-NAV-007: Logo on the login screen takes a guest back to Search (${width} px)`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 740 });
+    await page.goto("/");
+    for (const name of ["Log in", "Sign up"]) {
+      await page.getByRole("link", { name }).click();
+      await expect(page.getByRole("heading", { name })).toBeVisible();
+      await page.getByRole("link", { name: "Back to Search" }).click();
+      await expect(page).toHaveURL("/");
+      await expect(page.getByRole("heading", { name: "Search" })).toBeVisible();
+      await expect(page.getByRole("dialog")).toHaveCount(0);
+    }
+  });
+}
+
+test("TC-NAV-007: Logo on the login screen is not a link before entering the site", async ({ page, context }) => {
+  await context.clearCookies();
+  await page.goto("/");
+  await expect(page).toHaveURL("/login");
+  await expect(page.getByTestId("login-logo").locator("svg:visible")).toHaveCount(1);
+  await page.getByTestId("login-logo").click();
+  await expect(page).toHaveURL("/login");
+  await expect(page.getByRole("link")).toHaveCount(0);
+});
