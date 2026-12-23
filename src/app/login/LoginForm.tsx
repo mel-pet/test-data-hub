@@ -13,12 +13,25 @@ import styles from "./login.module.css";
 
 type Mode = "login" | "signup";
 
-const CONFIRM_ERROR = "The confirmation link is invalid or expired. Please try again.";
+const CONFIRM_ERROR = "The confirmation link is invalid or expired. Try to log in: if the email is not confirmed yet, you can get a new letter.";
 const DEMO_ERROR = "The demo is not available right now. Try again later or continue as guest.";
 
 // Without internet Supabase gives only the browser's technical text, e.g. "Failed to fetch".
-const errorText = (error: AuthError) =>
-  isAuthRetryableFetchError(error) ? "Could not connect. Check your connection and try again." : error.message;
+function errorText(error: AuthError) {
+  if (isAuthRetryableFetchError(error)) return "Could not connect. Check your connection and try again.";
+  if (error.code === "over_email_send_rate_limit") {
+    // Supabase uses this code for two limits: a pause between letters to one address, whose text names the seconds,
+    // and the number of letters an hour for the whole site.
+    const seconds = error.message.match(/after (\d+) second/)?.[1];
+    return seconds
+      ? `The letter was not sent: it is too soon after the previous one. Try again in ${seconds} seconds.`
+      : "The letter was not sent: the site has reached its limit of letters for now. Try again in an hour.";
+  }
+  return error.message;
+}
+
+// The link in the letter opens this address (src/app/auth/callback).
+const confirmAddress = () => `${window.location.origin}/auth/callback`;
 
 export default function LoginForm({ hasDemo }: { hasDemo: boolean }) {
   const router = useRouter();
@@ -30,6 +43,8 @@ export default function LoginForm({ hasDemo }: { hasDemo: boolean }) {
   const [password, setPassword] = useState("");
   const [error, setError] = useState(initialError);
   const [info, setInfo] = useState("");
+  // The address that waits for confirmation: while it is set, the letter can be sent again (AUTH-18).
+  const [unconfirmedEmail, setUnconfirmedEmail] = useState("");
   const [busy, setBusy] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
@@ -48,6 +63,7 @@ export default function LoginForm({ hasDemo }: { hasDemo: boolean }) {
     router.replace(isLogin ? "/login?mode=signup" : "/login");
     setError("");
     setInfo("");
+    setUnconfirmedEmail("");
   }
 
   function goToSite() {
@@ -65,23 +81,49 @@ export default function LoginForm({ hasDemo }: { hasDemo: boolean }) {
     setBusy(true);
     setError("");
     setInfo("");
+    setUnconfirmedEmail("");
     const supabase = createClient();
 
     if (isLogin) {
       const { error } = await supabase.auth.signInWithPassword({ email, password });
       if (!error) return goToSite(); // the buttons stay off until the site opens
-      setError(errorText(error));
+      if (error.code === "email_not_confirmed") {
+        setUnconfirmedEmail(email);
+        setError(`Your email is not confirmed yet. Click the link in the letter we sent to ${email}.`);
+      } else setError(errorText(error));
     } else {
       const { data, error } = await supabase.auth.signUp({
         email,
         password,
-        options: { emailRedirectTo: `${window.location.origin}/auth/callback` },
+        options: { emailRedirectTo: confirmAddress() },
       });
       if (data.session) return goToSite();
       if (error) setError(errorText(error));
-      else setInfo("Almost done! Check your email and click the link to confirm your account.");
+      else {
+        setUnconfirmedEmail(email);
+        setInfo("Almost done! Check your email and click the link to confirm your account.");
+      }
     }
 
+    setBusy(false);
+  }
+
+  async function sendLetterAgain() {
+    setBusy(true);
+    setError("");
+    setInfo("");
+    const { error } = await createClient().auth.resend({
+      type: "signup",
+      email: unconfirmedEmail,
+      options: { emailRedirectTo: confirmAddress() },
+    });
+    if (error) setError(errorText(error));
+    else {
+      // Supabase also answers "OK" without sending anything if the email is already confirmed.
+      setInfo(
+        `A new letter is on its way to ${unconfirmedEmail}. Check the Spam folder too. If this email is already confirmed, just log in.`,
+      );
+    }
     setBusy(false);
   }
 
@@ -89,6 +131,7 @@ export default function LoginForm({ hasDemo }: { hasDemo: boolean }) {
     setBusy(true);
     setError("");
     setInfo("");
+    setUnconfirmedEmail("");
     // Also false if the request itself fails, e.g. without internet.
     const isIn = await logInToDemo().catch(() => false);
     if (isIn) {
@@ -172,6 +215,14 @@ export default function LoginForm({ hasDemo }: { hasDemo: boolean }) {
         {info && (
           <p role="status" className={styles.info}>
             {info}
+          </p>
+        )}
+        {unconfirmedEmail && (
+          <p className={styles.letter}>
+            No letter?{" "}
+            <button type="button" onClick={sendLetterAgain} disabled={busy} className={styles.link}>
+              Send it again
+            </button>
           </p>
         )}
 

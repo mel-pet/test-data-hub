@@ -167,6 +167,7 @@
 
 .error,
 .info {
+  overflow-wrap: anywhere; /* the text may hold a long email */
   font-size: 14px;
   padding: 10px 12px;
   border-radius: 10px;
@@ -180,6 +181,16 @@
 .info {
   color: var(--purple-700);
   background: var(--lavender-100);
+}
+
+.letter {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.link:disabled {
+  opacity: 0.6;
+  cursor: wait;
 }
 
 .passwordBox {

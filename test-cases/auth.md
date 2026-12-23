@@ -360,6 +360,44 @@ Automated in: [tests/e2e/auth.spec.ts](../tests/e2e/auth.spec.ts).
 | 1 | Open `/login`, enter an email and a password, turn the internet off, click "Log in" | "Could not connect. Check your connection and try again." is shown |
 | 2 | Repeat with "Sign up" | The same error |
 
+## TC-AUTH-034: A lost confirmation letter can be sent again from Log in
+
+- **Requirement:** AUTH-18
+- **Priority:** High
+- **Automated:** Yes (with pretended answers of Supabase; the real letter is manual)
+- **Found as a bug:** only "Email not confirmed" was shown, with no way to get a new letter.
+
+| # | Step | Expected result |
+|---|------|-----------------|
+| 1 | Sign up with a new email and delete the letter | "Almost done!…" is shown on the site |
+| 2 | Wait a minute, open Log in, enter the same email and password | "Your email is not confirmed yet…" with the button "Send it again" |
+| 3 | Click "Send it again" | "A new letter is on its way to…" with the right email; the letter arrives |
+| 4 | Click the link in the new letter | The site opens, the user is logged in |
+
+## TC-AUTH-035: The confirmation letter can be sent again right after Sign up
+
+- **Requirement:** AUTH-18
+- **Priority:** Medium
+- **Automated:** Yes (with pretended answers of Supabase)
+
+| # | Step | Expected result |
+|---|------|-----------------|
+| 1 | Sign up with a new email | "Almost done!…" with the button "Send it again" |
+| 2 | Wait a minute, click "Send it again" | "A new letter is on its way to…"; the letter arrives |
+
+## TC-AUTH-036: If the letter was not sent again, the error says so
+
+- **Requirement:** AUTH-18
+- **Priority:** High
+- **Automated:** Yes (with pretended answers of Supabase)
+
+| # | Step | Expected result |
+|---|------|-----------------|
+| 1 | Sign up with a new email and click "Send it again" at once | "The letter was not sent: it is too soon…" with the number of seconds. "A new letter is on its way" is not shown |
+| 2 | Ask for letters until the limit of the whole site is reached (a few an hour) | "The letter was not sent: the site has reached its limit of letters for now. Try again in an hour." |
+| 3 | Turn the internet off, click "Send it again" | "Could not connect. Check your connection and try again." |
+| 4 | Turn the internet on, wait, click "Send it again" | "A new letter is on its way to…" |
+
 ## TC-AUTH-032: Continue as guest cannot be clicked while the login is in progress
 
 - **Requirement:** AUTH-11

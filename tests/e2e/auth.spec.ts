@@ -383,6 +383,73 @@ for (const button of ["Log in", "Sign up"]) {
   });
 }
 
+// Pretends to be Supabase, which sends real letters.
+const answer = (page: Page, address: string, status: number, json: object) =>
+  page.route(`**/auth/v1/${address}*`, (route) =>
+    route.fulfill({ status, json, headers: { "Access-Control-Allow-Origin": "*" } }),
+  );
+
+async function logInUnconfirmed(page: Page) {
+  await page.goto("/login");
+  await answer(page, "token", 400, { code: 400, error_code: "email_not_confirmed", msg: "Email not confirmed" });
+  await typeLogin(page);
+  await page.getByRole("button", { name: "Log in", exact: true }).click();
+  await expect(page.getByText("Your email is not confirmed yet.")).toBeVisible();
+}
+
+const sendAgain = (page: Page) => page.getByRole("button", { name: "Send it again" });
+const newLetter = (page: Page) => page.getByText("A new letter is on its way to someone@example.com.");
+
+test("TC-AUTH-034: A lost confirmation letter can be sent again from Log in", async ({ page }) => {
+  await logInUnconfirmed(page);
+  await answer(page, "resend", 200, {});
+  // The letter goes to the address of the failed Log in, even if the field has changed since.
+  await page.getByLabel("Email").fill("other@example.com");
+  const request = page.waitForRequest((r) => r.url().includes("/auth/v1/resend") && r.method() === "POST");
+  await sendAgain(page).click();
+  expect((await request).postDataJSON()).toMatchObject({ type: "signup", email: "someone@example.com" });
+  expect(decodeURIComponent((await request).url())).toContain("/auth/callback");
+  await expect(newLetter(page)).toBeVisible();
+  await expect(page.getByText("Your email is not confirmed yet.")).toBeHidden();
+});
+
+test("TC-AUTH-035: The confirmation letter can be sent again right after Sign up", async ({ page }) => {
+  await page.goto("/login?mode=signup");
+  await answer(page, "signup", 200, { id: "1", email: "someone@example.com", identities: [{}] });
+  await answer(page, "resend", 200, {});
+  await expect(sendAgain(page)).toHaveCount(0);
+  await typeLogin(page);
+  await page.locator("form").getByRole("button", { name: "Sign up", exact: true }).click();
+  await expect(page.getByText("Almost done!")).toBeVisible();
+  await sendAgain(page).click();
+  await expect(newLetter(page)).toBeVisible();
+});
+
+const tooManyLetters = { code: 429, error_code: "over_email_send_rate_limit" };
+
+test("TC-AUTH-036: If the letter was not sent again, the error says so", async ({ page }) => {
+  await logInUnconfirmed(page);
+
+  await answer(page, "resend", 429, { ...tooManyLetters, msg: "For security purposes, you can only request this after 42 seconds." });
+  await sendAgain(page).click();
+  await expect(page.getByText("The letter was not sent: it is too soon after the previous one. Try again in 42 seconds.")).toBeVisible();
+  await expect(newLetter(page)).toBeHidden();
+
+  await answer(page, "resend", 429, { ...tooManyLetters, msg: "email rate limit exceeded" });
+  await sendAgain(page).click();
+  await expect(page.getByText("The letter was not sent: the site has reached its limit of letters for now.")).toBeVisible();
+  await expect(newLetter(page)).toBeHidden();
+
+  await page.route("**/auth/v1/resend*", (route) => route.abort());
+  await sendAgain(page).click();
+  await expect(page.getByText("Could not connect. Check your connection and try again.")).toBeVisible();
+
+  // The user can still try again later.
+  await answer(page, "resend", 200, {});
+  await sendAgain(page).click();
+  await expect(newLetter(page)).toBeVisible();
+});
+
 test("TC-AUTH-032: Continue as guest cannot be clicked while the login is in progress", async ({ page }) => {
   await page.goto("/login");
   let answer = () => {};
