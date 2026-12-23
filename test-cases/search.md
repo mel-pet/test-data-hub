@@ -176,3 +176,19 @@ Precondition for every case: the Search page `/` is open as a guest, the popup i
 |---|------|-----------------|
 | 1 | Tick one Type, then a Format it does not belong to | The Type stays ticked; the message names that Type and Format |
 | 2 | Repeat for every Type with both other Formats | The same each time |
+
+## TC-SRCH-015: Download on an iPhone opens the system menu
+
+- **Requirement:** SRCH-13
+- **Priority:** High
+- **Automated:** Partly (the site's side, with a stand-in for the system menu; the menu itself needs a real iPhone)
+
+| # | Step | Expected result |
+|---|------|-----------------|
+| 1 | On an iPhone open the site in Safari and tap Download on a picture | The system menu opens; the file has the name from the row |
+| 2 | Choose Save Image | The picture is in Photos |
+| 3 | Tap Download on a video and an audio file, choose Save to Files | The files are in Files and open |
+| 4 | Tap Download and close the menu without saving | The button says Download again; there is no error; History has no new entry |
+| 5 | Open the site from a link in another app (e.g. a messenger) and repeat steps 1–2 | The same; the picture does not open on the whole screen instead of being saved |
+| 6 | Tap Download on `test-pattern-50mb.mp4` | The menu opens, or the button changes to Save and the menu opens after tapping it |
+| 7 | On a computer click Download | The file is saved right away, without the menu |

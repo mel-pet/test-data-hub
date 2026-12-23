@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { test, expect, type Page } from "@playwright/test";
+import { devices, expect, test, type Page } from "@playwright/test";
 import { TEST_FILES } from "../../src/lib/files/catalog";
 
 // Test cases: test-cases/search.md
@@ -354,4 +354,65 @@ test("TC-SRCH-014: Every Type and Format mismatch is explained", async ({ page }
       await page.getByRole("button", { name: "Clear all" }).click();
     }
   }
+});
+
+test.describe("on an iPhone", () => {
+  test.use({ userAgent: devices["iPhone 15"].userAgent });
+
+  // A stand-in for the iPhone's system menu. Each answer is for one opening: null means "saved",
+  // otherwise it is the name of the error the browser gives.
+  async function mockShareMenu(page: Page, answers: (string | null)[]) {
+    await page.addInitScript((answers) => {
+      const shared: string[] = [];
+      Object.assign(window, { shared });
+      Object.assign(navigator, {
+        canShare: () => true,
+        share: async ({ files }: { files: File[] }) => {
+          shared.push(`${files[0].name} ${files[0].type} ${files[0].size}`);
+          const error = answers.shift();
+          if (error) throw new DOMException("", error);
+        },
+      });
+    }, answers);
+    await page.reload();
+  }
+  const shared = (page: Page) => page.evaluate(() => (window as unknown as { shared: string[] }).shared);
+
+  test("TC-SRCH-015: Download opens the system menu", async ({ page }) => {
+    let savedFromLink = 0;
+    page.on("download", () => savedFromLink++);
+    await mockShareMenu(page, [null, "AbortError"]);
+    const button = page.getByRole("button", { name: "Download bouncing-ball.gif" });
+    const file = "bouncing-ball.gif image/gif 24735";
+    await button.click();
+    await expect.poll(() => shared(page)).toEqual([file]);
+
+    // The user closes the menu.
+    await button.click();
+    await expect.poll(() => shared(page)).toEqual([file, file]);
+    await expect(button).toHaveText("Download");
+    await expect(rows(page).getByRole("alert")).toHaveCount(0);
+    expect(savedFromLink).toBe(0);
+  });
+
+  test("TC-SRCH-015: Save asks for one more tap when preparing took too long", async ({ page }) => {
+    await mockShareMenu(page, ["NotAllowedError", null]);
+    await page.getByRole("button", { name: "Download landscape-5mb.jpg" }).click();
+    const save = page.getByRole("button", { name: "Save landscape-5mb.jpg" });
+    await expect(save).toHaveText("Save");
+    await save.click();
+    await expect(page.getByRole("button", { name: "Download landscape-5mb.jpg" })).toBeEnabled();
+    const file = "landscape-5mb.jpg image/jpeg 5242880";
+    expect(await shared(page)).toEqual([file, file]);
+  });
+
+  test("TC-SRCH-015: Without the system menu the file is saved from a link", async ({ page }) => {
+    await mockShareMenu(page, ["NotAllowedError", "NotAllowedError"]);
+    await page.getByRole("button", { name: "Download melody.ogg" }).click();
+    const [download] = await Promise.all([
+      page.waitForEvent("download"),
+      page.getByRole("button", { name: "Save melody.ogg" }).click(),
+    ]);
+    expect(download.suggestedFilename()).toBe("melody.ogg");
+  });
 });

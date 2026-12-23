@@ -1,11 +1,12 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { typeLabel } from "@/lib/fileTypes";
 import type { TestFile } from "@/lib/files/catalog";
-import { downloadFile } from "@/lib/files/download";
+import { prepareFile } from "@/lib/files/download";
 import { formatSize } from "@/lib/files/search";
 import { addToHistory } from "@/lib/files/uploads";
+import { useDownload } from "@/lib/files/useDownload";
 import FilePreview from "./FilePreview";
 import styles from "./Search.module.css";
 
@@ -16,18 +17,12 @@ type Props = {
 };
 
 export default function FileRow({ file, deleteButton }: Props) {
-  const [state, setState] = useState<"ready" | "loading" | "failed">("ready");
-
-  async function download() {
-    setState("loading");
-    try {
-      await downloadFile(file);
-      setState("ready");
+  const { download, busy, failed, verb, label } = useDownload(
+    () => prepareFile(file),
+    () => {
       if (!file.created) void addToHistory("download", file.name, file.uploadId);
-    } catch {
-      setState("failed");
-    }
-  }
+    },
+  );
 
   return (
     <li className={deleteButton ? styles.rowWithDelete : styles.row}>
@@ -40,14 +35,14 @@ export default function FileRow({ file, deleteButton }: Props) {
       <button
         type="button"
         className={styles.download}
-        aria-label={`Download ${file.name}`}
-        disabled={state === "loading"}
+        aria-label={`${verb} ${file.name}`}
+        disabled={busy}
         onClick={download}
       >
-        {state === "loading" ? "Preparing…" : "Download"}
+        {label}
       </button>
       {deleteButton && <div className={styles.delete}>{deleteButton}</div>}
-      {state === "failed" && (
+      {failed && (
         <p role="alert" className={styles.error}>
           The file could not be downloaded. Check your connection and try again.
         </p>
