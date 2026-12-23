@@ -447,4 +447,17 @@ Automated in: [tests/e2e/auth.spec.ts](../tests/e2e/auth.spec.ts).
 | 1 | Open `/login` on a phone (or make the window 390 x 650 px) | Everything from the logo to the text under "Continue as guest" is seen without scrolling |
 | 2 | Repeat on a small phone (375 x 550 px) | The logo, both fields and the "Log in" button are seen without scrolling |
 | 3 | On an iPhone tap the **Email** field | The page does not zoom in |
-| 4 | Open `/login` on a computer | The logo and the form are of the usual large size |
+| 4 | Open `/login` on a computer | The logo is bigger than on the phone; for low windows see TC-AUTH-039 |
+
+## TC-AUTH-039: Log in and Sign up forms are seen on a laptop without scrolling
+
+- **Requirement:** AUTH-20
+- **Priority:** Medium
+- **Automated:** Yes (visible part of the page 1536 x 730, 1366 x 625 and 1920 x 950)
+- **Found by:** manual check on a laptop
+
+| # | Step | Expected result |
+|---|------|-----------------|
+| 1 | Open `/login` on a laptop, browser window at full size, zoom 100% | Everything from the logo to the text under "Continue as guest" is seen; the page has no scroll bar |
+| 2 | Click "Sign up" | The whole Sign up form with the password rules is seen; the page has no scroll bar |
+| 3 | Open `/login` on a big monitor (more than 900 px of visible height) | The logo is large, the form is fully seen |

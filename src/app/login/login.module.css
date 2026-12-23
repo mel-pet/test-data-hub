@@ -307,3 +307,75 @@
     margin-top: 4px;
   }
 }
+
+/* Computers with a low window, e.g. a laptop: a smaller logo and less empty space, so that the whole form is seen
+   without scrolling (AUTH-20). The fields and the buttons keep their size. */
+@media (min-width: 601px) and (max-height: 900px) {
+  .screen {
+    gap: 8px;
+    padding: 12px 16px;
+  }
+
+  .logo svg {
+    width: 108px;
+    height: 90px;
+  }
+
+  .card {
+    padding: 18px 28px 16px;
+  }
+
+  .title {
+    font-size: 22px;
+    margin-bottom: 8px;
+  }
+
+  .form {
+    gap: 10px;
+  }
+
+  .label {
+    gap: 4px;
+  }
+
+  .primary {
+    margin-top: 2px;
+  }
+
+  .switch {
+    margin-top: 10px;
+  }
+
+  .divider {
+    margin: 8px 0;
+  }
+
+  .demo {
+    margin-bottom: 10px;
+  }
+
+  .hint {
+    margin-top: 4px;
+  }
+}
+
+/* The lowest windows, e.g. a 1366 x 768 screen. */
+@media (min-width: 601px) and (max-height: 700px) {
+  .screen {
+    gap: 4px;
+    padding-block: 4px;
+  }
+
+  .logo svg {
+    width: 84px;
+    height: 70px;
+  }
+
+  .card {
+    padding-block: 14px 12px;
+  }
+
+  .rules {
+    gap: 0;
+  }
+}
