@@ -149,7 +149,7 @@ Not covered here: load testing.
 - **Requirement:** AUTH-14
 - **Priority:** High
 - **Automated:** No (needs a real database)
-- **Result on 2026-12-23:** Passed, on a local copy of the database. On the live site it is still to be checked that script 006 was run
+- **Result on 2026-12-23:** Passed, on a local copy of the database. Script 006 is on in the live database too
 
 | # | Step | Expected result |
 |---|------|-----------------|
