@@ -1,8 +1,8 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { useRouter } from "next/navigation";
 import { DEMO_EMAIL } from "@/lib/auth/demo";
+import { openFresh } from "@/lib/auth/openFresh";
 import { createClient } from "@/lib/supabase/client";
 import AccountFiles from "./AccountFiles";
 import styles from "./AccountPanel.module.css";
@@ -21,14 +21,17 @@ function PersonIcon() {
 export default function AccountPanel({ email, userId }: { email?: string; userId?: string }) {
   const panel = useRef<HTMLDialogElement>(null);
   const [isOpen, setOpen] = useState(false);
-  const router = useRouter();
+  const [logOutFailed, setLogOutFailed] = useState(false);
   const isDemo = email === DEMO_EMAIL;
 
   async function logOut() {
     // By default this logs out on all devices. In the demo account those are other visitors.
-    await createClient().auth.signOut({ scope: isDemo ? "local" : "global" });
-    router.replace("/login");
-    router.refresh();
+    const { auth } = createClient();
+    setLogOutFailed(false);
+    const { error } = await auth.signOut({ scope: isDemo ? "local" : "global" });
+    // Without internet the person can still be logged in. Say so, or they could walk away from an open account.
+    if (error && (await auth.getSession()).data.session) setLogOutFailed(true);
+    else openFresh("/login");
   }
 
   return (
@@ -41,6 +44,7 @@ export default function AccountPanel({ email, userId }: { email?: string; userId
         onClick={() => {
           panel.current?.showModal();
           setOpen(true);
+          setLogOutFailed(false);
         }}
       >
         <PersonIcon />
@@ -88,6 +92,11 @@ export default function AccountPanel({ email, userId }: { email?: string; userId
           </div>
 
           <div className={styles.footer}>
+            {logOutFailed && (
+              <p role="alert" className={styles.error}>
+                You are still logged in. Check your connection and try again.
+              </p>
+            )}
             <button type="button" onClick={logOut} className="button-secondary">
               Log out
             </button>

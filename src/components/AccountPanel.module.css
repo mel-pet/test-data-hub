@@ -132,6 +132,10 @@
   border-top: 1px solid var(--lavender-200);
 }
 
+.footer .error {
+  margin-bottom: 12px;
+}
+
 .footer button {
   width: 100%;
 }

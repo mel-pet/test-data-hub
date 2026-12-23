@@ -1,4 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
+import { logIn } from "./logIn";
 
 // Test cases: test-cases/auth.md
 
@@ -134,6 +135,7 @@ const weakPasswords = [
   { password: "abcde1!", missing: "no uppercase letter" },
   { password: "Abcdef!", missing: "no digit" },
   { password: "Abcde12", missing: "no symbol" },
+  { password: "Abcd1ї", missing: "a Cyrillic letter instead of a symbol" },
 ];
 
 for (const { password, missing } of weakPasswords) {
@@ -319,4 +321,81 @@ test("TC-AUTH-027: A full demo account explains why a file is not uploaded", asy
     buffer: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==", "base64"),
   });
   await expect(page.getByText("The demo account is full: it holds up to 10 files.")).toBeVisible();
+});
+
+async function logOut(page: Page) {
+  await page.getByRole("button", { name: "Account" }).click();
+  await page.getByRole("button", { name: "Log out" }).click();
+}
+
+async function typeLogin(page: Page) {
+  await page.getByLabel("Email").fill("someone@example.com");
+  await page.getByRole("textbox", { name: "Password" }).fill("Test-1");
+}
+
+test("TC-AUTH-029: The next user in the same tab does not see the lists of the previous one", async ({ page }) => {
+  const tab = (name: string) => page.getByRole("link", { name, exact: true });
+  const uploads = page.getByRole("list", { name: "Uploads" });
+  const created = page.getByRole("list", { name: "Created files" });
+  const searchField = page.getByRole("searchbox", { name: "File name" });
+
+  await logIn(page);
+  await searchField.fill("landscape");
+  await tab("Upload").click();
+  await page.getByTestId("file-picker").setInputFiles("public/test-files/shapes-transparent-800x600.png");
+  await expect(uploads.getByText("✓ Uploaded")).toBeVisible();
+  await tab("Create").click();
+  await page.getByRole("textbox", { name: "Size" }).fill("1");
+  await page.getByRole("button", { name: "Create file" }).click();
+  await expect(created).toBeVisible();
+  await logOut(page);
+  await expect(page).toHaveURL("/login");
+
+  // Not logIn(), because it opens /login by its address, and that alone would clear the lists.
+  await typeLogin(page);
+  await page.getByRole("button", { name: "Log in", exact: true }).click();
+  await expect(searchField).toHaveValue("");
+  await tab("Create").click();
+  await expect(page.getByRole("button", { name: "Create file" })).toBeVisible();
+  await expect(created).toHaveCount(0);
+  await tab("Upload").click();
+  await expect(page.getByRole("heading", { name: "Upload" })).toBeVisible();
+  await expect(uploads).toHaveCount(0);
+});
+
+test("TC-AUTH-030: Log out without internet says that it did not work", async ({ page }) => {
+  await logIn(page);
+  await page.route("**/auth/v1/logout*", (route) => route.abort());
+  await logOut(page);
+  await expect(page.getByText("You are still logged in. Check your connection and try again.")).toBeVisible();
+  await page.unroute("**/auth/v1/logout*");
+  await page.getByRole("button", { name: "Log out" }).click();
+  await expect(page).toHaveURL("/login");
+});
+
+for (const button of ["Log in", "Sign up"]) {
+  test(`TC-AUTH-031: ${button} without internet shows a clear error`, async ({ page }) => {
+    await page.goto(button === "Log in" ? "/login" : "/login?mode=signup");
+    await page.route("**/auth/v1/**", (route) => route.abort());
+    await typeLogin(page);
+    await page.locator("form").getByRole("button", { name: button, exact: true }).click();
+    await expect(page.getByText("Could not connect. Check your connection and try again.")).toBeVisible();
+  });
+}
+
+test("TC-AUTH-032: Continue as guest cannot be clicked while the login is in progress", async ({ page }) => {
+  await page.goto("/login");
+  let answer = () => {};
+  const waiting = new Promise<void>((resolve) => (answer = resolve));
+  await page.route("**/auth/v1/token*", async (route) => {
+    await waiting;
+    await route.continue();
+  });
+  await typeLogin(page);
+  await page.getByRole("button", { name: "Log in", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Continue as guest" })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Try demo" })).toBeDisabled();
+  answer();
+  await expect(page.getByRole("heading", { name: "Search" })).toBeVisible();
+  await expect(guestPopup(page)).toBeHidden();
 });

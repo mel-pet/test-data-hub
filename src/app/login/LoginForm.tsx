@@ -2,9 +2,11 @@
 
 import { useLayoutEffect, useState, type FormEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { isAuthRetryableFetchError, type AuthError } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/client";
 import { GUEST_COOKIE, GUEST_MAX_AGE_SECONDS, GUEST_POPUP_KEY } from "@/lib/auth/guest";
 import { DEMO_POPUP_KEY } from "@/lib/auth/demo";
+import { openFresh } from "@/lib/auth/openFresh";
 import { PASSWORD_RULES, isPasswordValid } from "@/lib/auth/passwordRules";
 import { logInToDemo } from "./actions";
 import styles from "./login.module.css";
@@ -13,6 +15,10 @@ type Mode = "login" | "signup";
 
 const CONFIRM_ERROR = "The confirmation link is invalid or expired. Please try again.";
 const DEMO_ERROR = "The demo is not available right now. Try again later or continue as guest.";
+
+// Without internet Supabase gives only the browser's technical text, e.g. "Failed to fetch".
+const errorText = (error: AuthError) =>
+  isAuthRetryableFetchError(error) ? "Could not connect. Check your connection and try again." : error.message;
 
 export default function LoginForm({ hasDemo }: { hasDemo: boolean }) {
   const router = useRouter();
@@ -47,8 +53,7 @@ export default function LoginForm({ hasDemo }: { hasDemo: boolean }) {
   function goToSite() {
     // A real login replaces guest mode.
     document.cookie = `${GUEST_COOKIE}=; path=/; max-age=0`;
-    router.replace("/");
-    router.refresh();
+    openFresh("/");
   }
 
   async function handleSubmit(event: FormEvent) {
@@ -64,16 +69,16 @@ export default function LoginForm({ hasDemo }: { hasDemo: boolean }) {
 
     if (isLogin) {
       const { error } = await supabase.auth.signInWithPassword({ email, password });
-      if (error) setError(error.message);
-      else goToSite();
+      if (!error) return goToSite(); // the buttons stay off until the site opens
+      setError(errorText(error));
     } else {
       const { data, error } = await supabase.auth.signUp({
         email,
         password,
         options: { emailRedirectTo: `${window.location.origin}/auth/callback` },
       });
-      if (error) setError(error.message);
-      else if (data.session) goToSite();
+      if (data.session) return goToSite();
+      if (error) setError(errorText(error));
       else setInfo("Almost done! Check your email and click the link to confirm your account.");
     }
 
@@ -89,9 +94,9 @@ export default function LoginForm({ hasDemo }: { hasDemo: boolean }) {
     if (isIn) {
       sessionStorage.setItem(DEMO_POPUP_KEY, "1");
       goToSite();
-    } else {
-      setError(DEMO_ERROR);
+      return;
     }
+    setError(DEMO_ERROR);
     setBusy(false);
   }
 
@@ -193,7 +198,7 @@ export default function LoginForm({ hasDemo }: { hasDemo: boolean }) {
         </div>
       )}
 
-      <button type="button" onClick={continueAsGuest} className={styles.guest}>
+      <button type="button" onClick={continueAsGuest} disabled={busy} className={styles.guest}>
         Continue as guest
       </button>
       <p className={styles.hint}>Only search and download.</p>

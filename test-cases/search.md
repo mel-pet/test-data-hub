@@ -25,6 +25,7 @@ Precondition for every case: the Search page `/` is open as a guest, the popup i
 |---|------|-----------------|
 | 1 | Type `MELODY` | Only the 3 "melody" files are shown |
 | 2 | Type `landscape 5mb` | Only `landscape-5mb.jpg` is shown |
+| 3 | Upload a file named `їжак.png` with "ї" stored as two characters (names from a Mac), type `їжак` | The file is shown |
 
 ## TC-SRCH-003: Format filter limits the Type list
 

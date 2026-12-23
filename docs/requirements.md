@@ -40,8 +40,8 @@ MediaNeed is a website with test data for testing. Anyone can find, download and
 |----|-------------|
 | AUTH-1 | Opening the site without being logged in shows only the login screen: a large logo with the form under it. No top bar, nothing else. |
 | AUTH-2 | The screen background is very pale and softly mixed lavender and light blue (not one flat color). |
-| AUTH-3 | **Log in** with email and password. A wrong email or password shows a clear error. |
-| AUTH-4 | **Sign up** link switches the same form to creating an account. The password must have at least 6 characters, one uppercase letter, one digit and one symbol; the rules are shown under the field and tick green as they are met, and Sign up is blocked until all are met. Log in does not check these rules. After sign up the user confirms the email by the link in the letter. |
+| AUTH-3 | **Log in** with email and password. A wrong email or password, or no connection, shows a clear error. |
+| AUTH-4 | **Sign up** link switches the same form to creating an account. The password must have at least 6 characters, one uppercase letter, one digit and one symbol (a letter of any alphabet is not a symbol); the rules are shown under the field and tick green as they are met, and Sign up is blocked until all are met. Log in does not check these rules. After sign up the user confirms the email by the link in the letter. |
 | AUTH-5 | **Continue as guest** button at the bottom opens the site without an account. |
 | AUTH-6 | A guest sees only the Search tab; the Upload and Create tabs are hidden. Instead of the account icon, the top bar shows **Log in** and **Sign up** buttons. |
 | AUTH-7 | A guest who opens the Upload, Create or Account page by its address is sent to the login screen. |
@@ -53,6 +53,7 @@ MediaNeed is a website with test data for testing. Anyone can find, download and
 | AUTH-13 | After **Try demo** the Search page opens with a popup, "Welcome to the demo": all visitors share the account, others can see and delete what is added, nothing personal should be uploaded. It is shown once per entry. The Account panel shows "Demo account" instead of an email. |
 | AUTH-14 | Demo visitors cannot change the email or password of the demo account, and Log out in the demo logs out only that visitor. They can delete the demo account's files and clear its history, but not those of other accounts. |
 | AUTH-15 | The demo account holds at most 10 uploaded files, so that it cannot fill the storage. When it is full, the Upload page explains that a file must be deleted first. |
+| AUTH-16 | After Log out, nothing of the previous user stays for the next one in the same tab: not the lists on Upload and Create, not the search text. If Log out does not work, for example without internet, a message says that the user is still logged in. |
 
 ## 5. Top bar (on every page except the login screen)
 
@@ -67,7 +68,7 @@ MediaNeed is a website with test data for testing. Anyone can find, download and
 
 | ID | Requirement |
 |----|-------------|
-| SRCH-1 | Search field: search by file name, or a part of it. Upper and lower case do not matter. With several words, a file must contain all of them. Results change while typing. |
+| SRCH-1 | Search field: search by file name, or a part of it. Upper and lower case do not matter, nor how the computer stores a letter such as "ї". With several words, a file must contain all of them. Results change while typing. |
 | SRCH-2 | **Format** dropdown, multiple choice: Image, Video, Audio. With several ticked, files of any of them are shown. |
 | SRCH-3 | **Type** dropdown, multiple choice. It lists only the types of the selected Formats (e.g. Image → JPG, PNG, GIF). With no Format selected it lists all 9. The types are grouped under the headings Image, Video and Audio, so people who do not know the types see what each one is. Changing the Format never changes the ticked types (see SRCH-12). |
 | SRCH-4 | **Size** dropdown, multiple choice, steps of 1, 5, 10, 25 and 50 MB: Up to 1 MB, 1–5 MB, 5–10 MB, 10–25 MB, 25–50 MB. The upper limit is included: a file of exactly 5 MB is in 1–5 MB. With several sizes ticked, files of any of them are shown. 1 MB = 1,048,576 bytes. |

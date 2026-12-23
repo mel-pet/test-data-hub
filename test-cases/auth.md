@@ -1,6 +1,6 @@
 # Login screen and guest mode
 
-Requirements: AUTH-1..AUTH-15 in [docs/requirements.md](../docs/requirements.md).
+Requirements: AUTH-1..AUTH-16 in [docs/requirements.md](../docs/requirements.md).
 Automated in: [tests/e2e/auth.spec.ts](../tests/e2e/auth.spec.ts).
 
 ## TC-AUTH-001: Opening the site shows only the login screen
@@ -154,7 +154,7 @@ Automated in: [tests/e2e/auth.spec.ts](../tests/e2e/auth.spec.ts).
 
 - **Requirement:** AUTH-4
 - **Priority:** High
-- **Automated:** Yes (4 variants)
+- **Automated:** Yes (5 variants)
 
 | # | Step | Expected result |
 |---|------|-----------------|
@@ -162,6 +162,7 @@ Automated in: [tests/e2e/auth.spec.ts](../tests/e2e/auth.spec.ts).
 | 2 | Repeat with `abcde1!` (no uppercase) | Same error |
 | 3 | Repeat with `Abcdef!` (no digit) | Same error |
 | 4 | Repeat with `Abcde12` (no symbol) | Same error |
+| 5 | Repeat with `Abcd1ї` (a Cyrillic letter is not a symbol) | Same error |
 
 ## TC-AUTH-015: Only one eye button in Microsoft Edge
 
@@ -321,3 +322,52 @@ Automated in: [tests/e2e/auth.spec.ts](../tests/e2e/auth.spec.ts).
 |---|------|-----------------|
 | 1 | In Supabase, SQL Editor, run `update auth.users set encrypted_password = 'x' where email = 'demo@example.com';` | Error "The demo account cannot be changed" |
 | 2 | Click "Try demo" on the site | The demo opens |
+
+## TC-AUTH-029: The next user in the same tab does not see the lists of the previous one
+
+- **Requirement:** AUTH-16
+- **Priority:** High
+- **Automated:** Yes
+- **Found as a bug:** the files of the previous user stayed on Create and Upload after Log out.
+
+| # | Step | Expected result |
+|---|------|-----------------|
+| 1 | Log in, upload a file, create a file, type something in Search | The files are in the lists on Upload and Create |
+| 2 | Log out, do not refresh the page, log in as another user | The search field is empty |
+| 3 | Open Upload, then Create | There are no files in the lists |
+
+## TC-AUTH-030: Log out without internet says that it did not work
+
+- **Requirement:** AUTH-8, AUTH-16
+- **Priority:** Medium
+- **Automated:** Yes
+- **Found as a bug:** nothing happened and there was no message.
+
+| # | Step | Expected result |
+|---|------|-----------------|
+| 1 | Log in, open the account panel, turn the internet off, click Log out | "You are still logged in. Check your connection and try again." is shown |
+| 2 | Turn the internet on, click Log out | Login screen opens |
+
+## TC-AUTH-031: Log in and Sign up without internet show a clear error
+
+- **Requirement:** AUTH-3
+- **Priority:** Low
+- **Automated:** Yes
+- **Found as a bug:** the technical text "Failed to fetch" was shown.
+
+| # | Step | Expected result |
+|---|------|-----------------|
+| 1 | Open `/login`, enter an email and a password, turn the internet off, click "Log in" | "Could not connect. Check your connection and try again." is shown |
+| 2 | Repeat with "Sign up" | The same error |
+
+## TC-AUTH-032: Continue as guest cannot be clicked while the login is in progress
+
+- **Requirement:** AUTH-11
+- **Priority:** Low
+- **Automated:** Yes
+- **Found as a bug:** a logged-in user saw the popup for guests.
+
+| # | Step | Expected result |
+|---|------|-----------------|
+| 1 | On a slow connection enter a correct email and password, click "Log in" | "Try demo" and "Continue as guest" are switched off |
+| 2 | Wait | Search page opens without the popup |
