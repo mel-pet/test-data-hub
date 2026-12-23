@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { typeLabel } from "@/lib/fileTypes";
 import { formatFromName, kindOf } from "@/lib/files/detect";
 import { formatSize } from "@/lib/files/search";
@@ -83,7 +83,8 @@ function CreatedRow({ file, onDeleted }: { file: CreatedFile; onDeleted: () => v
         type="button"
         className={styles.download}
         aria-label={`${verb} ${file.name}`}
-        disabled={busy}
+        // Not "disabled", because then the keyboard focus would be lost.
+        aria-disabled={busy}
         onClick={download}
       >
         {label}
@@ -105,6 +106,12 @@ export default function AccountFiles({ userId }: { userId: string }) {
   const [files, setFiles] = useState<List<OwnFile>>("loading");
   const [history, setHistory] = useState<List<HistoryEntry>>("loading");
 
+  // What was just done. The pressed button is gone then, so the message also takes the keyboard focus.
+  const [filesMessage, setFilesMessage] = useState("");
+  const [historyMessage, setHistoryMessage] = useState("");
+  const filesStatus = useRef<HTMLParagraphElement>(null);
+  const historyStatus = useRef<HTMLParagraphElement>(null);
+
   useEffect(() => {
     listOwnFiles(userId).then(setFiles, () => setFiles("failed"));
     listHistory().then(setHistory, () => setHistory("failed"));
@@ -114,6 +121,9 @@ export default function AccountFiles({ userId }: { userId: string }) {
     <>
       <section>
         <h3>Your files</h3>
+        <p ref={filesStatus} role="status" tabIndex={-1}>
+          {filesMessage}
+        </p>
         {files === "loading" ? (
           LOADING
         ) : files === "failed" ? (
@@ -123,7 +133,11 @@ export default function AccountFiles({ userId }: { userId: string }) {
         ) : (
           <ul aria-label="Your files" className={styles.list}>
             {files.map((file) => {
-              const onDeleted = () => setFiles(files.filter((other) => other !== file));
+              const onDeleted = () => {
+                setFiles(files.filter((other) => other !== file));
+                setFilesMessage(`${file.name} is deleted.`);
+                filesStatus.current?.focus();
+              };
               return "request" in file ? (
                 <CreatedRow key={file.id} file={file} onDeleted={onDeleted} />
               ) : (
@@ -136,6 +150,9 @@ export default function AccountFiles({ userId }: { userId: string }) {
 
       <section>
         <h3>History</h3>
+        <p ref={historyStatus} role="status" tabIndex={-1}>
+          {historyMessage}
+        </p>
         {Array.isArray(history) && history.length > 0 && (
           <ConfirmButton
             label="Clear history"
@@ -146,6 +163,8 @@ export default function AccountFiles({ userId }: { userId: string }) {
             action={async () => {
               await clearHistory(userId);
               setHistory([]);
+              setHistoryMessage("The history is cleared.");
+              historyStatus.current?.focus();
             }}
           />
         )}

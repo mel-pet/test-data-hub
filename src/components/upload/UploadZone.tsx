@@ -81,6 +81,8 @@ export default function UploadZone() {
   const [items, setItems] = useState<Item[]>([]);
   const [isOver, setOver] = useState(false);
   const picker = useRef<HTMLInputElement>(null);
+  const [message, setMessage] = useState("");
+  const status = useRef<HTMLParagraphElement>(null);
   // Files are sent one after another, so that a slow connection is not split between them.
   const queue = useRef(Promise.resolve());
   // Pictures are also drawn one after another: opening many big videos at once is too much for a phone.
@@ -120,7 +122,14 @@ export default function UploadZone() {
     });
   }
 
+  function showDeleted(name: string) {
+    setMessage(`${name} is deleted.`);
+    // The pressed button is gone, so the keyboard focus needs a new place.
+    status.current?.focus();
+  }
+
   async function addFiles(files: File[]) {
+    setMessage("");
     const checked = await Promise.all(files.map((file) => checkFile(file, drawPreview)));
     setItems((current) => [...checked, ...current]);
     for (const { id, job, local } of checked) {
@@ -191,6 +200,9 @@ export default function UploadZone() {
         }}
       />
 
+      <p ref={status} role="status" tabIndex={-1} className={message ? styles.deleted : undefined}>
+        {message}
+      </p>
       {items.length > 0 && (
         <ul aria-label="Uploads" className={styles.items}>
           {items.map((item) => (
@@ -210,6 +222,7 @@ export default function UploadZone() {
                 <DeleteFileButton
                   name={item.name}
                   file={item.stored}
+                  onDeleted={() => showDeleted(item.name)}
                 />
               )}
               {item.status === "failed" && (

@@ -16,6 +16,8 @@ MediaNeed is a website with test data for testing. Anyone can find, download and
 | GEN-4 | Only free tools and services are used (GitHub, Supabase free tier, Vercel free tier). |
 | GEN-5 | While the site is in development, it is hidden from search engines (robots.txt forbids indexing, every page has a "noindex" tag). |
 | GEN-6 | Other sites cannot show this site inside their own pages. |
+| GEN-7 | Each page has its own title in the browser tab: the name of the page, then "MediaNeed", e.g. "Upload · MediaNeed". |
+| GEN-8 | The site can be used with the keyboard only. When a pressed button disappears or waits (Log in, Clear all, Download, Delete, Cancel, Clear history), the focus is not lost: it stays on the button, returns to it or moves to a place that makes sense. After Delete and Clear history a short message says what was done. |
 
 ## 3. Visual style
 
@@ -25,6 +27,7 @@ MediaNeed is a website with test data for testing. Anyone can find, download and
 | STY-2 | The look is gentle and calm, but not "girly" (no glitter, no hearts, no excessive pink). |
 | STY-3 | Every page has pale clouds in the background, small and large, spread evenly like in the sky, in the same shape as in the logo. They stay behind the content, do not make text harder to read and do not block clicks. On the Search page there are also some around the heading, the search field and the filters, above the list. On tablets and phones there are fewer of them, away from the text. |
 | STY-4 | On a phone (up to 600 px wide) the content of the Search, Upload and Create pages is a little smaller than on a computer, so that more fits on the screen. The tabs in the top bar are not made smaller: their text is as big as on a computer (a little smaller only on the narrowest phones, under 375 px). Create and Search are the most compact, for example all three filters of Search are on one line on a common phone (from 390 px wide). On Upload the size limit is on its own line under the types, so that it does not look like one more type. The text stays readable, buttons and fields stay easy to tap, and tapping a field does not zoom the page in. |
+| STY-5 | Contrast follows WCAG 2.2 AA: at least 4.5:1 for text, on lavender backgrounds too, and at least 3:1 for the borders of text fields. The active field has a dark purple border or outline. |
 
 ### Logo
 
@@ -43,7 +46,7 @@ MediaNeed is a website with test data for testing. Anyone can find, download and
 | AUTH-1 | Opening the site without being logged in shows only the login screen: a large logo (smaller on a phone, AUTH-17) with the form under it. No top bar, nothing else. |
 | AUTH-2 | The screen background is very pale and softly mixed lavender and light blue (not one flat color). |
 | AUTH-3 | **Log in** with email and password. A wrong email or password, or no connection, shows a clear error. |
-| AUTH-4 | **Sign up** link switches the same form to creating an account. The password must have at least 6 characters, one uppercase letter, one digit and one symbol (a letter of any alphabet is not a symbol); the rules are shown under the field and tick green as they are met, and Sign up is blocked until all are met. Log in does not check these rules. After sign up the user confirms the email by the link in the letter; a lost letter can be sent again (AUTH-18). |
+| AUTH-4 | **Sign up** link switches the same form to creating an account. The password must have at least 6 characters, one uppercase letter, one digit and one symbol (a letter of any alphabet is not a symbol); the rules are shown under the field and tick green as they are met (screen readers get "met" or "not met"), and Sign up is blocked until all are met. Log in does not check these rules. After sign up the user confirms the email by the link in the letter; a lost letter can be sent again (AUTH-18). |
 | AUTH-18 | The confirmation letter can be sent again with **Send it again**: right after Sign up, and on Log in when the email is not confirmed yet. If the letter was not sent, because it is too soon after the previous one, the limit of letters is reached or there is no connection, a clear error says so. |
 | AUTH-19 | The link in the confirmation letter logs the user in, in the browser where the letter was asked for. In another browser the site says that the email is confirmed and asks to log in. If another account is logged in there, a popup says which one, so that it is not taken for the new account. The same popup explains an invalid or expired link. |
 | AUTH-5 | **Continue as guest** button at the bottom opens the site without an account. |

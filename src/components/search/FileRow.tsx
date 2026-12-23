@@ -36,7 +36,8 @@ export default function FileRow({ file, deleteButton }: Props) {
         type="button"
         className={styles.download}
         aria-label={`${verb} ${file.name}`}
-        disabled={busy}
+        // Not "disabled", because then the keyboard focus would be lost.
+        aria-disabled={busy}
         onClick={download}
       >
         {label}

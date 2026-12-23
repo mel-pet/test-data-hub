@@ -8,7 +8,10 @@ import { GUEST_COOKIE } from "@/lib/auth/guest";
 import LoginForm from "./LoginForm";
 import styles from "./login.module.css";
 
-export const metadata: Metadata = { title: "Log in · MediaNeed" };
+export async function generateMetadata({ searchParams }: PageProps<"/login">): Promise<Metadata> {
+  const { mode } = await searchParams;
+  return { title: `${mode === "signup" ? "Sign up" : "Log in"} · MediaNeed` };
+}
 
 // A guest who opened Log in or Sign up can go back to Search by the logo (NAV-1).
 // For a visitor who has not entered yet it is only a picture: the site would send them back here (AUTH-1).

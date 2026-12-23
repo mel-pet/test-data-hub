@@ -9,7 +9,7 @@ test.beforeEach(async ({ context, baseURL }) => {
 
 test("TC-NAV-001: Search page opens by default", async ({ page }) => {
   await page.goto("/");
-  await expect(page).toHaveTitle("MediaNeed");
+  await expect(page).toHaveTitle("Search · MediaNeed");
   await expect(page.getByRole("heading", { name: "Search" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Search" })).toHaveAttribute("aria-current", "page");
 });

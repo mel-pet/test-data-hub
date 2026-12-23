@@ -8,6 +8,7 @@ export function useDownload(prepare: () => Promise<File>, onSaved?: () => void) 
   const waiting = useRef<File | null>(null);
 
   async function download() {
+    if (state === "busy") return;
     const prepared = waiting.current;
     waiting.current = null;
     setState("busy");
