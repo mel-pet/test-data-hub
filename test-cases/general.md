@@ -3,7 +3,7 @@
 Requirements: GEN-5, LOGO-5, STY-3, STY-4 in [docs/requirements.md](../docs/requirements.md).
 Automated in: [tests/e2e/general.spec.ts](../tests/e2e/general.spec.ts).
 
-## TC-GEN-001: Site is hidden from search engines
+## TC-GEN-001: Search engines may find the site
 
 - **Requirement:** GEN-5
 - **Priority:** Medium
@@ -11,8 +11,10 @@ Automated in: [tests/e2e/general.spec.ts](../tests/e2e/general.spec.ts).
 
 | # | Step | Expected result |
 |---|------|-----------------|
-| 1 | Open `/robots.txt` | It says `User-Agent: *` and `Disallow: /` |
-| 2 | Open `/login`, view the page source | There is `<meta name="robots" content="noindex, nofollow">` |
+| 1 | Open `/robots.txt` | It says `User-Agent: *` and `Allow: /`, and there is no `Disallow` |
+| 2 | Open `/login`, view the page source | There is no `<meta name="robots">` with "noindex" |
+| 3 | In the same source find `rel="canonical"` | Its address is `https://medianeed.vercel.app/login` |
+| 4 | Open `/login?mode=signup`, view the page source | The canonical address is the same |
 
 ## TC-GEN-002: Browser tab shows the site icon
 

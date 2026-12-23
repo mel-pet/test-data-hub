@@ -14,7 +14,7 @@ MediaNeed is a website with test data for testing. Anyone can find, download and
 | GEN-2 | Logged-in users can search, download, upload and create files. Guests can search and download, but not upload or create (see AUTH-5..AUTH-7). |
 | GEN-3 | Supported file formats (9 in total): **Image** — JPG, PNG, GIF; **Video** — MP4, WebM, MOV; **Audio** — MP3, WAV, OGG. |
 | GEN-4 | Only free tools and services are used (GitHub, Supabase free tier, Vercel free tier). |
-| GEN-5 | While the site is in development, it is hidden from search engines (robots.txt forbids indexing, every page has a "noindex" tag). |
+| GEN-5 | Search engines may find and show the site (robots.txt allows it, no page has a "noindex" tag). Without logging in they see only the login screen, and its main address is `https://medianeed.vercel.app/login`. |
 | GEN-6 | Other sites cannot show this site inside their own pages. |
 | GEN-7 | Each page has its own title in the browser tab: the name of the page, then "MediaNeed", e.g. "Upload · MediaNeed". |
 | GEN-8 | The site can be used with the keyboard only. When a pressed button disappears or waits (Log in, Clear all, Download, Delete, Cancel, Clear history), the focus is not lost: it stays on the button, returns to it or moves to a place that makes sense. After Delete and Clear history a short message says what was done. |
