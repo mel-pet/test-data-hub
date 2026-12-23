@@ -1,4 +1,7 @@
+import type { Metadata } from "next";
 import CreateForm from "@/components/create/CreateForm";
+
+export const metadata: Metadata = { title: "Create · MediaNeed" };
 
 export default function CreatePage() {
   return (

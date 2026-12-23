@@ -57,6 +57,13 @@
   text-align: center;
 }
 
+.deleted {
+  position: relative;
+  margin-top: 16px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
 .items {
   position: relative;
   margin-top: 24px;

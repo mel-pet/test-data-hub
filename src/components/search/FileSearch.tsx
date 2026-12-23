@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { FILE_KINDS, KIND_LABELS, kindOf, type FileFormat, type FileKind } from "@/lib/fileTypes";
 import { TEST_FILES, type TestFile } from "@/lib/files/catalog";
 import {
@@ -24,6 +24,14 @@ const KINDS = Object.keys(FILE_KINDS) as FileKind[];
 export default function FileSearch() {
   const [filters, setFilters] = useState<Filters>(NO_FILTERS);
   const update = (change: Partial<Filters>) => setFilters((current) => ({ ...current, ...change }));
+
+  const nameField = useRef<HTMLInputElement>(null);
+
+  // A button that clears something disappears after it, so the keyboard focus needs a new place.
+  // Not after a tap or a mouse click (detail is 0 only without them): a phone would open its keyboard.
+  function moveFocus(event: MouseEvent) {
+    if (event.detail === 0) nameField.current?.focus();
+  }
 
   const [uploads, setUploads] = useState<TestFile[]>([]);
   const [uploadsFailed, setUploadsFailed] = useState(false);
@@ -66,6 +74,7 @@ export default function FileSearch() {
   return (
     <>
       <input
+        ref={nameField}
         type="search"
         className={styles.input}
         aria-label="File name"
@@ -101,7 +110,14 @@ export default function FileSearch() {
           onChange={(sizes) => update({ sizes: sizes.map((size) => Number(size) as SizeStep) })}
         />
         {isFiltered && (
-          <button type="button" className={styles.clear} onClick={() => setFilters(NO_FILTERS)}>
+          <button
+            type="button"
+            className={styles.clear}
+            onClick={(event) => {
+              setFilters(NO_FILTERS);
+              moveFocus(event);
+            }}
+          >
             Clear all
           </button>
         )}
@@ -115,7 +131,10 @@ export default function FileSearch() {
           <button
             type="button"
             className={styles.clear}
-            onClick={() => update({ formats: filters.formats.filter((format) => !mismatched.includes(format)) })}
+            onClick={(event) => {
+              update({ formats: filters.formats.filter((format) => !mismatched.includes(format)) });
+              moveFocus(event);
+            }}
           >
             {nothingFits ? "Reset Type" : `Remove ${mismatched.map((format) => format.toUpperCase()).join(", ")}`}
           </button>

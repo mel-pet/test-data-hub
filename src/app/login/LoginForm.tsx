@@ -47,6 +47,7 @@ export default function LoginForm({ hasDemo }: { hasDemo: boolean }) {
   const [info, setInfo] = useState(initialInfo);
   // The address that waits for confirmation: while it is set, the letter can be sent again (AUTH-18).
   const [unconfirmedEmail, setUnconfirmedEmail] = useState("");
+  // The buttons are not "disabled" while busy, because then the keyboard focus would be lost.
   const [busy, setBusy] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
@@ -76,6 +77,7 @@ export default function LoginForm({ hasDemo }: { hasDemo: boolean }) {
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
+    if (busy) return;
     if (!isLogin && !isPasswordValid(password)) {
       setError("The password does not meet all the rules below the field.");
       return;
@@ -111,6 +113,7 @@ export default function LoginForm({ hasDemo }: { hasDemo: boolean }) {
   }
 
   async function sendLetterAgain() {
+    if (busy) return;
     setBusy(true);
     setError("");
     setInfo("");
@@ -130,6 +133,7 @@ export default function LoginForm({ hasDemo }: { hasDemo: boolean }) {
   }
 
   async function tryDemo() {
+    if (busy) return;
     setBusy(true);
     setError("");
     setInfo("");
@@ -146,6 +150,7 @@ export default function LoginForm({ hasDemo }: { hasDemo: boolean }) {
   }
 
   function continueAsGuest() {
+    if (busy) return;
     document.cookie = `${GUEST_COOKIE}=1; path=/; max-age=${GUEST_MAX_AGE_SECONDS}; samesite=lax`;
     sessionStorage.setItem(GUEST_POPUP_KEY, "1");
     router.replace("/");
@@ -176,6 +181,7 @@ export default function LoginForm({ hasDemo }: { hasDemo: boolean }) {
               type={showPassword ? "text" : "password"}
               required
               autoComplete={isLogin ? "current-password" : "new-password"}
+              aria-describedby={isLogin ? undefined : PASSWORD_RULES.map((rule) => `rule-${rule.id}`).join(" ")}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               className={`${styles.input} ${styles.passwordInput}`}
@@ -201,8 +207,10 @@ export default function LoginForm({ hasDemo }: { hasDemo: boolean }) {
             {PASSWORD_RULES.map((rule) => {
               const ok = rule.test(password);
               return (
-                <li key={rule.id} className={ok ? styles.ruleOk : styles.rule} data-ok={ok}>
+                <li key={rule.id} id={`rule-${rule.id}`} className={ok ? styles.ruleOk : styles.rule} data-ok={ok}>
                   <span aria-hidden="true">{ok ? "✓" : "•"}</span> {rule.label}
+                  {/* The tick and the colour are only for the eyes. */}
+                  <span className="visually-hidden">{ok ? " (met)" : " (not met)"}</span>
                 </li>
               );
             })}
@@ -222,13 +230,13 @@ export default function LoginForm({ hasDemo }: { hasDemo: boolean }) {
         {unconfirmedEmail && (
           <p className={styles.letter}>
             No letter?{" "}
-            <button type="button" onClick={sendLetterAgain} disabled={busy} className={styles.link}>
+            <button type="button" onClick={sendLetterAgain} aria-disabled={busy} className={styles.link}>
               Send it again
             </button>
           </p>
         )}
 
-        <button type="submit" disabled={busy} className={styles.primary}>
+        <button type="submit" aria-disabled={busy} className={styles.primary}>
           {isLogin ? "Log in" : "Sign up"}
         </button>
       </form>
@@ -244,14 +252,14 @@ export default function LoginForm({ hasDemo }: { hasDemo: boolean }) {
 
       {hasDemo && (
         <div className={styles.demo}>
-          <button type="button" onClick={tryDemo} disabled={busy} className={styles.guest}>
+          <button type="button" onClick={tryDemo} aria-disabled={busy} className={styles.guest}>
             Try demo
           </button>
           <p className={styles.hint}>Everything is open, no sign-up needed.</p>
         </div>
       )}
 
-      <button type="button" onClick={continueAsGuest} disabled={busy} className={styles.guest}>
+      <button type="button" onClick={continueAsGuest} aria-disabled={busy} className={styles.guest}>
         Continue as guest
       </button>
       <p className={styles.hint}>Only search and download.</p>

@@ -19,7 +19,11 @@ type Props = {
 export default function ConfirmButton({ label, name = label, question, confirmLabel, busyLabel, errorText, action }: Props) {
   const [state, setState] = useState<"ready" | "asking" | "busy" | "failed">("ready");
 
+  // After Cancel or an error the first button is back, and the keyboard focus returns to it.
+  const [wasAsked, setWasAsked] = useState(false);
+
   async function confirm() {
+    if (state === "busy") return;
     setState("busy");
     try {
       await action();
@@ -33,15 +37,18 @@ export default function ConfirmButton({ label, name = label, question, confirmLa
     return (
       <div role="group" aria-label={`${name}?`} className={styles.confirm}>
         <p>{question}</p>
-        <button type="button" className={styles.yes} disabled={state === "busy"} onClick={confirm}>
+        {/* Not "disabled" while busy, because then the keyboard focus would be lost. */}
+        <button type="button" className={styles.yes} aria-disabled={state === "busy"} onClick={confirm}>
           {state === "busy" ? busyLabel : confirmLabel}
         </button>
         <button
           type="button"
           className={styles.button}
           autoFocus
-          disabled={state === "busy"}
-          onClick={() => setState("ready")}
+          aria-disabled={state === "busy"}
+          onClick={() => {
+            if (state !== "busy") setState("ready");
+          }}
         >
           Cancel
         </button>
@@ -55,7 +62,11 @@ export default function ConfirmButton({ label, name = label, question, confirmLa
         type="button"
         className={styles.button}
         aria-label={name === label ? undefined : name}
-        onClick={() => setState("asking")}
+        autoFocus={wasAsked}
+        onClick={() => {
+          setWasAsked(true);
+          setState("asking");
+        }}
       >
         {label}
       </button>

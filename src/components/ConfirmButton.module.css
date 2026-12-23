@@ -30,7 +30,7 @@
   background: #a3263d;
 }
 
-.yes:disabled {
+.yes[aria-disabled="true"] {
   background: var(--muted);
   cursor: progress;
 }

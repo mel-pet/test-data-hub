@@ -1,4 +1,7 @@
+import type { Metadata } from "next";
 import UploadZone from "@/components/upload/UploadZone";
+
+export const metadata: Metadata = { title: "Upload · MediaNeed" };
 
 export default function UploadPage() {
   return (

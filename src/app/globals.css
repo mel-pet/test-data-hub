@@ -3,11 +3,14 @@
   --lavender-100: #ede7fa;
   --lavender-200: #dcd0f5;
   --lavender-400: #b39ddf;
+  /* Borders of the fields: at least 3:1 on white (STY-5). */
+  --lavender-500: #9a80d0;
   --purple-700: #4b2a86;
   --purple-900: #2e1a52;
   --sky-200: #cfe6fb;
   --text: #2b2440;
-  --muted: #6e6787;
+  /* At least 4.5:1 on white and on every lavender above, up to --lavender-200 (STY-5). */
+  --muted: #5b5474;
 }
 
 * {
@@ -44,6 +47,16 @@ h1 {
 
 .muted {
   color: var(--muted);
+}
+
+/* Read by screen readers, but not seen. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .button-secondary {

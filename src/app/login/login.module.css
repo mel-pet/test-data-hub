@@ -65,14 +65,14 @@
   font-weight: 400;
   color: var(--text);
   background: #fff;
-  border: 1px solid var(--lavender-200);
+  border: 1px solid var(--lavender-500);
   border-radius: 12px;
   outline: none;
 }
 
 .input:focus {
-  border-color: var(--lavender-400);
-  box-shadow: 0 0 0 3px var(--lavender-100);
+  border-color: var(--purple-700);
+  box-shadow: 0 0 0 1px var(--purple-700);
 }
 
 .primary,
@@ -95,7 +95,7 @@
   background: var(--purple-900);
 }
 
-.primary:disabled {
+.primary[aria-disabled="true"] {
   opacity: 0.6;
   cursor: wait;
 }
@@ -107,7 +107,7 @@
   border: 1px solid var(--lavender-200);
 }
 
-.guest:disabled {
+.guest[aria-disabled="true"] {
   opacity: 0.6;
   cursor: wait;
 }
@@ -188,7 +188,7 @@
   color: var(--muted);
 }
 
-.link:disabled {
+.link[aria-disabled="true"] {
   opacity: 0.6;
   cursor: wait;
 }
@@ -230,6 +230,10 @@
   gap: 4px;
   margin-top: -4px;
   font-size: 13px;
+}
+
+.rules li {
+  position: relative; /* keeps the hidden text of the rule in its place */
 }
 
 .rule {

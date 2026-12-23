@@ -212,7 +212,7 @@
   background: var(--purple-900);
 }
 
-.download:disabled {
+.download[aria-disabled="true"] {
   background: var(--muted);
   cursor: progress;
 }

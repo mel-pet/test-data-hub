@@ -14,3 +14,4 @@ Case ID format: `TC-<AREA>-<NNN>`, e.g. `TC-NAV-001`.
 | [create.md](create.md) | Create your file page |
 | [account.md](account.md) | Your files and History |
 | [security.md](security.md) | Security: access to data, unsafe files and names, limits |
+| [accessibility.md](accessibility.md) | Accessibility: keyboard, screen readers, contrast, page titles |
