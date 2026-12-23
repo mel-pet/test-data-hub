@@ -12,6 +12,20 @@
   background: var(--lavender-200);
 }
 
+/* Phones: looks smaller, but is as easy to tap as before (STY-4). */
+@media (max-width: 600px) {
+  .icon {
+    position: relative;
+    padding: 6px;
+  }
+
+  .icon::after {
+    content: "";
+    position: absolute;
+    inset: -5px;
+  }
+}
+
 .panel {
   position: fixed;
   inset: 0 0 0 auto;

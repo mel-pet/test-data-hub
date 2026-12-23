@@ -124,6 +124,23 @@
 
 /* Phones: the status and Delete go under the name, so that the name has enough space. */
 @media (max-width: 600px) {
+  .zone,
+  .zoneOver {
+    gap: 10px;
+    min-height: 240px;
+    margin-top: 16px;
+    padding: 20px 16px;
+    border-radius: 20px;
+  }
+
+  .title {
+    font-size: 18px;
+  }
+
+  .items {
+    margin-top: 16px;
+  }
+
   .items li {
     gap: 8px 10px;
     padding: 12px;

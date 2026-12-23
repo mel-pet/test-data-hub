@@ -17,7 +17,7 @@
 }
 
 body {
-  min-height: 100vh;
+  min-height: 100svh;
   color: var(--text);
   background: var(--lavender-50);
   font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
@@ -59,4 +59,20 @@ h1 {
 
 .button-secondary:hover {
   background: var(--lavender-200);
+}
+
+/* Phones: everything is a little smaller, so that more fits on the screen (STY-4). */
+@media (max-width: 600px) {
+  .container {
+    padding: 24px 16px;
+  }
+
+  h1 {
+    margin-bottom: 6px;
+    font-size: 24px;
+  }
+
+  .container > .muted {
+    font-size: 15px;
+  }
 }
