@@ -103,19 +103,19 @@
   .loginLink,
   .signupLink {
     position: relative;
-    padding: 6px 10px;
-    font-size: 13px;
+    padding: 7px 12px;
+    font-size: 16px;
     white-space: nowrap;
   }
 
-  /* They look smaller, but a tap a little above or below still counts (STY-4). */
+  /* A tap a little above or below still counts (STY-4). */
   .tab::after,
   .active::after,
   .loginLink::after,
   .signupLink::after {
     content: "";
     position: absolute;
-    inset: -8px 0;
+    inset: -7px 0;
   }
 }
 
@@ -131,7 +131,10 @@
   }
 
   .tab,
-  .active {
-    padding: 6px 9px;
+  .active,
+  .loginLink,
+  .signupLink {
+    padding: 7px 8px;
+    font-size: 15px;
   }
 }

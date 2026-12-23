@@ -34,7 +34,7 @@ Automated in: [tests/e2e/general.spec.ts](../tests/e2e/general.spec.ts).
 
 | # | Step | Expected result |
 |---|------|-----------------|
-| 1 | Log in on a phone (or make the window 390 x 650 px) and open Search, Upload and Create | The headings are smaller than on a computer, the text is easy to read and the clouds are not behind it |
+| 1 | Log in on a phone (or make the window 390 x 650 px) and open Search, Upload and Create | The headings are smaller than on a computer, the tabs at the top have text as big as on a computer and fit on one line, the text is easy to read and the clouds are not behind it |
 | 2 | Look at each page without scrolling | Search shows the three filters on one line and at least 5 files, Create the whole form, Upload the whole upload zone; "Up to 50 MB each" is under the types, in the middle |
 | 3 | Tap each tab, also a little above and below its text | The page of that tab opens |
 | 4 | On an iPhone tap the search field and the **Size** field | The page does not zoom in |
