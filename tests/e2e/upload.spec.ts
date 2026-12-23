@@ -226,6 +226,20 @@ test("TC-UPL-010: An uploaded file can be deleted on the Upload page", async ({ 
   await expect(uploads(page)).toHaveCount(0);
 });
 
+test("TC-UPL-011: Uploaded files are visible under the zone on a laptop", async ({ page }) => {
+  await page.setViewportSize({ width: 1536, height: 730 }); // a 14-inch laptop with the browser's own bars
+  await openUpload(page);
+  const audio = (await page.getByText("Audio: MP3, WAV, OGG").boundingBox())!;
+  const limit = (await page.getByText("Up to 50 MB each").boundingBox())!;
+  expect(limit.y).toBeGreaterThan(audio.y + audio.height);
+
+  const names = [await uploadPicture(page), await uploadPicture(page)];
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  for (const name of names) {
+    await expect(uploads(page).filter({ hasText: name })).toBeInViewport({ ratio: 1 });
+  }
+});
+
 test("TC-ACC-001: Your files lists only own files, and they can be deleted", async ({ page, browser, baseURL }) => {
   await openUpload(page);
   const name = await uploadPicture(page);
