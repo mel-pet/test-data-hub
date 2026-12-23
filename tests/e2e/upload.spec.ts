@@ -227,7 +227,7 @@ test("TC-UPL-010: An uploaded file can be deleted on the Upload page", async ({ 
 });
 
 test("TC-UPL-011: Uploaded files are visible under the zone on a laptop", async ({ page }) => {
-  await page.setViewportSize({ width: 1536, height: 730 }); // a 14-inch laptop with the browser's own bars
+  await page.setViewportSize({ width: 1536, height: 660 }); // a 14-inch laptop, with some space to spare
   await openUpload(page);
   const audio = (await page.getByText("Audio: MP3, WAV, OGG").boundingBox())!;
   const limit = (await page.getByText("Up to 50 MB each").boundingBox())!;
