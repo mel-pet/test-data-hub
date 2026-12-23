@@ -410,6 +410,11 @@
     margin-top: 8px;
   }
 
+  /* Together they fill the line, so it ends where the search field ends (SRCH-15). */
+  .filter {
+    flex: 1 1 auto;
+  }
+
   .wideFilter {
     min-width: 126px;
   }
