@@ -437,3 +437,39 @@ for (const width of [320, 375, 402, 1280]) {
     expect(download.suggestedFilename()).toBe("melody.ogg");
   });
 }
+
+for (const width of [320, 375, 390, 402]) {
+  test(`TC-SRCH-017: Filters are as wide as the search field on a phone (${width} px)`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 740 });
+
+    const expectSameEdges = async () => {
+      const field = (await nameField(page).boundingBox())!;
+      const list = (await page.getByRole("list", { name: "Files" }).boundingBox())!;
+      expect(list.x).toBeCloseTo(field.x, 0);
+      expect(list.width).toBeCloseTo(field.width, 0);
+
+      // The left and right edge of each line of filters.
+      const lines = new Map<number, { left: number; right: number }>();
+      // Clear all is shown only when something is set, and can stand next to a filter.
+      const buttons = page.getByRole("button", { name: /^(Format:|Type:|Size:|Clear all$)/ });
+      for (const button of await buttons.all()) {
+        const box = (await button.boundingBox())!;
+        const line = lines.get(Math.round(box.y)) ?? { left: Infinity, right: 0 };
+        lines.set(Math.round(box.y), {
+          left: Math.min(line.left, box.x),
+          right: Math.max(line.right, box.x + box.width),
+        });
+      }
+      for (const { left, right } of lines.values()) {
+        expect(left).toBeCloseTo(field.x, 0);
+        expect(right).toBeCloseTo(field.x + field.width, 0);
+      }
+    };
+
+    await expectSameEdges();
+    await tick(page, "Format", "Image");
+    await tick(page, "Type", "JPG");
+    await tick(page, "Size", "Up to 1 MB");
+    await expectSameEdges();
+  });
+}

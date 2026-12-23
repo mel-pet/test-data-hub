@@ -1,6 +1,6 @@
 # Search
 
-Requirements: SRCH-1..SRCH-12 in [docs/requirements.md](../docs/requirements.md).
+Requirements: SRCH-1..SRCH-15 in [docs/requirements.md](../docs/requirements.md).
 Automated in: [tests/e2e/search.spec.ts](../tests/e2e/search.spec.ts) (as a guest).
 
 Precondition for every case: the Search page `/` is open as a guest, the popup is closed.
@@ -204,3 +204,15 @@ Precondition for every case: the Search page `/` is open as a guest, the popup i
 | 1 | On a phone tap Download on a large file, e.g. `landscape-5mb.jpg`, and watch the button | It says Preparing… and then Download again; its size and place stay the same |
 | 2 | Repeat on the Create page and in My files | The same |
 | 3 | Repeat on a computer | The same |
+
+## TC-SRCH-017: Filters are as wide as the search field on a phone
+
+- **Requirement:** SRCH-15
+- **Priority:** Low
+- **Automated:** Yes (320, 375, 390 and 402 px wide)
+- **Found by:** manual check on an iPhone
+
+| # | Step | Expected result |
+|---|------|-----------------|
+| 1 | Open the page on a phone and look at the edges of the search field, the filters and the list of files | They start and end at the same place on the left and on the right |
+| 2 | Tick an option in each filter and look again | The same, also when the filters take several lines |
