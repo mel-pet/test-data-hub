@@ -124,3 +124,14 @@ Precondition for every case: you are logged in and the Upload page is open.
 | 4 | Turn the internet on, click Delete, then Yes, delete | The file disappears from the list; the other one stays |
 | 5 | Open Search and the account panel | The deleted file is not in Search or in "Your files"; it stays in History |
 | 6 | Open Upload again, open the account panel and delete the other file there | It disappears from the Upload list as well |
+
+## TC-UPL-011: Uploaded files are visible under the zone on a laptop
+
+- **Requirement:** UPL-1
+- **Priority:** Medium
+- **Automated:** Yes
+
+| # | Step | Expected result |
+|---|------|-----------------|
+| 1 | Open the page on a laptop, browser window at full size | "Up to 50 MB each" is on its own line, in the middle under the file types |
+| 2 | Upload two files, do not scroll | Both files are fully visible under the zone |
