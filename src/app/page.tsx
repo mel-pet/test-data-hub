@@ -1,9 +1,11 @@
+import { Suspense } from "react";
+import ConfirmPopupLoader from "@/components/ConfirmPopupLoader";
 import DemoPopup from "@/components/DemoPopup";
 import GuestPopup from "@/components/GuestPopup";
 import Clouds from "@/components/Clouds";
 import FileSearch from "@/components/search/FileSearch";
 
-export default function SearchPage() {
+export default function SearchPage({ searchParams }: PageProps<"/">) {
   return (
     <main className="container">
       <Clouds place="search" />
@@ -12,6 +14,9 @@ export default function SearchPage() {
       <FileSearch />
       <GuestPopup />
       <DemoPopup />
+      <Suspense>
+        <ConfirmPopupLoader searchParams={searchParams} />
+      </Suspense>
     </main>
   );
 }

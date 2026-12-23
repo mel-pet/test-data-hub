@@ -14,6 +14,7 @@ import styles from "./login.module.css";
 type Mode = "login" | "signup";
 
 const CONFIRM_ERROR = "The confirmation link is invalid or expired. Try to log in: if the email is not confirmed yet, you can get a new letter.";
+const CONFIRMED_INFO = "Your email is confirmed. Log in with your email and password.";
 const DEMO_ERROR = "The demo is not available right now. Try again later or continue as guest.";
 
 // Without internet Supabase gives only the browser's technical text, e.g. "Failed to fetch".
@@ -37,12 +38,13 @@ export default function LoginForm({ hasDemo }: { hasDemo: boolean }) {
   const router = useRouter();
   const params = useSearchParams();
   const initialError = params.get("error") === "confirm" ? CONFIRM_ERROR : "";
+  const initialInfo = params.has("confirmed") ? CONFIRMED_INFO : "";
   // The mode lives in the address (/login or /login?mode=signup), so links can open Sign up directly.
   const mode: Mode = params.get("mode") === "signup" ? "signup" : "login";
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState(initialError);
-  const [info, setInfo] = useState("");
+  const [info, setInfo] = useState(initialInfo);
   // The address that waits for confirmation: while it is set, the letter can be sent again (AUTH-18).
   const [unconfirmedEmail, setUnconfirmedEmail] = useState("");
   const [busy, setBusy] = useState(false);

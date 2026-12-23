@@ -398,6 +398,31 @@ Automated in: [tests/e2e/auth.spec.ts](../tests/e2e/auth.spec.ts).
 | 3 | Turn the internet off, click "Send it again" | "Could not connect. Check your connection and try again." |
 | 4 | Turn the internet on, wait, click "Send it again" | "A new letter is on its way to…" |
 
+## TC-AUTH-037: The confirmation link opened where another account is logged in explains it
+
+- **Requirement:** AUTH-19
+- **Priority:** High
+- **Automated:** Yes (with a pretended link; the real letter is manual)
+- **Found as a bug:** the other account opened without any message.
+
+| # | Step | Expected result |
+|---|------|-----------------|
+| 1 | Sign up with a new email in a private window. In a normal window log in with another account | Both windows work |
+| 2 | Open the link from the letter in the normal window | Popup "Your email is confirmed" with the email of the account that is logged in |
+| 3 | Click "OK", then reload the page | The popup closes and does not come back |
+| 4 | Open the same link once more | Popup "The confirmation link did not work" |
+
+## TC-AUTH-038: The confirmation link opened in another browser asks to log in
+
+- **Requirement:** AUTH-19
+- **Priority:** Medium
+- **Automated:** Yes (with a pretended link; the real letter is manual)
+
+| # | Step | Expected result |
+|---|------|-----------------|
+| 1 | Sign up with a new email, open the link from the letter in another browser where nobody is logged in | Login screen with "Your email is confirmed. Log in with your email and password." |
+| 2 | Open the same link once more | "The confirmation link is invalid or expired…" |
+
 ## TC-AUTH-032: Continue as guest cannot be clicked while the login is in progress
 
 - **Requirement:** AUTH-11
