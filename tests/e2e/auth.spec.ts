@@ -399,3 +399,20 @@ test("TC-AUTH-032: Continue as guest cannot be clicked while the login is in pro
   await expect(page.getByRole("heading", { name: "Search" })).toBeVisible();
   await expect(guestPopup(page)).toBeHidden();
 });
+
+for (const { width, height, lowest } of [
+  { width: 390, height: 650, lowest: "Only search and download." },
+  { width: 375, height: 550, lowest: "Log in" },
+]) {
+  test(`TC-AUTH-033: Log in form is seen on a phone without scrolling (${width} x ${height})`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("/login");
+    const last = lowest === "Log in" ? page.getByRole("button", { name: lowest }) : page.getByText(lowest);
+    await expect(page.getByRole("button", { name: "Try demo" })).toBeVisible();
+    await expect(page.getByTestId("login-logo")).toBeInViewport({ ratio: 1 });
+    await expect(last).toBeInViewport({ ratio: 1 });
+    // iPhone zooms the page in when the text of a tapped field is smaller than 16 px.
+    await expect(page.getByLabel("Email")).toHaveCSS("font-size", "16px");
+    await expect(page.getByRole("textbox", { name: "Password" })).toHaveCSS("font-size", "16px");
+  });
+}

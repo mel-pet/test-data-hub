@@ -371,3 +371,17 @@ Automated in: [tests/e2e/auth.spec.ts](../tests/e2e/auth.spec.ts).
 |---|------|-----------------|
 | 1 | On a slow connection enter a correct email and password, click "Log in" | "Try demo" and "Continue as guest" are switched off |
 | 2 | Wait | Search page opens without the popup |
+
+## TC-AUTH-033: Log in form is seen on a phone without scrolling
+
+- **Requirement:** AUTH-17
+- **Priority:** Medium
+- **Automated:** Yes (screens 390 x 650 and 375 x 550; the zoom only by the text size of the fields)
+- **Found by:** manual check on an iPhone
+
+| # | Step | Expected result |
+|---|------|-----------------|
+| 1 | Open `/login` on a phone (or make the window 390 x 650 px) | Everything from the logo to the text under "Continue as guest" is seen without scrolling |
+| 2 | Repeat on a small phone (375 x 550 px) | The logo, both fields and the "Log in" button are seen without scrolling |
+| 3 | On an iPhone tap the **Email** field | The page does not zoom in |
+| 4 | Open `/login` on a computer | The logo and the form are of the usual large size |
