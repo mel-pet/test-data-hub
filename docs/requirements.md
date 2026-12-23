@@ -40,7 +40,7 @@ MediaNeed is a website with test data for testing. Anyone can find, download and
 
 | ID | Requirement |
 |----|-------------|
-| AUTH-1 | Opening the site without being logged in shows only the login screen: a large logo (smaller on a phone, AUTH-17) with the form under it. No top bar, nothing else. |
+| AUTH-1 | Opening the site without being logged in shows only the login screen: a large logo (smaller on a phone, AUTH-17, and in a low window on a computer, AUTH-20) with the form under it. No top bar, nothing else. |
 | AUTH-2 | The screen background is very pale and softly mixed lavender and light blue (not one flat color). |
 | AUTH-3 | **Log in** with email and password. A wrong email or password, or no connection, shows a clear error. |
 | AUTH-4 | **Sign up** link switches the same form to creating an account. The password must have at least 6 characters, one uppercase letter, one digit and one symbol (a letter of any alphabet is not a symbol); the rules are shown under the field and tick green as they are met, and Sign up is blocked until all are met. Log in does not check these rules. After sign up the user confirms the email by the link in the letter; a lost letter can be sent again (AUTH-18). |
@@ -59,6 +59,7 @@ MediaNeed is a website with test data for testing. Anyone can find, download and
 | AUTH-15 | The demo account holds at most 10 uploaded files, so that it cannot fill the storage. When it is full, the Upload page explains that a file must be deleted first. |
 | AUTH-16 | After Log out, nothing of the previous user stays for the next one in the same tab: not the lists on Upload and Create, not the search text. If Log out does not work, for example without internet, a message says that the user is still logged in. |
 | AUTH-17 | On a phone the logo and the form are smaller, so that on a common phone (from 390 px wide, 650 px of visible height with the browser bars) the whole Log in form is seen without scrolling. On smaller phones at least the fields and the Log in button are. Tapping a field does not zoom the page in. |
+| AUTH-20 | On a computer the whole Log in or Sign up form, before any messages, is seen without scrolling in a window from 625 px of visible height (a common 1366 x 768 laptop with the browser bars). For this the logo and the empty space are smaller when the visible height is 900 px or less; the fields and the buttons keep their size. In a higher window the logo is large. |
 
 ## 5. Top bar (on every page except the login screen)
 

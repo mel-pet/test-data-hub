@@ -516,3 +516,22 @@ for (const { width, height, lowest } of [
     await expect(page.getByRole("textbox", { name: "Password" })).toHaveCSS("font-size", "16px");
   });
 }
+
+for (const { width, height, logoWidth } of [
+  { width: 1536, height: 730, logoWidth: 108 }, // a 14-inch laptop
+  { width: 1366, height: 625, logoWidth: 84 }, // a small laptop
+  { width: 1920, height: 950, logoWidth: 180 }, // a big monitor keeps the large logo
+]) {
+  test(`TC-AUTH-039: Log in and Sign up forms are seen on a computer without scrolling (${width} x ${height})`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    for (const address of ["/login", "/login?mode=signup"]) {
+      await page.goto(address);
+      await expect(page.getByRole("button", { name: "Try demo" })).toBeVisible();
+      await expect(page.getByTestId("login-logo")).toBeInViewport({ ratio: 1 });
+      await expect(page.getByTestId("login-logo").locator("svg")).toHaveCSS("width", `${logoWidth}px`);
+      await expect(page.getByText("Only search and download.")).toBeInViewport({ ratio: 1 });
+      const pageHeight = await page.evaluate(() => document.documentElement.scrollHeight);
+      expect(pageHeight).toBeLessThanOrEqual(height); // no scroll bar
+    }
+  });
+}
