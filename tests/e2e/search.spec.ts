@@ -416,3 +416,24 @@ test.describe("on an iPhone", () => {
     expect(download.suggestedFilename()).toBe("melody.ogg");
   });
 });
+
+for (const width of [320, 375, 402, 1280]) {
+  test(`TC-SRCH-016: Download button does not change its size (${width} px)`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 740 });
+    // The file is not given until the button has been measured.
+    let release = () => {};
+    const measured = new Promise<void>((resolve) => (release = resolve));
+    await page.route("**/test-files/melody.ogg", async (route) => {
+      await measured;
+      await route.continue();
+    });
+    const button = page.getByRole("button", { name: "Download melody.ogg" });
+    await button.scrollIntoViewIfNeeded();
+    const before = await button.boundingBox();
+    await button.click();
+    await expect(button).toHaveText("Preparing…");
+    expect(await button.boundingBox()).toEqual(before);
+    const [download] = await Promise.all([page.waitForEvent("download"), release()]);
+    expect(download.suggestedFilename()).toBe("melody.ogg");
+  });
+}

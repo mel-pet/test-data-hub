@@ -292,6 +292,17 @@
   cursor: pointer;
 }
 
+/* Invisible, but it keeps room for the longest word, so the button does not grow
+   while the file is being prepared, in any font (SRCH-14). */
+.download::before {
+  content: "Download\A Preparing…";
+  display: block;
+  height: 0;
+  overflow: hidden;
+  white-space: pre;
+  visibility: hidden;
+}
+
 /* The button, the question and the error stand in the grid by themselves. */
 .delete {
   display: contents;
