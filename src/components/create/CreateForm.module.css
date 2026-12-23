@@ -180,11 +180,28 @@ select.input {
 
 @media (max-width: 600px) {
   .form {
-    padding: 18px 16px;
+    gap: 16px;
+    margin-top: 16px;
+    padding: 16px;
+  }
+
+  .choice legend,
+  .field label {
+    margin-bottom: 6px;
+  }
+
+  .choice span {
+    min-width: 72px;
+    padding: 9px 16px;
+  }
+
+  .input {
+    height: 44px;
   }
 
   .submit {
     width: 100%;
+    padding: 11px 24px;
   }
 }
 

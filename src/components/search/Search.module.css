@@ -389,10 +389,30 @@
 
 /* Phones: preview on the left; then name, format and size under each other; Download on the right. */
 @media (max-width: 600px) {
+  .input {
+    padding: 11px 14px;
+  }
+
+  .filters {
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  .filterButton,
+  .filterButtonActive,
+  .filterButtonProblem {
+    padding: 10px 12px;
+    font-size: 14px;
+  }
+
+  .count {
+    margin: 16px 0 8px;
+  }
+
   .row {
     grid-template-columns: 64px 1fr auto;
-    gap: 6px 8px;
-    padding: 12px;
+    gap: 4px 8px;
+    padding: 10px 12px;
   }
 
   .preview {

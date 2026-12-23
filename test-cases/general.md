@@ -1,6 +1,6 @@
 # General
 
-Requirements: GEN-5, LOGO-5, STY-3 in [docs/requirements.md](../docs/requirements.md).
+Requirements: GEN-5, LOGO-5, STY-3, STY-4 in [docs/requirements.md](../docs/requirements.md).
 Automated in: [tests/e2e/general.spec.ts](../tests/e2e/general.spec.ts).
 
 ## TC-GEN-001: Site is hidden from search engines
@@ -36,3 +36,16 @@ Automated in: [tests/e2e/general.spec.ts](../tests/e2e/general.spec.ts).
 | 1 | Open `/login` | Pale clouds, small and large, are visible behind the logo and the form |
 | 2 | Click **Continue as guest**, close the popup | The Search page opens; the clouds are visible behind the content |
 | 3 | Click an empty place where there is a cloud | Nothing happens: the click goes to the page, not to the cloud |
+
+## TC-GEN-004: Search, Upload and Create are a little smaller on a phone
+
+- **Requirement:** STY-4
+- **Priority:** Medium
+- **Automated:** Partly (390 x 650 px; the look and the zoom are checked by eye)
+- **Found by:** manual check on an iPhone
+
+| # | Step | Expected result |
+|---|------|-----------------|
+| 1 | Log in on a phone (or make the window 390 x 650 px) and open Search, Upload and Create | The headings are smaller than on a computer, the text is easy to read and the clouds are not behind it |
+| 2 | Look at the bottom of each page without scrolling | Search shows at least 3 files, Upload the whole upload zone, Create the **Create file** button |
+| 3 | On an iPhone tap the search field and the **Size** field | The page does not zoom in |
