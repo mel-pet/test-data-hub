@@ -3,15 +3,20 @@ import { logIn } from "./logIn";
 
 // Test cases: test-cases/general.md
 
-test("TC-GEN-001: Site is hidden from search engines", async ({ page, request }) => {
+test("TC-GEN-001: Search engines may find the site", async ({ page, request }) => {
   const robots = await request.get("/robots.txt");
   expect(robots.status()).toBe(200);
   const text = await robots.text();
   expect(text).toContain("User-Agent: *");
-  expect(text).toContain("Disallow: /");
+  expect(text).toContain("Allow: /");
+  expect(text).not.toContain("Disallow");
 
-  await page.goto("/login");
-  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex, nofollow");
+  for (const address of ["/login", "/login?mode=signup"]) {
+    const response = await page.goto(address);
+    expect(response!.headers()["x-robots-tag"]).toBeUndefined();
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://medianeed.vercel.app/login");
+    await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
+  }
 });
 
 test("TC-GEN-002: Browser tab shows the site icon", async ({ page, request }) => {

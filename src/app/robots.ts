@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 
-// While the site is in development, ask search engines not to index it (GEN-5).
+// Search engines may visit the site (GEN-5). Without logging in they see only the login screen.
 export default function robots(): MetadataRoute.Robots {
-  return { rules: { userAgent: "*", disallow: "/" } };
+  return { rules: { userAgent: "*", allow: "/" } };
 }

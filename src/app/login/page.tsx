@@ -10,7 +10,11 @@ import styles from "./login.module.css";
 
 export async function generateMetadata({ searchParams }: PageProps<"/login">): Promise<Metadata> {
   const { mode } = await searchParams;
-  return { title: `${mode === "signup" ? "Sign up" : "Log in"} · MediaNeed` };
+  return {
+    title: `${mode === "signup" ? "Sign up" : "Log in"} · MediaNeed`,
+    // The site opens at two addresses, and Sign up is the same page: search engines should show only this one (GEN-5).
+    alternates: { canonical: "https://medianeed.vercel.app/login" },
+  };
 }
 
 // A guest who opened Log in or Sign up can go back to Search by the logo (NAV-1).
