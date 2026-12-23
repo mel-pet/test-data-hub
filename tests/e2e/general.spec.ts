@@ -36,7 +36,7 @@ test("TC-GEN-005: Search, Upload and Create are a little smaller on a phone", as
   await page.setViewportSize({ width: 390, height: 650 });
   await logIn(page);
   await expect(page.getByRole("heading", { name: "Search" })).toHaveCSS("font-size", "24px");
-  await expect(page.getByRole("button", { name: "Download" }).nth(3)).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole("button", { name: "Download" }).nth(4)).toBeInViewport({ ratio: 1 });
   const filterTops = await page
     .getByRole("button", { name: /^(Format|Type|Size)/ })
     .evaluateAll((buttons) => buttons.map((button) => button.getBoundingClientRect().top));
