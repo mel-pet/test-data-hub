@@ -85,6 +85,7 @@ MediaNeed is a website with test data for testing. Anyone can find, download and
 | SRCH-10 | Clicking the preview opens it over the page: a video or audio file starts playing with player controls, an image is shown bigger. It closes with the X button, the Esc key or a click outside. |
 | SRCH-11 | Files uploaded by users are listed too, newest first, above the site's own files, with the same previews, filters and Download. Guests see them as well. |
 | SRCH-12 | If ticked types do not fit the selected Formats, they stay ticked and listed, **Type** is highlighted, and a message explains why, e.g. "PNG is not a video type." If no ticked type fits, the message replaces the empty list, with a **Reset Type** button. If only some do not fit, files of the other types are still shown, and the button removes only the ones that do not fit. |
+| SRCH-13 | On an iPhone or iPad, **Download** opens the system menu, where the user picks "Save Image" or "Save to Files", because browsers inside apps open a file instead of saving it. If getting the file ready took too long, the button changes to **Save** and needs one more tap. Closing the menu without saving shows no error and adds nothing to History. The same works for created files. On other devices the file is saved right away. |
 
 ## 7. Upload page
 

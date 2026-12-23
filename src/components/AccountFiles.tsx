@@ -6,8 +6,9 @@ import { formatFromName, kindOf } from "@/lib/files/detect";
 import { formatSize } from "@/lib/files/search";
 import { bytesOf, createFile } from "@/lib/files/create";
 import { listCreated, type CreatedFile } from "@/lib/files/createdFiles";
-import { downloadFile } from "@/lib/files/download";
+import { prepareFile } from "@/lib/files/download";
 import { clearHistory, listHistory, listUploads, type HistoryEntry, type UploadedFile } from "@/lib/files/uploads";
+import { useDownload } from "@/lib/files/useDownload";
 import ConfirmButton from "./ConfirmButton";
 import DeleteCreatedButton from "./DeleteCreatedButton";
 import DeleteFileButton from "./DeleteFileButton";
@@ -57,22 +58,17 @@ function UploadedRow({ file, onDeleted }: { file: UploadedFile; onDeleted: () =>
 
 // A created file is not in Search, so it can be downloaded here. The browser makes it again (CRT-10).
 function CreatedRow({ file, onDeleted }: { file: CreatedFile; onDeleted: () => void }) {
-  const [state, setState] = useState<"ready" | "busy" | "failed">("ready");
   const { format } = file.request;
-
-  async function download() {
-    setState("busy");
+  const { download, busy, failed, verb, label } = useDownload(async () => {
     // Making a big file keeps the browser busy, so first let it draw "Preparing…".
     await new Promise((resolve) => setTimeout(resolve, 50));
+    const made = await createFile(file.request);
     try {
-      const made = await createFile(file.request);
-      await downloadFile(made);
+      return await prepareFile(made);
+    } finally {
       URL.revokeObjectURL(made.url);
-      setState("ready");
-    } catch {
-      setState("failed");
     }
-  }
+  });
 
   return (
     <li className={styles.createdRow}>
@@ -86,16 +82,16 @@ function CreatedRow({ file, onDeleted }: { file: CreatedFile; onDeleted: () => v
       <button
         type="button"
         className={styles.download}
-        aria-label={`Download ${file.name}`}
-        disabled={state === "busy"}
+        aria-label={`${verb} ${file.name}`}
+        disabled={busy}
         onClick={download}
       >
-        {state === "busy" ? "Preparing…" : "Download"}
+        {label}
       </button>
       <div className={styles.delete}>
         <DeleteCreatedButton id={file.id} name={file.name} onDeleted={onDeleted} />
       </div>
-      {state === "failed" && (
+      {failed && (
         <p role="alert" className={styles.error}>
           The file could not be downloaded. Check your connection and try again.
         </p>
