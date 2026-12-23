@@ -60,6 +60,13 @@ test("TC-SRCH-002: Search by name", async ({ page }) => {
   await expectFiles(page, ["melody.wav", "melody-10mb.wav", "melody.ogg"]);
   await nameField(page).fill("landscape 5mb");
   await expectFiles(page, ["landscape-5mb.jpg"]);
+
+  // "ї" of the file name is stored as two characters, the typed one is one character.
+  const file = { id: "1", name: "їжак.png".normalize("NFD"), kind: "image", format: "png", size_bytes: 1024, storage_path: "a/1.png", preview_path: null, created_at: "2026-12-23T10:00:00Z" };
+  await page.route("**/rest/v1/files*", (route) => route.fulfill({ json: [file] }));
+  await page.reload();
+  await nameField(page).fill("їжак".normalize("NFC"));
+  await expect(rows(page)).toHaveCount(1);
 });
 
 test("TC-SRCH-003: Format filter limits the Type list", async ({ page }) => {

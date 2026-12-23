@@ -25,14 +25,18 @@ export type Filters = {
 
 export const NO_FILTERS: Filters = { name: "", kinds: [], formats: [], sizes: [] };
 
+// The same letter can be stored in two ways: "ї" as one character, or as "і" and two dots (names from a Mac).
+// They look equal, so make them equal.
+const comparable = (text: string) => text.normalize("NFC").toLowerCase();
+
 // A file is shown only if it passes every filter. An empty filter lets everything through.
 // Where several options are ticked (formats, types, sizes), matching any one of them is enough.
 export function searchFiles(files: TestFile[], { name, kinds, formats, sizes }: Filters) {
-  const words = name.toLowerCase().split(/\s+/).filter(Boolean);
+  const words = comparable(name).split(/\s+/).filter(Boolean);
 
   return files.filter(
     (file) =>
-      words.every((word) => file.name.toLowerCase().includes(word)) &&
+      words.every((word) => comparable(file.name).includes(word)) &&
       (kinds.length === 0 || kinds.includes(file.kind)) &&
       (formats.length === 0 || formats.includes(file.format)) &&
       (sizes.length === 0 || sizes.some((step) => isInStep(file.sizeBytes, step))),
