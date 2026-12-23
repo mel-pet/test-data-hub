@@ -35,7 +35,7 @@ developer: the code was written by AI (Claude), not by me.
 | Design | Chose the style, colors and logo idea, asked for changes after seeing the pages | Drew the logo and made the pages |
 | Planning | Set the tasks and their order | Split them into pull requests |
 | Development | Reviewed the results and merged every pull request | Wrote the code and the database scripts |
-| Testing | Tested by hand on a laptop and an iPhone, found bugs, chose what to check and what to fix | Wrote the test cases, automated tests and bug reports, ran exploratory, security and accessibility checks |
+| Testing | Tested by hand on a laptop and an iPhone, found some of the bugs, chose what to check and what to fix | Wrote the test cases, automated tests and bug reports, found the rest of the bugs in exploratory, security and accessibility checks |
 | Release | Set up the accounts, ran the database scripts, checked the live site | Set up the automatic test run, wrote the instructions |
 
 ## What I learned
@@ -44,13 +44,16 @@ developer: the code was written by AI (Claude), not by me.
 automated tests had passed. Many of them could be seen only by using the site like a real person: on a real phone, with
 a second account, with a letter opened in another browser.
 
+**AI and a tester find different bugs, and it works best together.** I found some of the bugs by using the
+site by hand, and AI found the others with its checks. Each issue says how the bug was found.
+
 ## Testing in numbers
 
 As of 23 December 2026:
 
 | How many | What | Where |
 |----------|------|-------|
-| **27** | bugs found, described and fixed | [Issues with the label "bug"](https://github.com/mel-pet/test-data-hub/issues?q=is%3Aissue%20label%3Abug) |
+| **27** | bugs found by me and AI together, all fixed | [Issues with the label "bug"](https://github.com/mel-pet/test-data-hub/issues?q=is%3Aissue%20label%3Abug) |
 | **118** | test cases linked to the requirements, 103 of them automated fully or partly | [test-cases/](test-cases) |
 | **153** | automated tests in Playwright, run on every pull request | [tests/e2e/](tests/e2e) |
 
@@ -59,14 +62,15 @@ There are also separate [security](test-cases/security.md) and [accessibility](t
 ### The most interesting bugs
 
 - [#37](https://github.com/mel-pet/test-data-hub/issues/37): after Log out, the next user in the same tab saw the
-  files of the previous one.
+  files of the previous one. *Found by AI, then I reproduced it by hand on the live site.*
 - [#51](https://github.com/mel-pet/test-data-hub/issues/51): the link in the confirmation letter opened another account
-  without any message.
+  without any message. *Found by me.*
 - [#56](https://github.com/mel-pet/test-data-hub/issues/56): Download on an iPhone opened the picture instead of saving it.
+  *Found by me.*
 - [#62](https://github.com/mel-pet/test-data-hub/issues/62): keyboard focus was lost after some buttons. Lighthouse gave
-  the checked pages 100 for accessibility, and a check by keyboard still found this.
+  the checked pages 100 for accessibility, and a check by keyboard still found this. *Found by AI.*
 - [#71](https://github.com/mel-pet/test-data-hub/issues/71): two automated tests failed from time to time. The tests
-  were right: the page really jumped down while it was opening.
+  were right: the page really jumped down while it was opening. *Found by the automated tests.*
 
 ### What is not covered yet
 
