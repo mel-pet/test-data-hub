@@ -22,33 +22,41 @@ download only).
 
 ![Create page: format, type, size, width and height of the file](docs/images/create.png)
 
-## Who did what
+## Why I made it
 
-I am a QA engineer, and this is my learning and portfolio project. I wanted to see how far a tester can go by directing
-AI, so the work is split openly:
+I am a QA engineer. The main goal was not the site itself but to get to know AI in practice: to work with an AI assistant
+and agents, and to take my own project through every stage of the software development life cycle (SDLC). On the way
+I tried the roles of creator, designer, product manager, project manager and tester. The one role I did not take is
+developer: the code was written by AI (Claude), not by me.
 
-| Me | AI (Claude) |
-|----|-------------|
-| The idea, what the site does and how it looks | The code of the site and the database scripts |
-| Tasks, priorities and decisions | Drafts of the requirements and test cases |
-| Testing by hand on a laptop and an iPhone, finding bugs | Playwright automated tests |
-| Reviewing results and merging every pull request | Exploratory, security and accessibility checks, bug reports |
+| Stage | What I did | What AI did |
+|-------|------------|-------------|
+| Idea and requirements | Decided what the site is for and what it must do | Wrote the [requirements](docs/requirements.md) down |
+| Design | Chose the style, colors and logo idea, asked for changes after seeing the pages | Drew the logo and made the pages |
+| Planning | Set the tasks and their order | Split them into pull requests |
+| Development | Reviewed the results and merged every pull request | Wrote the code and the database scripts |
+| Testing | Tested by hand on a laptop and an iPhone, found bugs, chose what to check and what to fix | Wrote the test cases, automated tests and bug reports, ran exploratory, security and accessibility checks |
+| Release | Set up the accounts, ran the database scripts, checked the live site | Set up the automatic test run, wrote the instructions |
 
-## How it is tested
+## What I learned
 
-| What | Where |
-|------|-------|
-| Requirements, each with its own ID | [docs/requirements.md](docs/requirements.md) |
-| More than 110 test cases, linked to the requirements | [test-cases/](test-cases) |
-| More than 140 automated test runs in Playwright, started on every pull request | [tests/e2e/](tests/e2e) |
-| Bugs with steps, severity, and expected and actual results | [Issues with the label "bug"](https://github.com/mel-pet/test-data-hub/issues?q=is%3Aissue%20label%3Abug) |
-| Security check: access to other people's data, unsafe files, limits | [test-cases/security.md](test-cases/security.md) |
-| Accessibility check: keyboard, contrast, axe | [test-cases/accessibility.md](test-cases/accessibility.md) |
+**Even when AI writes the code, a tester still matters.** Bugs kept turning up during the work, also in features whose
+automated tests had passed. Many of them could be seen only by using the site like a real person: on a real phone, with
+a second account, with a letter opened in another browser.
 
-A bug goes through the whole cycle: an issue, a fix in a pull request, a test case, and an automated test where it is
-possible.
+## Testing in numbers
 
-### Some bugs worth reading
+As of 23 December 2026:
+
+| How many | What | Where |
+|----------|------|-------|
+| **27** | bugs found and described, 26 of them already fixed | [Issues with the label "bug"](https://github.com/mel-pet/test-data-hub/issues?q=is%3Aissue%20label%3Abug) |
+| **117** | test cases linked to the requirements, 102 of them automated fully or partly | [test-cases/](test-cases) |
+| **147** | automated tests in Playwright, run on every pull request | [tests/e2e/](tests/e2e) |
+
+There are also separate [security](test-cases/security.md) and [accessibility](test-cases/accessibility.md) checks.
+
+### The most interesting bugs
 
 - [#37](https://github.com/mel-pet/test-data-hub/issues/37): after Log out, the next user in the same tab saw the
   files of the previous one.
@@ -57,6 +65,8 @@ possible.
 - [#56](https://github.com/mel-pet/test-data-hub/issues/56): Download on an iPhone opened the picture instead of saving it.
 - [#62](https://github.com/mel-pet/test-data-hub/issues/62): keyboard focus was lost after some buttons. Lighthouse gave
   the checked pages 100 for accessibility, and a check by keyboard still found this.
+- [#71](https://github.com/mel-pet/test-data-hub/issues/71): two automated tests failed from time to time. The tests
+  were right: the page really jumped down while it was opening.
 
 ### What is not covered yet
 
