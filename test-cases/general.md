@@ -36,3 +36,13 @@ Automated in: [tests/e2e/general.spec.ts](../tests/e2e/general.spec.ts).
 | 1 | Open `/login` | Pale clouds, small and large, are visible behind the logo and the form |
 | 2 | Click **Continue as guest**, close the popup | The Search page opens; the clouds are visible behind the content |
 | 3 | Click an empty place where there is a cloud | Nothing happens: the click goes to the page, not to the cloud |
+
+## TC-GEN-004: Other sites cannot show this site inside their pages
+
+- **Requirement:** GEN-6
+- **Priority:** Medium
+- **Automated:** Yes
+
+| # | Step | Expected result |
+|---|------|-----------------|
+| 1 | Open a page of another site that shows `/login` in a frame | The frame stays empty: the browser refuses to show the site there |
