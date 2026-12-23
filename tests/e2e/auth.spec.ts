@@ -450,6 +450,39 @@ test("TC-AUTH-036: If the letter was not sent again, the error says so", async (
   await expect(newLetter(page)).toBeVisible();
 });
 
+// Supabase sends the visitor here after a click on the link in the letter. This browser did not ask for the letter.
+const confirmedLink = "/auth/callback?code=from-another-browser";
+const expiredLink = "/auth/callback?error=access_denied&error_code=otp_expired";
+
+test("TC-AUTH-037: The confirmation link opened where another account is logged in explains it", async ({ page }) => {
+  await logIn(page);
+  await page.goto(confirmedLink);
+  const popup = page.getByRole("dialog", { name: "Your email is confirmed" });
+  await expect(popup).toContainText(/logged in to another account: .+@example\.com\./);
+  await popup.getByRole("button", { name: "OK" }).click();
+  await expect(popup).toBeHidden();
+  await expect(page).toHaveURL("/");
+
+  // It does not come back after moving around the site or a reload.
+  await page.getByRole("link", { name: "Upload" }).click();
+  await page.getByRole("link", { name: "Search" }).click();
+  await expect(page.getByRole("heading", { name: "Search" })).toBeVisible();
+  await expect(popup).toBeHidden();
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Search" })).toBeVisible();
+  await expect(popup).toBeHidden();
+
+  await page.goto(expiredLink);
+  await expect(page.getByRole("dialog", { name: "The confirmation link did not work" })).toBeVisible();
+});
+
+test("TC-AUTH-038: The confirmation link opened in another browser asks to log in", async ({ page }) => {
+  await page.goto(confirmedLink);
+  await expect(page.getByText("Your email is confirmed. Log in with your email and password.")).toBeVisible();
+  await page.goto(expiredLink);
+  await expect(page.getByText("The confirmation link is invalid or expired.")).toBeVisible();
+});
+
 test("TC-AUTH-032: Continue as guest cannot be clicked while the login is in progress", async ({ page }) => {
   await page.goto("/login");
   let answer = () => {};
