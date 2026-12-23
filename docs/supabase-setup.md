@@ -20,6 +20,9 @@ page, uploaded files in Search, "Your files" and History. Then run
 [004_create_in_history.sql](../supabase/migrations/004_create_in_history.sql), needed to show created files in History. Last, run
 [005_created_files.sql](../supabase/migrations/005_created_files.sql), needed to show created files in "Your files". Each script is run only once.
 
+[007_data_checks.sql](../supabase/migrations/007_data_checks.sql) is run last, after the demo account below is set up. It makes the
+database check new files and History entries itself. What is already saved stays as it is.
+
 ## Set up the demo account (once)
 
 The **Try demo** button logs every visitor in to one shared account. Until this is done, the button is hidden.

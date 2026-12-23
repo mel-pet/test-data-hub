@@ -51,3 +51,18 @@ test("TC-GEN-003: Clouds are shown in the background and do not block the page",
   await expect(clouds.first()).toBeVisible();
   expect(await clickHitsCloud()).toBe(false);
 });
+
+test("TC-GEN-004: Other sites cannot show this site inside their pages", async ({ page, baseURL, request }) => {
+  const headers = (await request.get("/login")).headers();
+  expect(headers["x-frame-options"]).toBe("DENY");
+  expect(headers["content-security-policy"]).toBe("frame-ancestors 'none'");
+
+  // The browser refuses the frame on every address, even the site's own. That one is used here, because
+  // Chrome also blocks a made-up site from opening localhost, and then this would pass without the headers.
+  await page.goto("/login");
+  const refused = page.waitForEvent("requestfailed", (failed) => failed.url() === `${baseURL}/login`);
+  await page.evaluate(() => {
+    document.body.append(Object.assign(document.createElement("iframe"), { src: "/login" }));
+  });
+  expect((await refused).failure()?.errorText).toContain("ERR_BLOCKED_BY_RESPONSE");
+});

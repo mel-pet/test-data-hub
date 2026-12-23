@@ -15,6 +15,7 @@ MediaNeed is a website with test data for testing. Anyone can find, download and
 | GEN-3 | Supported file formats (9 in total): **Image** — JPG, PNG, GIF; **Video** — MP4, WebM, MOV; **Audio** — MP3, WAV, OGG. |
 | GEN-4 | Only free tools and services are used (GitHub, Supabase free tier, Vercel free tier). |
 | GEN-5 | While the site is in development, it is hidden from search engines (robots.txt forbids indexing, every page has a "noindex" tag). |
+| GEN-6 | Other sites cannot show this site inside their own pages. |
 
 ## 3. Visual style
 
@@ -95,6 +96,7 @@ MediaNeed is a website with test data for testing. Anyone can find, download and
 | UPL-8 | The page warns that everyone can find and download uploaded files. |
 | UPL-9 | Each accepted file has a preview right away, the same as in Search: a picture, a video frame or a music note. Clicking it shows the image bigger or plays the video or audio. It uses the file on the device, so it does not spend internet traffic. A GIF moves in the preview; in Search this is so for GIFs up to 1 MB, for bigger ones only after a click. |
 | UPL-10 | Each uploaded file has a **Delete** button on the Upload page. It asks to confirm, then deletes the file for everyone, the same as in My files (ACC-1, ACC-2). |
+| UPL-11 | The database checks each new file too: the ending of its name must fit its type, and its content must already be stored. |
 
 ## 8. Create page
 
@@ -117,7 +119,7 @@ MediaNeed is a website with test data for testing. Anyone can find, download and
 |----|-------------|
 | ACC-1 | **My files**: a list of the files the user has uploaded or created (CRT-10), newest first, with type, size and a **Delete** button. Created files also have a **Download** button, because they are not in Search. The site asks to confirm before deleting. |
 | ACC-2 | Only the user who uploaded a file can delete it. Other users never see a Delete button for it. |
-| ACC-3 | **History**: what the user has uploaded, downloaded and created (CRT-7), with date and time, newest first (the last 50). It is kept in the database, only the user can see it, and it keeps files that were deleted later. Guests have no history. |
+| ACC-3 | **History**: what the user has uploaded, downloaded and created (CRT-7), with date and time, newest first (the last 50). It is kept in the database, only the user can see it, and it keeps files that were deleted later. Guests have no history. A name in it has at most 255 characters, the same as a file name. |
 | ACC-4 | The account opens as a narrow side panel on the right, over the current page, not as a separate page. It shows the user's email, My files (titled "Your files"), History and a **Log out** button that is always visible at the bottom. It closes with the X button, the Esc key or a click outside the panel. |
 | ACC-5 | A **Clear history** button deletes the user's whole history for good, after asking to confirm. The uploaded files stay. The button is hidden when History is empty. |
 

@@ -37,6 +37,7 @@ export const kindOf = (format: FileFormat) =>
     (FILE_KINDS[kind] as readonly string[]).includes(format),
   )!;
 
+// The same endings as in supabase/migrations/007_data_checks.sql.
 const EXTENSIONS: Record<FileFormat, string[]> = {
   jpg: ["jpg", "jpeg", "jpe", "jfif"],
   png: ["png"],
